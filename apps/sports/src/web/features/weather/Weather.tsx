@@ -136,43 +136,64 @@ export function WeatherSection() {
   );
 }
 
+const isWet = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+
+/** Weather icon with ambient motion: drifting cloud, falling drops when it rains. */
+function LiveWeatherIcon({ code }: { code: number }) {
+  return (
+    <span className="relative inline-grid size-14 place-items-center">
+      <span className="anim-drift text-ink-2">
+        <WeatherIcon code={code} size={40} />
+      </span>
+      {isWet(code) && (
+        <span className="absolute inset-x-0 bottom-0 flex justify-center gap-2" aria-hidden>
+          {[0, 0.35, 0.7].map((d) => (
+            <span key={d} className="anim-fall block h-1.5 w-0.5 rounded-full bg-z2" style={{ animationDelay: `${d}s` }} />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Compact "today" tile: current conditions + the best outdoor window. Sits beside the race card. */
 export function TodayTile({ wide }: { wide: boolean }) {
   const q = useWeather();
   const w = q.data;
   return (
-    <Tile className={wide ? 'sm:col-span-2 lg:col-span-12' : 'sm:col-span-2 lg:col-span-4'} title="Hoje para treinar ao ar livre" aside={w?.city}>
+    <Tile className={wide ? 'sm:col-span-2 lg:col-span-12' : 'sm:col-span-2 lg:col-span-5'} title="Hoje para treinar ao ar livre" aside={w?.city}>
       {q.isError ? (
         <p className="text-sm text-ink-2">Previsão indisponível no momento.</p>
       ) : !w ? (
         <Skeleton className="h-32" />
       ) : (
-        <div className={wide ? 'flex flex-wrap items-center gap-x-10 gap-y-4' : 'flex flex-col gap-4'}>
-          <div className="flex items-center gap-4">
-            <WeatherIcon code={w.current.code} size={34} />
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <LiveWeatherIcon code={w.current.code} />
             <div>
-              <div className="numeral text-4xl">{Math.round(w.current.tempC)} °C</div>
+              <div className="numeral text-[52px] leading-[0.9]">{Math.round(w.current.tempC)}°</div>
               <div className="text-sm text-ink-2">
                 {weatherLabel(w.current.code)}, sensação {Math.round(w.current.apparentC)} °C
               </div>
             </div>
+            <span className={`ml-auto rounded-full border px-3 py-1 text-xs font-semibold ${BADGE[w.badge].cls}`}>{BADGE[w.badge].label} agora</span>
           </div>
-          <span className={`self-start rounded-full border px-3 py-1 text-sm ${BADGE[w.badge].cls}`}>{BADGE[w.badge].label} agora</span>
-          <p className="text-base">{w.window ? w.window.summary : 'Nenhuma janela boa nas próximas 24 horas.'}</p>
-          <dl className="grid grid-cols-3 gap-3 text-sm">
-            <div>
-              <dt className="text-ink-3">Umidade</dt>
-              <dd className="numeral">{w.current.humidity}%</dd>
-            </div>
-            <div>
-              <dt className="text-ink-3">Vento</dt>
-              <dd className="numeral">{Math.round(w.current.windKmh)} km/h</dd>
-            </div>
-            <div>
-              <dt className="text-ink-3">UV</dt>
-              <dd className="numeral">{formatNumber(w.current.uv, 0)}</dd>
-            </div>
+          <dl className="grid grid-cols-4 gap-2 text-sm">
+            {[
+              ['Umidade', `${w.current.humidity}%`],
+              ['Vento', `${Math.round(w.current.windKmh)} km/h`],
+              ['Chuva', `${Math.round(w.current.rainProb)}%`],
+              ['UV', formatNumber(w.current.uv, 0)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-raised p-2.5">
+                <dt className="text-xs text-ink-3">{label}</dt>
+                <dd className="numeral text-base">{value}</dd>
+              </div>
+            ))}
           </dl>
+          <p className={`rounded-xl border px-3.5 py-2.5 text-sm ${w.window ? 'border-good/30 bg-good/10 text-[#a7f3d0]' : 'border-line text-ink-2'}`}>
+            {w.window ? w.window.summary : 'Nenhuma janela boa nas próximas 24 horas.'}
+          </p>
         </div>
       )}
     </Tile>

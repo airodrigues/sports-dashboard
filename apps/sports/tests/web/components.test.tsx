@@ -12,7 +12,7 @@ import { RaceInvite } from '../../src/web/features/race/RaceInvite';
 import { ringFraction } from '../../src/web/features/race/RaceRing';
 import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
-import { SleepCard } from '../../src/web/features/vitals/Vitals';
+import { loadMarker, SleepCard, Vitals } from '../../src/web/features/vitals/Vitals';
 import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
 
 const race: RaceCardDTO = {
@@ -87,7 +87,38 @@ describe('BodyEvolution', () => {
 
   it('invites the first measurement when there is none', () => {
     render(<BodyEvolution body={{ ...body, latestAt: null, daysSince: null, main: { weightKg: emptyDelta, fatPct: emptyDelta, muscleKg: emptyDelta, visceralFat: emptyDelta } }} />);
-    expect(screen.getByRole('link', { name: 'Registrar primeira medição' })).toBeInTheDocument();
+    for (const label of ['Peso', 'Gordura', 'Músculo']) expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Registrar medição' })).toHaveAttribute('href', '/composicao');
+  });
+});
+
+describe('Vitals', () => {
+  const vitals: OverviewDTO['vitals'] = {
+    bodyBattery: { latest: 27, at: '2026-11-18T10:00:00Z', todayMax: 27, max7dAvg: 60 },
+    sleep: { date: '2026-11-18', totalS: 9840, score: 34, deepS: 2700, lightS: 7140, remS: 0, awakeS: 660 },
+    restingHr: { value: 61, series14d: [] },
+    hrv: { value: 29, weeklyAvg: 32, status: 'BALANCED', series14d: [] },
+    vo2max: { value: 50.8, date: '2026-11-17' },
+  };
+  const load = { acute: 1582, chronicWeekly: 1175, ratio: 1.35, label: 'overload' } as OverviewDTO['training']['load'];
+
+  it('places the load marker on a 0–1.6 scale', () => {
+    expect(loadMarker(1.35)).toBe(0.84375);
+    expect(loadMarker(2)).toBe(1);
+    expect(loadMarker(null)).toBeNull();
+  });
+
+  it('pulses the heart at the resting heart rate', () => {
+    const { container } = render(<Vitals vitals={vitals} load={load} />);
+    const heart = container.querySelector('.anim-beat') as HTMLElement;
+    expect(heart).not.toBeNull();
+    expect(heart.style.getPropertyValue('--beat')).toBe('0.984s');
+  });
+
+  it('does not pulse without a resting heart rate reading', () => {
+    const { container } = render(<Vitals vitals={{ ...vitals, restingHr: { value: null, series14d: [] } }} load={load} />);
+    expect(container.querySelector('.anim-beat')).toBeNull();
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
 });
 

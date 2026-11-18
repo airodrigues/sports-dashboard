@@ -1,4 +1,5 @@
 import { Tile } from '@hub/ui';
+import { Scale } from 'lucide-react';
 import { useState } from 'react';
 import type { BodyDelta, OverviewDTO } from '../../../shared/api-types';
 import { daysSinceLabel, formatDelta, formatNumber } from '../../lib/ui-format';
@@ -45,10 +46,25 @@ export function BodyEvolution({ body }: { body: OverviewDTO['body'] }) {
   return (
     <Tile className="sm:col-span-2 lg:col-span-5" title="Composição corporal" aside={body.latestAt ? `última ${daysSinceLabel(body.daysSince)}` : undefined}>
       {body.latestAt === null ? (
-        <div className="flex flex-1 flex-col items-start justify-center gap-3 py-6">
-          <p className="text-sm text-ink-2">Registre suas pesagens semanais para acompanhar peso, gordura e massa muscular aqui.</p>
-          <a href="/composicao" className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] bg-ink px-4 text-sm font-medium text-bg">
-            Registrar primeira medição
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-4 text-center">
+          <span className="grid size-16 place-items-center rounded-2xl border-2 border-accent/70 text-accent" aria-hidden>
+            <Scale size={30} />
+          </span>
+          <p className="max-w-[280px] text-sm text-ink-2">Registre a pesagem semanal da balança para acompanhar peso, gordura e massa muscular.</p>
+          <div className="grid w-full grid-cols-3 gap-2.5">
+            {[
+              ['Peso', '— kg'],
+              ['Gordura', '— %'],
+              ['Músculo', '— kg'],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-dashed border-line-strong p-2.5 text-left">
+                <div className="text-xs text-ink-3">{label}</div>
+                <div className="numeral text-ink-2">{value}</div>
+              </div>
+            ))}
+          </div>
+          <a href="/composicao" className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] bg-ink px-4 text-sm font-semibold text-bg">
+            Registrar medição
           </a>
         </div>
       ) : (

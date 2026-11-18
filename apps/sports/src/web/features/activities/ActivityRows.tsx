@@ -37,12 +37,14 @@ export function ActivityRows({ items, onOpen }: { items: ActivityListItem[]; onO
             <button
               onClick={() => onOpen(a.id)}
               aria-label={`${a.name ?? 'Atividade'}, ${when(a.startLocal)}`}
-              className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-lg px-3 py-3 text-left hover:bg-raised md:grid-cols-[minmax(0,2.2fr)_repeat(6,minmax(0,1fr))] md:items-center"
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-xl px-3 py-3 text-left transition-colors hover:bg-raised md:grid-cols-[minmax(0,2.2fr)_repeat(6,minmax(0,1fr))] md:items-center"
             >
               <span className="flex min-w-0 items-center gap-3">
-                <Icon size={18} className="shrink-0 text-ink-2" aria-hidden />
+                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-accent/15 text-accent" aria-hidden>
+                  <Icon size={16} />
+                </span>
                 <span className="min-w-0">
-                  <span className="block truncate">{a.name ?? 'Atividade'}</span>
+                  <span className="block truncate font-semibold">{a.name ?? 'Atividade'}</span>
                   <span className="block text-xs text-ink-3">{when(a.startLocal)}</span>
                 </span>
               </span>
