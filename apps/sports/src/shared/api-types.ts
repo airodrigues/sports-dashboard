@@ -101,22 +101,58 @@ export interface ActivityDetailDTO extends ActivityListItem {
   weatherFull: { tempC: number | null; apparentC: number | null; humidity: number | null; dewPointC: number | null; windKmh: number | null; code: number | null } | null;
 }
 
-export interface BodyDTO {
+export type SegmentPart = 'rightArm' | 'leftArm' | 'trunk' | 'rightLeg' | 'leftLeg';
+export interface BodySegment {
+  kg: number | null;
+  pct: number | null;
+  label: string | null;
+}
+
+/** Everything from the scale that has no column of its own; `raw` keeps the whole original row. */
+export interface BodyExtras {
+  ranges: Record<string, [number, number]>;
+  fatSegments?: Partial<Record<SegmentPart, BodySegment>>;
+  muscleSegments?: Partial<Record<SegmentPart, BodySegment>>;
+  impedance?: Partial<Record<SegmentPart, { z20: number | null; z100: number | null }>>;
+  heartRate?: number | null;
+  heartIndex?: number | null;
+  raw?: Record<string, string>;
+}
+
+/** Numeric fields filled by the Fitdays import (no form field). */
+export const IMPORT_ONLY_FIELDS = [
+  'subcutaneousFatPct',
+  'fatMassKg',
+  'fatFreeMassKg',
+  'skeletalMuscleKg',
+  'muscleRatePct',
+  'proteinMassKg',
+  'waterKg',
+  'asmi',
+  'bodyScore',
+  'obesityPct',
+  'targetWeightKg',
+  'weightControlKg',
+  'fatControlKg',
+  'muscleControlKg',
+] as const;
+export type ImportOnlyField = (typeof IMPORT_ONLY_FIELDS)[number];
+
+/** The 11 fields of the manual form. */
+export const FORM_FIELDS = ['weightKg', 'fatPct', 'visceralFat', 'bmi', 'muscleKg', 'boneKg', 'bmrKcal', 'bodyAge', 'waterPct', 'skeletalMusclePct', 'proteinPct'] as const;
+export type FormField = (typeof FORM_FIELDS)[number];
+
+export type ImportRow = { measuredAt: string; weightKg: number; extras: BodyExtras } & Record<Exclude<FormField, 'weightKg'> | ImportOnlyField, number | null>;
+
+export type BodyDTO = {
   id: number;
   measuredAt: string;
   weightKg: number;
-  fatPct: number | null;
-  visceralFat: number | null;
-  bmi: number | null;
-  muscleKg: number | null;
-  boneKg: number | null;
-  bmrKcal: number | null;
-  bodyAge: number | null;
-  waterPct: number | null;
-  skeletalMusclePct: number | null;
-  proteinPct: number | null;
   note: string | null;
-}
+  source: 'manual' | 'fitdays';
+  /** Without `raw` (kept only in the database). Null for manual rows. */
+  extras: Omit<BodyExtras, 'raw'> | null;
+} & Record<Exclude<FormField, 'weightKg'> | ImportOnlyField, number | null>;
 
 export interface RaceDTO {
   id: number;
