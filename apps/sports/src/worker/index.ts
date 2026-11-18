@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
-import { accessMiddleware } from './auth/access';
+import { sessionMiddleware } from './auth/middleware';
 import type { Env } from './env';
 import { activityRoutes } from './routes/activities';
 import { analysisRoutes } from './routes/analysis';
+import { loginRoutes, sessionRoutes } from './routes/auth';
 import { crudRoutes } from './routes/crud';
 import { overviewRoutes } from './routes/overview';
 import { syncRoutes } from './routes/sync';
@@ -12,9 +13,10 @@ import { runOneUnit } from './sync/runner';
 export const app = new Hono<{ Bindings: Env }>();
 
 app.get('/api/health', (c) => c.json({ ok: true }));
-app.use('/api/*', accessMiddleware);
-// Top-level navigation target for the PWA when the Access session expired: Access shows its login, then we go home.
-app.get('/api/login', (c) => c.redirect('/', 302));
+// Public: health and the login itself. Everything registered after the middleware needs a session.
+app.route('/api/auth', loginRoutes);
+app.use('/api/*', sessionMiddleware);
+app.route('/api/auth', sessionRoutes);
 app.route('/api/sync', syncRoutes);
 app.route('/api', weatherRoutes);
 app.route('/api', overviewRoutes);

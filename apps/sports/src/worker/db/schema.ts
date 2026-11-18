@@ -141,5 +141,12 @@ export const weatherCache = sqliteTable('weather_cache', {
 
 export type ActivityRow = typeof activities.$inferInsert;
 export type DailyRow = typeof dailyMetrics.$inferInsert;
+/** Failed-login counters for the attempt limit: one row per client IP plus a 'global' row. */
+export const loginAttempts = sqliteTable('login_attempts', {
+  key: text('key').primaryKey(),
+  windowStart: integer('window_start').notNull(),
+  count: integer('count').notNull(),
+});
+
 export type BodyRow = typeof bodyComposition.$inferSelect;
 export type RaceRow = typeof races.$inferSelect;

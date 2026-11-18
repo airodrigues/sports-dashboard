@@ -22,22 +22,6 @@ describe('api', () => {
     for (const t of [activityWeather, activities, dailyMetrics, bodyComposition, races, syncState]) await db.delete(t);
   });
 
-  it('api rejects request without Access JWT when bypass is off', async () => {
-    const locked = { ...env, DEV_BYPASS_ACCESS: undefined, CF_ACCESS_TEAM_DOMAIN: 'team.cloudflareaccess.com', CF_ACCESS_AUD: 'aud' };
-    expect((await app.fetch(new Request('http://x/api/overview'), locked)).status).toBe(401);
-    expect((await app.fetch(new Request('http://x/api/overview', { headers: { 'Cf-Access-Jwt-Assertion': 'garbage' } }), locked)).status).toBe(401);
-  });
-
-  it('api fails closed when Access is not configured', async () => {
-    const unconfigured = { ...env, DEV_BYPASS_ACCESS: undefined, CF_ACCESS_TEAM_DOMAIN: undefined, CF_ACCESS_AUD: undefined };
-    expect((await app.fetch(new Request('http://x/api/overview'), unconfigured)).status).toBe(401);
-  });
-
-  it('health is public', async () => {
-    const locked = { ...env, DEV_BYPASS_ACCESS: undefined };
-    expect((await app.fetch(new Request('http://x/api/health'), locked)).status).toBe(200);
-  });
-
   it('overview on empty database returns nulls and empty arrays, no NaN', async () => {
     const r = await call('/api/overview');
     expect(r.status).toBe(200);
@@ -138,12 +122,6 @@ describe('api', () => {
     expect((await post(`/api/races/${id}`, { name: 'Meia', date: addDays(today, -5), targetS: 6600, resultS: 6590 }, 'PUT')).status).toBe(200);
     const [r] = (await (await call('/api/races')).json()) as RaceDTO[];
     expect(r).toMatchObject({ resultS: 6590, status: 'done' });
-  });
-
-  it('GET /api/login sends the browser back to the app (re-auth entry point for the PWA)', async () => {
-    const r = await call('/api/login', { redirect: 'manual' });
-    expect(r.status).toBe(302);
-    expect(r.headers.get('location')).toBe('/');
   });
 
   it('settings GET/PUT', async () => {

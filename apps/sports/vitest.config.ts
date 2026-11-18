@@ -13,7 +13,7 @@ export default defineConfig({
               bindings: {
                 TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, 'migrations')),
                 GARMIN_PERSONAL_API_KEY: 'test-key',
-                DEV_BYPASS_ACCESS: 'true',
+                AUTH_BYPASS: 'true',
               },
             },
           })),
