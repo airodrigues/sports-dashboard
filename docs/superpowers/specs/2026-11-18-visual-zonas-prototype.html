@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sports – direções visuais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Archivo', system-ui, sans-serif; background: #0d0b14; color: #eee; }
+  .num { font-variation-settings: 'wdth' 80; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* ---------- picker ---------- */
+  .picker { position: sticky; top: 0; z-index: 50; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 12px 20px; background: rgba(10,8,16,.86); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .picker p { color: #bbb; font-size: 14px; margin-right: 8px; }
+  .picker button { font: inherit; font-size: 14px; color: #ddd; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  .picker button.on { background: #fff; color: #111; border-color: #fff; }
+  .picker .replay { margin-left: auto; }
+
+  /* ---------- themes ---------- */
+  .t-a { --bg:#130f26; --glow1:rgba(124,58,237,.42); --glow2:rgba(219,39,119,.20); --card:#1d1838; --card-hi:#25204a; --border:rgba(196,181,253,.13);
+         --ink:#f6f3ff; --ink2:#bdb5df; --ink3:#8079a8; --accent:#a78bfa; --accent2:#f472b6; --bar1:#7c3aed; --bar2:#c084fc; --avg:#f9a8d4; --ef:#22d3ee;
+         --hero:linear-gradient(135deg,#5b21b6 0%,#9d2fbf 55%,#db2777 120%); --heroInk:#fff; --side:#100d20; --pill:rgba(167,139,250,.16); }
+  .t-b { --bg:#050b26; --glow1:rgba(37,99,235,.50); --glow2:rgba(8,145,178,.30); --card:rgba(18,34,92,.50); --card-hi:rgba(30,58,138,.55); --border:rgba(125,170,255,.20);
+         --ink:#eef4ff; --ink2:#a9bde6; --ink3:#6f86b8; --accent:#3b82f6; --accent2:#2dd4bf; --bar1:#1d4ed8; --bar2:#60a5fa; --avg:#5eead4; --ef:#5eead4;
+         --hero:linear-gradient(140deg,rgba(37,99,235,.75),rgba(14,116,144,.55)); --heroInk:#fff; --side:rgba(6,14,48,.75); --pill:rgba(59,130,246,.18); }
+  .t-c { --bg:#18131f; --glow1:rgba(224,69,123,.16); --glow2:rgba(76,141,246,.18); --card:#221c2c; --card-hi:#2a2336; --border:rgba(255,255,255,.08);
+         --ink:#fbf8ff; --ink2:#c2b8cf; --ink3:#8a7f99; --accent:#ff6a8d; --accent2:#4c8df6; --bar1:#4c8df6; --bar2:#e0457b; --avg:#f5f0ff; --ef:#2ead6b;
+         --zones:linear-gradient(90deg,#4c8df6,#2ead6b 35%,#e6a23c 68%,#e0457b); --hero:var(--card); --heroInk:var(--ink); --side:#141019; --pill:rgba(255,106,141,.14); }
+
+  .theme { display: none; min-height: 100vh; color: var(--ink);
+    background: radial-gradient(1100px 600px at 18% -10%, var(--glow1), transparent 60%),
+                radial-gradient(900px 600px at 105% 25%, var(--glow2), transparent 60%), var(--bg); }
+  .theme.show { display: block; }
+
+  .app { display: grid; grid-template-columns: 228px 1fr; min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+  .side { background: var(--side); border-right: 1px solid var(--border); padding: 22px 16px; display: flex; flex-direction: column; gap: 26px; }
+  .t-b .side { backdrop-filter: blur(16px); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg,var(--accent),var(--accent2)); }
+  .t-c .brand i { background: var(--zones); }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; color: var(--ink2); font-size: 14px; text-decoration: none; }
+  .nav a.on { background: var(--pill); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+  .side .sync { margin-top: auto; font-size: 12px; color: var(--ink2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
+  .side .sync b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: ping 2.4s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 80%,100% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } }
+
+  main { padding: 26px 30px 40px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .head h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .head p { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .seg { display: flex; padding: 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 13px; }
+  .seg span { padding: 7px 11px; border-radius: 9px; color: var(--ink2); }
+  .seg span.on { background: var(--card-hi); color: var(--ink); font-weight: 600; }
+  .t-a .seg span.on { background: var(--accent); color: #fff; }
+  .t-b .seg span.on { background: var(--accent); color: #fff; }
+  .t-c .seg span.on { background: var(--ink); color: #18131f; }
+  .head .grow { flex: 1; }
+  .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--ink); display: inline-flex; gap: 8px; align-items: center; }
+
+  .grid { display: grid; gap: 18px; }
+  .row1 { grid-template-columns: 1.55fr 1fr; }
+  .row2 { grid-template-columns: 1.55fr 1fr; }
+  .row3 { grid-template-columns: repeat(4, 1fr); }
+  .card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; overflow: hidden; }
+  .t-b .card { backdrop-filter: blur(18px); box-shadow: 0 20px 50px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
+  .t-a .card { box-shadow: 0 24px 60px -40px rgba(124,58,237,.6); }
+  .t-c .card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--zones); opacity: .85; }
+  .card h3 { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .card h3 small { margin-left: auto; font-weight: 500; color: var(--ink2); font-size: 12px; }
+  .ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--pill); color: var(--accent); flex: none; }
+  .muted { color: var(--ink2); font-size: 13px; line-height: 1.45; }
+  .tiny { color: var(--ink3); font-size: 12px; }
+
+  /* race hero */
+  .race { background: var(--hero); color: var(--heroInk); display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; min-height: 250px; }
+  .t-a .race::after { content: ''; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.22), transparent 65%); }
+  .t-b .race { border-color: rgba(147,197,253,.35); }
+  .ringwrap { position: relative; width: 170px; height: 170px; }
+  .ringwrap svg { transform: rotate(-90deg); }
+  .ringwrap .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ringwrap .center .num { font-size: 52px; line-height: .9; }
+  .ringwrap .center span { font-size: 12px; opacity: .8; }
+  .ring-bg { stroke: rgba(255,255,255,.16); }
+  .t-c .ring-bg { stroke: rgba(255,255,255,.07); }
+  .ring { stroke: #fff; stroke-linecap: round; }
+  .t-b .ring { stroke: #5eead4; filter: drop-shadow(0 0 6px rgba(94,234,212,.7)); }
+  .t-c .ring { stroke: url(#zoneGrad); filter: drop-shadow(0 0 8px rgba(224,69,123,.35)); }
+  .race .label { font-size: 12px; opacity: .78; margin-bottom: 3px; }
+  .race .big { font-size: 34px; line-height: 1; }
+  .race .est { color: #fff; }
+  .t-c .race .est { background: var(--zones); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .race .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .race .note { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.16); }
+  .t-c .chip { background: rgba(46,173,107,.16); color: #5fd393; }
+
+  /* today */
+  .today .temp { display: flex; align-items: center; gap: 14px; margin: 14px 0 12px; }
+  .today .temp .num { font-size: 58px; line-height: .9; }
+  .badge { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(244,63,94,.14); color: #fb7185; border: 1px solid rgba(251,113,133,.3); }
+  .window { margin-top: 14px; display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 14px; font-size: 13px;
+    background: rgba(52,211,153,.10); border: 1px solid rgba(52,211,153,.28); color: #a7f3d0; }
+  .stats3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
+  .stats3 div { padding: 10px; border-radius: 12px; background: var(--card-hi); }
+  .stats3 b { display: block; font-size: 16px; }
+  .cloud { animation: drift 6s ease-in-out infinite; }
+  @keyframes drift { 50% { transform: translateX(6px); } }
+  .rain line { stroke: var(--accent2); stroke-width: 2; stroke-linecap: round; animation: fall 1.1s linear infinite; }
+  .rain line:nth-child(2) { animation-delay: .35s; } .rain line:nth-child(3) { animation-delay: .7s; }
+  @keyframes fall { 0% { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+
+  /* charts */
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin: 10px 0 4px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg text { fill: var(--ink3); font-size: 11px; font-family: inherit; }
+  .gridline { stroke: var(--border); }
+  .bar { transform-box: fill-box; transform-origin: bottom; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .split { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 8px; }
+
+  /* body empty */
+  .bodyc { display: flex; flex-direction: column; }
+  .scale { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 6px; }
+  .scale svg { opacity: .9; }
+  .cta { font: inherit; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 12px; border: 0; color: #fff; background: linear-gradient(135deg,var(--accent),var(--accent2)); }
+  .t-c .cta { background: var(--ink); color: #18131f; }
+  .ghost3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; width: 100%; }
+  .ghost3 div { border: 1px dashed var(--border); border-radius: 12px; padding: 10px; text-align: left; }
+
+  /* vitals */
+  .v .num.huge { font-size: 46px; line-height: 1; margin: 14px 0 6px; display: flex; align-items: baseline; gap: 6px; }
+  .v .num.huge small { font-size: 14px; font-weight: 500; color: var(--ink2); font-variation-settings: normal; }
+  .batt { height: 10px; border-radius: 99px; background: var(--card-hi); overflow: hidden; margin: 6px 0 10px; }
+  .batt i { display: block; height: 100%; width: 27%; border-radius: 99px; background: linear-gradient(90deg,#f59e0b,#fbbf24); transform-origin: left; }
+  .stages { display: flex; gap: 3px; height: 10px; border-radius: 99px; overflow: hidden; margin: 8px 0 10px; }
+  .stages i { display: block; transform-origin: left; }
+  .heart { color: var(--accent); animation: beat 0.984s infinite; transform-origin: center; display: inline-grid; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 12% { transform: scale(1.22); } 24% { transform: scale(1); } 36% { transform: scale(1.12); } 48% { transform: scale(1); } }
+  .gauge text { font-size: 10px; }
+
+  /* activities */
+  .acts table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  .acts td { padding: 11px 6px; border-top: 1px solid var(--border); }
+  .acts td.r { text-align: right; color: var(--ink2); }
+  .acts tr { transition: background .2s; }
+  .acts tr:hover { background: var(--card-hi); }
+  .aico { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; background: var(--pill); color: var(--accent); margin-right: 10px; vertical-align: middle; }
+  .acts .name { font-weight: 600; } .acts .when { color: var(--ink3); font-size: 12px; }
+
+  /* load-in orchestration */
+  .play .card { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  .play .card:nth-child(2) { animation-delay: .08s; }
+  .play .row2 .card { animation-delay: .16s; } .play .row2 .card:nth-child(2) { animation-delay: .22s; }
+  .play .row3 .card:nth-child(1) { animation-delay: .28s; } .play .row3 .card:nth-child(2) { animation-delay: .32s; }
+  .play .row3 .card:nth-child(3) { animation-delay: .36s; } .play .row3 .card:nth-child(4) { animation-delay: .40s; }
+  .play .acts { animation-delay: .46s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .play .bar { animation: grow .9s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .play .draw { animation: draw 1.4s .5s ease-out both; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .play .ring { animation: ringfill 1.6s .3s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes ringfill { from { stroke-dashoffset: var(--circ); } }
+  .play .batt i, .play .stages i { animation: fillx 1.2s .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes fillx { from { transform: scaleX(0); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="picker">
+  <p>Qual direção te agrada mais?</p>
+  <button data-choice="a" onclick="pick('a')">A · Índigo</button>
+  <button data-choice="b" onclick="pick('b')">B · Oceano</button>
+  <button data-choice="c" onclick="pick('c')">C · Zonas</button>
+  <button class="replay" onclick="replay()">↻ Ver animação de novo</button>
+</div>
+
+<div id="a" class="theme t-a"></div>
+<div id="b" class="theme t-b"></div>
+<div id="c" class="theme t-c"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="zoneGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c8df6"/><stop offset=".4" stop-color="#2ead6b"/><stop offset=".7" stop-color="#e6a23c"/><stop offset="1" stop-color="#e0457b"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script>
+const KM = [31.4,47.5,22.0,57.0,58.5,84.7,34.8,26.3,62.1,59.4,88.9,17.4];
+const AVG = [45.4,47.5,39.8,39.4,46.2,55.5,58.7,51.1,52.0,45.6,59.2,56.9];
+const EF = [1.06,1.23,1.33,1.28,1.30,1.22,1.19,1.24,1.26,1.12,1.20,0.95];
+const WEEKS = ['31 ago','','14 set','','28 set','','12 out','','26 out','','9 nov','16 nov'];
+
+const icon = {
+  run: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="m5 21 4-6 3 2 2-5 4 3"/><path d="m7 11 3-4 4 1 3 3"/></svg>',
+  str: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
+  flag: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 22V4M4 4h12l-2 4 2 4H4"/></svg>',
+  heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.3 4.5 7 4.5c2 0 3.6 1.1 5 2.8 1.4-1.7 3-2.8 5-2.8 3.7 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>',
+  batt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/></svg>',
+  wind: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></svg>',
+  grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  scale: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>',
+  gear: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L10 21h4l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
+  sync: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18 2v4h-4M6 22v-4h4"/></svg>',
+};
+
+function volumeChart(id) {
+  const W = 640, H = 190, top = 10, base = 160, max = 100, step = W / 12, bw = step * 0.56;
+  const y = (v) => base - (v / max) * (base - top);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="190" preserveAspectRatio="none" style="overflow:visible">
+    <defs><linearGradient id="bg-${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--bar1)"/><stop offset="1" stop-color="var(--bar2)"/></linearGradient>
+    <filter id="glow-${id}"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  [0,25,50,75,100].forEach(v => s += `<line class="gridline" x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`);
+  KM.forEach((v, i) => {
+    const x = i * step + (step - bw) / 2;
+    s += `<rect class="bar" style="animation-delay:${.25 + i * .05}s" x="${x}" y="${y(v)}" width="${bw}" height="${base - y(v)}" rx="6" fill="url(#bg-${id})"/>`;
+    if (WEEKS[i]) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${WEEKS[i]}</text>`;
+  });
+  const pts = AVG.map((v, i) => `${i * step + step / 2},${y(v)}`).join(' L');
+  s += `<path class="draw" pathLength="1" d="M${pts}" fill="none" stroke="var(--avg)" stroke-width="2.5" stroke-linejoin="round" ${id === 'b' ? `filter="url(#glow-${id})"` : ''}/>`;
+  return s + '</svg>';
+}
+
+function lineChart(data, color, h = 70, fillId) {
+  const W = 400, min = Math.min(...data) - .05, max = Math.max(...data) + .05;
+  const pts = data.map((v, i) => [i * W / (data.length - 1), h - 6 - ((v - min) / (max - min)) * (h - 14)]);
+  const d = 'M' + pts.map(p => p.join(',')).join(' L');
+  const last = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none" style="overflow:visible">
+    <defs><linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W},${h} L0,${h} Z" fill="url(#${fillId})"/>
+    <path class="draw" pathLength="1" d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4.5" fill="${color}" stroke="var(--card)" stroke-width="2"/></svg>`;
+}
+
+function ring() {
+  const r = 74, c = 2 * Math.PI * r, frac = 0.62;
+  return `<div class="ringwrap"><svg width="170" height="170" viewBox="0 0 170 170">
+    <circle class="ring-bg" cx="85" cy="85" r="${r}" fill="none" stroke-width="12"/>
+    <circle class="ring" cx="85" cy="85" r="${r}" fill="none" stroke-width="12" style="--circ:${c}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"/></svg>
+    <div class="center"><div class="num" data-count="47">47</div><span>dias para a prova</span></div></div>`;
+}
+
+function render(id) {
+  return `<div class="app">
+  <aside class="side">
+    <div class="brand"><i>${icon.heart.replace('currentColor', '#fff')}</i>Sports</div>
+    <nav class="nav">
+      <a class="on">${icon.grid} Painel</a><a>${icon.scale} Composição</a><a>${icon.flag} Provas</a><a>${icon.gear} Configurações</a>
+    </nav>
+    <div class="sync"><b><span class="dot"></span>Garmin conectado</b>Sincronizado às 18:51<br>Histórico 8%</div>
+  </aside>
+  <main>
+    <div class="head">
+      <div><h1>Boa noite</h1><p>Quarta-feira, 18 de novembro</p></div>
+      <div class="grow"></div>
+      <div class="seg"><span>7D</span><span class="on">30D</span><span>90D</span><span>1A</span></div>
+      <div class="seg"><span class="on">Todos</span><span>Corrida</span><span>Força</span><span>Ciclismo</span></div>
+      <button class="btn">${icon.sync} Sincronizar</button>
+    </div>
+
+    <section class="grid row1">
+      <article class="card race">
+        ${ring()}
+        <div>
+          <h3 style="color:inherit;margin-bottom:14px">${icon.flag} Meia Maratona (exemplo) <small style="color:inherit;opacity:.75">4 de jan.</small></h3>
+          <div class="pair">
+            <div><div class="label">Alvo</div><div class="num big">1:50:00</div><div class="note">5:13/km</div></div>
+            <div><div class="label">Estimativa atual</div><div class="num big est">1:47:32</div><div class="note">5:06/km</div></div>
+            <div><div class="label">Maior longão em 4 semanas</div><div class="num" style="font-size:22px">14,2 km</div></div>
+            <div><div class="label">No pace-alvo esta semana</div><div class="num" style="font-size:22px">10,0 km</div></div>
+          </div>
+          <div style="margin-top:14px"><span class="chip">↗ No ritmo do alvo, 2:28 de folga</span></div>
+        </div>
+      </article>
+
+      <article class="card today">
+        <h3>Hoje para treinar ao ar livre <small>São Caetano do Sul</small></h3>
+        <div class="temp">
+          <svg width="58" height="58" viewBox="0 0 64 64"><g class="cloud"><path d="M18 40h28a10 10 0 0 0 0-20 14 14 0 0 0-26-3 11 11 0 0 0-2 23z" fill="var(--card-hi)" stroke="var(--ink2)" stroke-width="2.5"/></g>
+            <g class="rain"><line x1="24" y1="46" x2="22" y2="52"/><line x1="33" y1="46" x2="31" y2="52"/><line x1="42" y1="46" x2="40" y2="52"/></g></svg>
+          <div><div class="num"><span data-count="24">24</span>°</div><div class="muted">Garoa, sensação 27 °C</div></div>
+          <span class="badge" style="margin-left:auto">Ruim agora</span>
+        </div>
+        <div class="stats3"><div><span class="tiny">Umidade</span><b class="num">80%</b></div><div><span class="tiny">Vento</span><b class="num">4 km/h</b></div><div><span class="tiny">Chuva</span><b class="num">67%</b></div></div>
+        <div class="window">☀ Melhor janela: amanhã 05:00–07:00, 19 °C, vento leve</div>
+      </article>
+    </section>
+
+    <section class="grid row2">
+      <article class="card">
+        <h3>Evolução nos treinos <small style="color:#fb7185">↗ Sobrecarga (1,35)</small></h3>
+        <div class="legend"><span><i style="background:linear-gradient(var(--bar2),var(--bar1))"></i>Corrida (km/semana)</span><span><i style="background:var(--avg);height:3px;width:14px"></i>Média de 4 semanas</span><span style="margin-left:auto">Força no período: <b style="color:var(--ink)">47h06</b></span></div>
+        ${volumeChart(id)}
+        <div class="split">
+          <div><div class="tiny">Eficiência aeróbica</div><div class="num" style="font-size:30px;margin:4px 0">0,95</div><div class="muted">Caiu 10,8% em 12 semanas.</div></div>
+          ${lineChart(EF, 'var(--ef)', 74, 'ef-' + id)}
+        </div>
+      </article>
+
+      <article class="card bodyc">
+        <h3>Composição corporal <small>sem medições</small></h3>
+        <div class="scale">
+          <svg width="74" height="74" viewBox="0 0 64 64" fill="none"><rect x="8" y="8" width="48" height="48" rx="14" stroke="var(--accent)" stroke-width="3"/><path d="M22 26a10 10 0 0 1 20 0" stroke="var(--accent2)" stroke-width="3" stroke-linecap="round"/><path d="M32 26l5-5" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="muted" style="max-width:260px">Registre a pesagem semanal da balança para acompanhar peso, gordura e massa muscular.</div>
+          <div class="ghost3"><div><div class="tiny">Peso</div><b class="num">— kg</b></div><div><div class="tiny">Gordura</div><b class="num">— %</b></div><div><div class="tiny">Músculo</div><b class="num">— kg</b></div></div>
+          <button class="cta">+ Registrar medição</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid row3">
+      <article class="card v">
+        <h3><span class="ico">${icon.batt}</span>Body Battery</h3>
+        <div class="num huge" data-count="27">27</div>
+        <div class="batt"><i></i></div>
+        <div class="muted">Pico de hoje 27, 33 abaixo da média de 7 dias.</div>
+      </article>
+      <article class="card v">
+        <h3><span class="ico">${icon.moon}</span>Sono <small>score 34</small></h3>
+        <div class="num huge">2h44</div>
+        <div class="stages"><i style="flex:45;background:#3b5bdb"></i><i style="flex:119;background:#6f9ff5;animation-delay:.6s"></i><i style="flex:11;background:#8e8e9a;animation-delay:.7s"></i></div>
+        <div class="tiny">Profundo 0h45 · Leve 1h59 · REM 0h00 · Acordado 0h11</div>
+      </article>
+      <article class="card v">
+        <h3><span class="ico heart">${icon.heart}</span>FC de repouso e HRV</h3>
+        <div class="num huge"><span data-count="61">61</span><small>bpm</small></div>
+        ${lineChart([59,58,57,61], 'var(--accent)', 34, 'rhr-' + id)}
+        <div class="muted" style="margin-top:8px">HRV <b style="color:var(--ink)">29 ms</b>, média 32 ms, equilibrado</div>
+      </article>
+      <article class="card v">
+        <h3><span class="ico">${icon.wind}</span>VO2 máx. e carga</h3>
+        <div class="num huge"><span data-count="51">51</span><small>ml/kg/min</small></div>
+        <svg class="gauge" viewBox="0 0 200 26" width="100%" height="26"><defs><linearGradient id="lg-${id}"><stop offset="0" stop-color="#4c8df6"/><stop offset=".45" stop-color="#2ead6b"/><stop offset=".75" stop-color="#e6a23c"/><stop offset="1" stop-color="#e0457b"/></linearGradient></defs>
+          <rect x="0" y="6" width="200" height="8" rx="4" fill="url(#lg-${id})" opacity=".85"/><circle cx="${Math.min(1, 1.35 / 1.6) * 200}" cy="10" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="3"/></svg>
+        <div class="muted">Carga: <b style="color:#fb7185">Sobrecarga</b> (razão 1,35)</div>
+      </article>
+    </section>
+
+    <article class="card acts">
+      <h3>Atividades recentes <small>ver todas →</small></h3>
+      <table>
+        <tr><td><span class="aico">${icon.run}</span><span class="name">São Caetano do Sul Corrida</span> <span class="when">· ter., 17 nov, 20:19</span></td><td class="r num">3,0 km</td><td class="r">31:43</td><td class="r">10:27/km</td><td class="r">133 bpm</td></tr>
+        <tr><td><span class="aico">${icon.run}</span><span class="name">São Caetano do Sul Corrida</span> <span class="when">· ter., 17 nov, 19:25</span></td><td class="r num">10,0 km</td><td class="r">53:33</td><td class="r">5:20/km</td><td class="r">159 bpm</td></tr>
+        <tr><td><span class="aico">${icon.str}</span><span class="name">Força</span> <span class="when">· ter., 17 nov, 18:16</span></td><td class="r">—</td><td class="r">55:34</td><td class="r">—</td><td class="r">98 bpm</td></tr>
+        <tr><td><span class="aico">${icon.run}</span><span class="name">São Paulo Corrida</span> <span class="when">· ter., 17 nov, 18:04</span></td><td class="r num">1,2 km</td><td class="r">11:49</td><td class="r">9:56/km</td><td class="r">113 bpm</td></tr>
+      </table>
+    </article>
+  </main></div>`;
+}
+
+for (const id of ['a', 'b', 'c']) document.getElementById(id).innerHTML = render(id);
+
+function countUp(root) {
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const target = Number(el.dataset.count), t0 = performance.now(), dur = 1100;
+    const tick = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+}
+let current = 'a';
+function play() {
+  const el = document.getElementById(current);
+  el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) countUp(el);
+}
+function pick(id) {
+  current = id;
+  document.querySelectorAll('.theme').forEach(t => t.classList.toggle('show', t.id === id));
+  document.querySelectorAll('.picker [data-choice]').forEach(b => b.classList.toggle('on', b.dataset.choice === id));
+  scrollTo({ top: 0 });
+  play();
+}
+function replay() { play(); }
+pick('a');
+</script>
+</body>
+</html>
