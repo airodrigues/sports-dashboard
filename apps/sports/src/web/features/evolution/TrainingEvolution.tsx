@@ -1,7 +1,8 @@
 import { Tile } from '@hub/ui';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { OverviewDTO } from '../../../shared/api-types';
+import { useFirstLoad } from '../../lib/motion';
 import { formatNumber, LOAD_LABEL } from '../../lib/ui-format';
 import { VolumeChart } from '../analysis/VolumeChart';
 import { axisProps, ChartTooltip, shortDate } from '../charts';
@@ -17,6 +18,7 @@ const LOAD_STYLE: Record<string, { color: string; Icon: typeof Minus }> = {
 export function TrainingEvolution({ training }: { training: OverviewDTO['training'] }) {
   const { load, efficiency } = training;
   const style = LOAD_STYLE[load.label]!;
+  const animate = useFirstLoad('dashboard');
   const efData = efficiency.filter((e) => e.ef !== null);
   const efFirst = efData[0]?.ef ?? null;
   const efLast = efData.at(-1)?.ef ?? null;
@@ -36,7 +38,7 @@ export function TrainingEvolution({ training }: { training: OverviewDTO['trainin
       <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div>
           <h3 className="text-sm text-ink-2">Eficiência aeróbica</h3>
-          <p className="numeral text-2xl">{efLast === null ? '—' : formatNumber(efLast, 2)}</p>
+          <p className="numeral text-3xl">{efLast === null ? '—' : formatNumber(efLast, 2)}</p>
           <p className="text-sm text-ink-2">
             {efChange === null
               ? 'Aparece depois das primeiras corridas com frequência cardíaca.'
@@ -45,12 +47,18 @@ export function TrainingEvolution({ training }: { training: OverviewDTO['trainin
         </div>
         <figure className="h-28 min-w-0" aria-label="Eficiência aeróbica por semana">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={efficiency} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+            <AreaChart data={efficiency} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+              <defs>
+                <linearGradient id="ef-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="var(--color-z3)" stopOpacity={0.35} />
+                  <stop offset="1" stopColor="var(--color-z3)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
               <XAxis dataKey="weekStart" tickFormatter={shortDate} {...axisProps} interval="preserveStartEnd" minTickGap={24} />
               <YAxis domain={['auto', 'auto']} width={36} {...axisProps} tickFormatter={(v: number) => formatNumber(v, 2)} />
               <Tooltip content={<ChartTooltip format={(v) => formatNumber(v, 2)} labelFormat={(w) => `Semana de ${shortDate(String(w))}`} />} />
-              <Line dataKey="ef" name="Eficiência (m/min por bpm)" stroke="var(--color-other)" strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: 'var(--color-other)' }} connectNulls isAnimationActive={false} />
-            </LineChart>
+              <Area type="monotone" dataKey="ef" name="Eficiência (m/min por bpm)" stroke="var(--color-z3)" strokeWidth={2.5} fill="url(#ef-fill)" dot={false} activeDot={{ r: 4, fill: 'var(--color-z3)', stroke: 'var(--color-surface)', strokeWidth: 2 }} connectNulls isAnimationActive={animate} animationBegin={400} animationDuration={1200} />
+            </AreaChart>
           </ResponsiveContainer>
         </figure>
       </div>

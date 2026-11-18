@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TopBar } from '../../src/web/features/topbar/TopBar';
+import { ZoneGradientDefs } from '../../src/web/features/charts';
 import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
 import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
 import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
@@ -183,6 +184,25 @@ describe('RaceForm result', () => {
     fireEvent.change(screen.getByLabelText('Resultado'), { target: { value: '1:49:10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar prova' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ resultS: 6550 }));
+  });
+});
+
+describe('chart styling', () => {
+  it('ZoneGradientDefs renders the four zone stops bottom to top', () => {
+    const { container } = render(
+      <svg>
+        <ZoneGradientDefs id="t" vertical />
+      </svg>,
+    );
+    const g = container.querySelector('linearGradient#t')!;
+    const stops = g.querySelectorAll('stop');
+    expect(stops).toHaveLength(4);
+    expect(stops[0]).toHaveAttribute('stop-color', '#4c8df6');
+    expect(stops[3]).toHaveAttribute('stop-color', '#e0457b');
+    expect(g).toHaveAttribute('x1', '0');
+    expect(g).toHaveAttribute('y1', '1');
+    expect(g).toHaveAttribute('x2', '0');
+    expect(g).toHaveAttribute('y2', '0');
   });
 });
 

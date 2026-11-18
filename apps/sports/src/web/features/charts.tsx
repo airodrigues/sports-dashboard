@@ -7,6 +7,28 @@ export const axisProps = {
   axisLine: false,
 } as const;
 
+/** Heart-rate-zone gradient stops (decorative; matches --gradient-zones). */
+export const ZONE_STOPS = [
+  ['0%', '#4c8df6'],
+  ['35%', '#2ead6b'],
+  ['68%', '#e6a23c'],
+  ['100%', '#e0457b'],
+] as const;
+
+/** `<defs>` with the zone gradient; `vertical` runs bottom → top (for bars). */
+export function ZoneGradientDefs({ id, vertical = false }: { id: string; vertical?: boolean }) {
+  const dir = vertical ? { x1: '0', y1: '1', x2: '0', y2: '0' } : { x1: '0', y1: '0', x2: '1', y2: '0' };
+  return (
+    <defs>
+      <linearGradient id={id} {...dir}>
+        {ZONE_STOPS.map(([offset, color]) => (
+          <stop key={offset} offset={offset} stopColor={color} />
+        ))}
+      </linearGradient>
+    </defs>
+  );
+}
+
 const dm = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export const shortDate = (iso: string) => dm.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
 
