@@ -1,0 +1,15 @@
+:root {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #111113;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #fafafa;
+  --muted: #a1a1aa;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: 'tnum';
+}
