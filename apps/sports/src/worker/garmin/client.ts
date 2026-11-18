@@ -78,7 +78,7 @@ export function createGarminClient(db: DB, env: Env, fetchImpl: Fetch = fetch, c
 
       let res = await call(await getToken(db, env, fetchImpl, clock()));
       if (res.status === 401) res = await call(await getToken(db, env, fetchImpl, clock(), true));
-      if (res.status === 401 || res.status === 403) throw new GarminAuthError();
+      // Only the token exchange decides that the key is bad; a data endpoint refusing is a per-stream error.
       if (res.status === 204) return null;
       if (!res.ok) throw new GarminHttpError(res.status, path);
       return (await res.json()) as T;

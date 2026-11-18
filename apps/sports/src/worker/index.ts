@@ -13,6 +13,8 @@ export const app = new Hono<{ Bindings: Env }>();
 
 app.get('/api/health', (c) => c.json({ ok: true }));
 app.use('/api/*', accessMiddleware);
+// Top-level navigation target for the PWA when the Access session expired: Access shows its login, then we go home.
+app.get('/api/login', (c) => c.redirect('/', 302));
 app.route('/api/sync', syncRoutes);
 app.route('/api', weatherRoutes);
 app.route('/api', overviewRoutes);

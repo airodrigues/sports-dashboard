@@ -1,6 +1,6 @@
 import { Bar, BarChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { WeekVolume } from '../../../shared/api-types';
-import { formatNumber } from '../../lib/ui-format';
+import { formatHm, formatNumber } from '../../lib/ui-format';
 import { axisProps, ChartTooltip, shortDate } from '../charts';
 
 const SERIES = [
@@ -56,7 +56,7 @@ export function VolumeChart({ data, height = 220 }: { data: WeekVolume[]; height
       </figure>
       {strength > 0 && (
         <p className="text-sm text-ink-2">
-          Força no período: <span className="numeral text-ink">{Math.floor(strength / 60)}h{String(Math.round(strength % 60)).padStart(2, '0')}</span>
+          Força no período: <span className="numeral text-ink">{formatHm(strength * 60)}</span>
         </p>
       )}
     </div>

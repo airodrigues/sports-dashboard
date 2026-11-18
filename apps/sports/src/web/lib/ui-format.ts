@@ -41,6 +41,13 @@ export function parsePaceInput(input: string): number | null {
   return Number(m[1]) * 60 + Number(m[2]);
 }
 
+/** Seconds → "7h05"; rounds to whole minutes first so it never prints 60 minutes. */
+export function formatHm(s: number | null): string {
+  if (s === null || !Number.isFinite(s)) return '—';
+  const total = Math.round(s / 60);
+  return `${Math.floor(total / 60)}h${String(total % 60).padStart(2, '0')}`;
+}
+
 export function formatNumber(v: number | null | undefined, digits = 1): string {
   return v === null || v === undefined || !Number.isFinite(v) ? '—' : nf(digits).format(v);
 }

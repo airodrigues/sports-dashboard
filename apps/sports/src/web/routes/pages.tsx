@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { BodyDTO, RaceDTO } from '../../shared/api-types';
 import { localDate } from '../../shared/dates';
 import { formatPace, paceFromTarget } from '../../shared/format';
-import { useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody } from '../api';
+import { useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody } from '../api';
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
 import { BodyForm, BODY_FIELDS } from '../features/body/BodyForm';
@@ -139,7 +139,7 @@ export function BodyPage() {
   );
 }
 
-function RaceRow({ r }: { r: RaceDTO }) {
+function RaceRow({ r, onEdit }: { r: RaceDTO; onEdit: (r: RaceDTO) => void }) {
   const del = useDeleteRace();
   const diff = r.resultS !== null ? r.resultS - r.targetS : null;
   return (
@@ -152,9 +152,14 @@ function RaceRow({ r }: { r: RaceDTO }) {
           {r.status === 'done' && r.resultS === null && ' · sem resultado encontrado'}
         </div>
       </div>
+      <div className="flex">
+      <button aria-label={`Editar ${r.name}`} onClick={() => onEdit(r)} className="grid size-11 place-items-center rounded-full text-ink-2 hover:bg-raised">
+        <Pencil size={15} />
+      </button>
       <button aria-label={`Excluir ${r.name}`} onClick={() => confirm(`Excluir a prova ${r.name}?`) && del.mutate({ id: r.id })} className="grid size-11 place-items-center rounded-full text-ink-2 hover:bg-raised">
         <Trash2 size={15} />
       </button>
+      </div>
     </li>
   );
 }
@@ -162,20 +167,33 @@ function RaceRow({ r }: { r: RaceDTO }) {
 export function RacesPage() {
   const races = useRaces();
   const create = useCreateRace();
+  const update = useUpdateRace();
+  const [editing, setEditing] = useState<RaceDTO | null>(null);
   const [saved, setSaved] = useState(false);
+  const today = localDate(new Date());
   const active = races.data?.filter((r) => r.status === 'active') ?? [];
   const done = races.data?.filter((r) => r.status === 'done') ?? [];
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      <Tile className="lg:col-span-7" title="Nova prova">
-        <RaceForm submitting={create.isPending} onSubmit={(data) => create.mutate({ body: data }, { onSuccess: () => setSaved(true) })} />
+      <Tile className="lg:col-span-7" title={editing ? `Editar ${editing.name}` : 'Nova prova'} aside={editing ? <button className="min-h-11" onClick={() => setEditing(null)}>Cancelar</button> : undefined}>
+        <RaceForm
+          key={editing?.id ?? 'new'}
+          initial={editing ?? undefined}
+          withResult={!!editing && editing.date < today}
+          submitting={create.isPending || update.isPending}
+          onSubmit={(data) => {
+            const done = { onSuccess: () => (setSaved(true), setEditing(null)) };
+            if (editing) update.mutate({ id: editing.id, body: data }, done);
+            else create.mutate({ body: data }, done);
+          }}
+        />
         {saved && <p className="text-sm text-good">Prova salva. O acompanhamento aparece no topo do painel.</p>}
       </Tile>
       <Tile className="lg:col-span-5" title="Próximas">
-        {active.length ? <ul>{active.map((r) => <RaceRow key={r.id} r={r} />)}</ul> : <p className="text-sm text-ink-2">Nenhuma prova cadastrada.</p>}
+        {active.length ? <ul>{active.map((r) => <RaceRow key={r.id} r={r} onEdit={setEditing} />)}</ul> : <p className="text-sm text-ink-2">Nenhuma prova cadastrada.</p>}
       </Tile>
       <Tile className="lg:col-span-12" title="Provas anteriores">
-        {done.length ? <ul>{done.map((r) => <RaceRow key={r.id} r={r} />)}</ul> : <p className="text-sm text-ink-2">As provas passadas aparecem aqui com o resultado comparado ao alvo.</p>}
+        {done.length ? <ul>{done.map((r) => <RaceRow key={r.id} r={r} onEdit={setEditing} />)}</ul> : <p className="text-sm text-ink-2">As provas passadas aparecem aqui com o resultado comparado ao alvo.</p>}
       </Tile>
     </div>
   );

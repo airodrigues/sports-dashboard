@@ -62,10 +62,17 @@ describe('syncActivityWeather', () => {
     expect(rows[0]!.tempC).toBe(18);
   });
 
-  it('a failed lookup is stored empty so it is not retried forever', async () => {
+  it('a transient failure (5xx/429) writes nothing so the activity is retried later', async () => {
     await db.insert(activities).values([act(1)]);
-    const f = mockFetch(() => new Response('x', { status: 500 }));
-    expect(await syncActivityWeather(db, now, f.fn)).toBe(1);
+    const f = mockFetch(() => new Response('x', { status: 503 }));
+    await syncActivityWeather(db, now, f.fn);
+    expect(await db.select().from(activityWeather)).toHaveLength(0);
+  });
+
+  it('a successful response without data is stored empty so it is not retried forever', async () => {
+    await db.insert(activities).values([act(1)]);
+    const f = mockFetch(() => json({}));
+    await syncActivityWeather(db, now, f.fn);
     const [row] = await db.select().from(activityWeather);
     expect(row!.tempC).toBeNull();
   });

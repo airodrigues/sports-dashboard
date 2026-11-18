@@ -14,7 +14,12 @@ export async function syncActivityWeather(db: DB, now: Date, fetchImpl: typeof f
     .orderBy(activities.startUtc)
     .limit(SYNC.weatherPerRun);
   for (const a of pending) {
-    const w = await weatherAt(a.lat!, a.lon!, a.startUtc, now, fetchImpl).catch(() => null);
+    let w: Awaited<ReturnType<typeof weatherAt>>;
+    try {
+      w = await weatherAt(a.lat!, a.lon!, a.startUtc, now, fetchImpl);
+    } catch {
+      continue; // transient (network, 429, 5xx): retry on a later run
+    }
     await db
       .insert(activityWeather)
       .values({ activityId: a.id, fetchedAt: now.toISOString(), ...(w ?? {}) })

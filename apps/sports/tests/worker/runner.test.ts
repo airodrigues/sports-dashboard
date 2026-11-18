@@ -63,15 +63,55 @@ describe('runOneUnit', () => {
     expect(row!.restingHr).toBe(dailyFixture.data[0]!.heartRate.restingValue);
   });
 
-  it('activities backfill marks done when page has fewer than 99 items', async () => {
+  it('activities backfill pages 30 at a time and is done only on an empty page', async () => {
     const due = new Date(now.getTime() + 3600_000).toISOString();
     for (const s of ['activities', 'daily', 'sleep', 'hrv', 'body_battery', 'vo2max']) await db.insert(syncState).values({ stream: s, nextDueAt: due });
     const f = garmin();
     const res = await runOneUnit(env, now, f.fn);
     expect(res.task).toEqual({ kind: 'backfill', stream: 'activities', start: 0 });
-    expect(new URL(dataCalls(f.calls)[0]!.url).searchParams.get('limit')).toBe('99');
+    expect(new URL(dataCalls(f.calls)[0]!.url).searchParams.get('limit')).toBe('30');
+    let [st] = await db.select().from(syncState).where(eq(syncState.stream, 'activities'));
+    expect(st).toMatchObject({ backfillDone: false, backfillCursor: String(activitiesFixture.length) });
+    await runOneUnit(env, now, garmin((u) => (u.pathname.startsWith('/activitylist-service') ? json([]) : undefined)).fn);
+    [st] = await db.select().from(syncState).where(eq(syncState.stream, 'activities'));
+    expect(st!.backfillDone).toBe(true);
+  });
+
+  it('daily recent window reaches back to the last successful sync after an outage', async () => {
+    const lastOk = new Date('2026-11-08T12:00:00Z').toISOString();
+    const later = new Date(now.getTime() + 3600_000).toISOString();
+    for (const s of ['activities', 'sleep', 'hrv', 'body_battery', 'vo2max']) await db.insert(syncState).values({ stream: s, nextDueAt: later });
+    await db.insert(syncState).values({ stream: 'daily', nextDueAt: lastOk, lastRecentAt: lastOk });
+    const f = garmin();
+    await runOneUnit(env, now, f.fn);
+    expect(new URL(dataCalls(f.calls)[0]!.url).searchParams.get('startDate')).toBe('2026-11-07');
+  });
+
+  it('when every recent activity is new, the activities history is walked again to fill the gap', async () => {
+    await db.insert(syncState).values({ stream: 'activities', backfillDone: true, backfillCursor: '500', nextDueAt: null });
+    const twenty = Array.from({ length: 20 }, (_, i) => ({ ...activitiesFixture[0], activityId: 7000 + i }));
+    await runOneUnit(env, now, garmin((u) => (u.pathname.startsWith('/activitylist-service') ? json(twenty) : undefined)).fn);
     const [st] = await db.select().from(syncState).where(eq(syncState.stream, 'activities'));
-    expect(st).toMatchObject({ backfillDone: true, backfillCursor: String(activitiesFixture.length) });
+    expect(st).toMatchObject({ backfillDone: false, backfillCursor: '0' });
+  });
+
+  it('403 on a data endpoint backs off that stream only and keeps the key valid', async () => {
+    const f = garmin(() => new Response('forbidden', { status: 403 }));
+    const res = await runOneUnit(env, now, f.fn);
+    expect(res.error).toBeTruthy();
+    const [s] = await db.select().from(settings);
+    expect(s!.garminAuthError).toBe(false);
+    const [st] = await db.select().from(syncState).where(eq(syncState.stream, 'activities'));
+    expect(st!.errorCount).toBe(1);
+  });
+
+  it('internal error details (which may contain tokens) never reach lastError', async () => {
+    const f = garmin(() => {
+      throw new Error('Failed query: insert params: secret-bearer-token');
+    });
+    await runOneUnit(env, now, f.fn);
+    const [st] = await db.select().from(syncState).where(eq(syncState.stream, 'activities'));
+    expect(st!.lastError).not.toContain('secret-bearer-token');
   });
 
   it('401 on token sets authError and next run makes no garmin request', async () => {

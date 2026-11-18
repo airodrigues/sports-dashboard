@@ -36,9 +36,9 @@ describe('weatherAt', () => {
     expect(w).toEqual({ tempC: 16, apparentC: 15, humidity: 70, dewPointC: 12, windKmh: 5, code: 2 });
   });
 
-  it('returns null when the API fails', async () => {
+  it('throws when the API fails so callers can retry later', async () => {
     const f = mockFetch(() => new Response('x', { status: 500 }));
-    expect(await weatherAt(-23.5, -46.6, '2026-11-08T09:30:00Z', now, f.fn)).toBeNull();
+    await expect(weatherAt(-23.5, -46.6, '2026-11-08T09:30:00Z', now, f.fn)).rejects.toThrow();
   });
 });
 

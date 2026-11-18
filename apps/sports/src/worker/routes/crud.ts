@@ -1,7 +1,7 @@
-import { and, desc, eq, lt } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lt, or } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { localDate } from '../../shared/dates';
+import { addDays, localDate } from '../../shared/dates';
 import { targetFromPace } from '../../shared/format';
 import { RACE } from '../../shared/metrics-config';
 import { matchRaceResult } from '../../shared/metrics/race';
@@ -91,7 +91,13 @@ export const crudRoutes = new Hono<{ Bindings: Env }>()
   .get('/races', async (c) => {
     const db = getDb(c.env.DB);
     const today = localDate(new Date());
-    const past = await db.select().from(races).where(and(eq(races.status, 'active'), lt(races.date, today)));
+    // Close past races, and keep trying to match recent done races whose run synced late (last 30 days).
+    const past = await db
+      .select()
+      .from(races)
+      .where(
+        and(lt(races.date, today), or(eq(races.status, 'active'), and(isNull(races.resultS), gte(races.date, addDays(today, -30))))),
+      );
     if (past.length) {
       const runs = await loadRuns(db, past.map((r) => r.date).sort()[0]!);
       for (const r of past) {

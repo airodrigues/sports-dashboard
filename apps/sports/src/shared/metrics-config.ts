@@ -4,7 +4,7 @@ export const SYNC = {
   recentDays: 3,
   intervalsMin: { activities: 60, daily: 180, sleep: 180, hrv: 180, body_battery: 180, vo2max: 720 },
   windowDays: { daily: 31, sleep: 31, hrv: 31, body_battery: 31, vo2max: 31 },
-  activitiesPageSize: 99,
+  activitiesPageSize: 30,
   recentActivitiesLimit: 20,
   weatherPerRun: 5,
   tokenRefreshMarginMin: 10,

@@ -6,17 +6,20 @@ import { formatDuration, formatPace, paceFromTarget, parseDecimal, parseDuration
 
 interface RaceFormProps {
   initial?: Partial<RaceInput>;
+  /** Show the result field (editing a race that already happened). */
+  withResult?: boolean;
   submitting?: boolean;
   onSubmit: (data: RaceInput) => void;
 }
 
 /** Target time and target pace stay in sync: typing either fills the other. */
-export function RaceForm({ initial, submitting, onSubmit }: RaceFormProps) {
+export function RaceForm({ initial, withResult, submitting, onSubmit }: RaceFormProps) {
   const [name, setName] = useState(initial?.name ?? '');
   const [date, setDate] = useState(initial?.date ?? '');
   const [km, setKm] = useState(String((initial?.distanceM ?? RACE.halfMarathonM) / 1000).replace('.', ','));
   const [target, setTarget] = useState(initial?.targetS ? formatDuration(initial.targetS) : '');
   const [pace, setPace] = useState(initial?.targetS ? formatPace(paceFromTarget(initial.targetS, initial.distanceM ?? RACE.halfMarathonM)) : '');
+  const [result, setResult] = useState(initial?.resultS ? formatDuration(initial.resultS) : '');
   const [error, setError] = useState<string | null>(null);
 
   const distanceM = (parseDecimal(km) ?? 0) * 1000;
@@ -40,7 +43,12 @@ export function RaceForm({ initial, submitting, onSubmit }: RaceFormProps) {
       setError('Preencha nome, data, distância e tempo-alvo (h:mm:ss).');
       return;
     }
-    onSubmit({ name: name.trim(), date, distanceM, targetS });
+    const resultS = withResult && result.trim() ? parseDurationInput(result) : null;
+    if (withResult && result.trim() && resultS === null) {
+      setError('Resultado no formato h:mm:ss.');
+      return;
+    }
+    onSubmit({ name: name.trim(), date, distanceM, targetS, ...(withResult ? { resultS } : {}) });
   }
 
   return (
@@ -53,6 +61,7 @@ export function RaceForm({ initial, submitting, onSubmit }: RaceFormProps) {
           <Field label="Tempo-alvo" placeholder="1:50:00" inputMode="numeric" value={target} onChange={(e) => onTarget(e.target.value)} />
           <Field label="Pace-alvo" placeholder="5:13" suffix="/km" inputMode="numeric" value={pace} onChange={(e) => onPace(e.target.value)} />
         </div>
+        {withResult && <Field label="Resultado" placeholder="1:49:10" inputMode="numeric" value={result} onChange={(e) => setResult(e.target.value)} hint="Preenchido sozinho quando a corrida da prova sincroniza; você pode corrigir." />}
       </div>
       {error && (
         <p role="alert" className="text-sm text-bad">

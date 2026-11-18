@@ -126,6 +126,26 @@ describe('api', () => {
     expect(r).toMatchObject({ status: 'done', resultS: 6550, resultActivityId: 9 });
   });
 
+  it('a done race without result is matched again when its run syncs later', async () => {
+    await db.insert(races).values({ name: 'Meia', date: addDays(today, -3), targetS: 6600, status: 'done' });
+    await db.insert(activities).values(act(11, 'running', 3, { distanceM: 21090, durationS: 6640 }));
+    const [r] = (await (await call('/api/races')).json()) as RaceDTO[];
+    expect(r).toMatchObject({ resultS: 6640, resultActivityId: 11 });
+  });
+
+  it('PUT /api/races/:id accepts a manual result', async () => {
+    const { id } = (await (await post('/api/races', { name: 'Meia', date: addDays(today, -5), targetS: 6600 })).json()) as { id: number };
+    expect((await post(`/api/races/${id}`, { name: 'Meia', date: addDays(today, -5), targetS: 6600, resultS: 6590 }, 'PUT')).status).toBe(200);
+    const [r] = (await (await call('/api/races')).json()) as RaceDTO[];
+    expect(r).toMatchObject({ resultS: 6590, status: 'done' });
+  });
+
+  it('GET /api/login sends the browser back to the app (re-auth entry point for the PWA)', async () => {
+    const r = await call('/api/login', { redirect: 'manual' });
+    expect(r.status).toBe(302);
+    expect(r.headers.get('location')).toBe('/');
+  });
+
   it('settings GET/PUT', async () => {
     const s = (await (await call('/api/settings')).json()) as { cityName: string };
     expect(s.cityName).toBe('São Paulo');

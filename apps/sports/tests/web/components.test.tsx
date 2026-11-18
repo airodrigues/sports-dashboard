@@ -156,6 +156,16 @@ describe('RaceForm', () => {
   });
 });
 
+describe('RaceForm result', () => {
+  it('editing a past race offers a result field and submits it', () => {
+    const onSubmit = vi.fn();
+    render(<RaceForm withResult initial={{ name: 'Meia', date: '2026-10-01', distanceM: 21097.5, targetS: 6600 }} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText('Resultado'), { target: { value: '1:49:10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar prova' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ resultS: 6550 }));
+  });
+});
+
 describe('KeyBanner', () => {
   it('shows expiry banner when key expires in 10 days', () => {
     render(<KeyBanner authError={false} keyExpiresOn="2026-11-28" today="2026-11-18" />);

@@ -1,10 +1,13 @@
 import { eq, sql } from 'drizzle-orm';
-import { addDays, localDate } from '../../shared/dates';
+import { addDays, localDate, maxDate } from '../../shared/dates';
+
+const minDate = (a: string, b: string) => (a < b ? a : b);
 import { SYNC } from '../../shared/metrics-config';
 import { type DB, getDb } from '../db/client';
 import { activities, settings, syncState } from '../db/schema';
+import { inArray } from 'drizzle-orm';
 import type { Env } from '../env';
-import { createGarminClient, GarminAuthError, getToken, type GarminClient } from '../garmin/client';
+import { createGarminClient, GarminAuthError, GarminHttpError, getToken, type GarminClient } from '../garmin/client';
 import { type DailyPatch, mapActivity, mapBodyBattery, mapDailySummaries, mapHrv, mapSleep, mapVo2max, upsertDailyPatches } from '../garmin/map';
 import { syncActivityWeather } from '../weather/sync';
 import { nextBackoff, pickTask, type StreamState, type SyncTask } from './scheduler';
@@ -51,18 +54,29 @@ async function loadStates(db: DB): Promise<StreamState[]> {
   });
 }
 
-async function execute(db: DB, garmin: GarminClient, task: SyncTask, now: Date, floor: string, fetchImpl: typeof fetch): Promise<number> {
+async function execute(db: DB, garmin: GarminClient, task: SyncTask, now: Date, floor: string, fetchImpl: typeof fetch, states: StreamState[]): Promise<number> {
   const today = localDate(now);
   if (task.kind === 'activity_weather') return syncActivityWeather(db, now, fetchImpl);
 
   if (task.kind === 'recent') {
     if (task.stream === 'activities') {
       const list = (await garmin.get<unknown[]>('/activitylist-service/activities/search/activities', { start: 0, limit: SYNC.recentActivitiesLimit })) ?? [];
+      const ids = list.map((a) => Number((a as { activityId?: unknown }).activityId)).filter(Number.isFinite);
+      const known = ids.length ? await db.select({ id: activities.id }).from(activities).where(inArray(activities.id, ids)) : [];
       const written = await upsertActivities(db, list);
       await markRecent(db, task.stream, now);
+      // A full page of unseen activities means a gap (long outage): walk the history again; upserts are idempotent.
+      if (list.length >= SYNC.recentActivitiesLimit && known.length === 0) {
+        await db.update(syncState).set({ backfillDone: false, backfillCursor: '0' }).where(eq(syncState.stream, 'activities'));
+      }
       return written;
     }
-    const patches = await DAILY_FETCH[task.stream](garmin, addDays(today, -SYNC.recentDays), today);
+    // Reach back to the last successful refresh so outages longer than recentDays heal (capped to one window).
+    const last = states.find((s) => s.stream === task.stream)?.lastRecentAt;
+    let from = addDays(today, -SYNC.recentDays);
+    if (last) from = minDate(from, addDays(localDate(new Date(last)), -1));
+    from = maxDate(from, addDays(today, -SYNC.windowDays[task.stream] + 1));
+    const patches = await DAILY_FETCH[task.stream](garmin, from, today);
     await upsertDailyPatches(db, patches);
     await markRecent(db, task.stream, now);
     return patches.length;
@@ -73,7 +87,7 @@ async function execute(db: DB, garmin: GarminClient, task: SyncTask, now: Date, 
     const written = await upsertActivities(db, list);
     await db
       .update(syncState)
-      .set({ backfillCursor: String(task.start + list.length), backfillDone: list.length < SYNC.activitiesPageSize, errorCount: 0, blockedUntil: null, lastError: null })
+      .set({ backfillCursor: String(task.start + list.length), backfillDone: list.length === 0, errorCount: 0, blockedUntil: null, lastError: null })
       .where(eq(syncState.stream, 'activities'));
     return written;
   }
@@ -129,7 +143,7 @@ export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: ty
   const task = pickTask(states, now, floor, authError);
   const garmin = createGarminClient(db, env, fetchImpl, () => now);
   try {
-    const written = await execute(db, garmin, task, now, floor, fetchImpl);
+    const written = await execute(db, garmin, task, now, floor, fetchImpl, states);
     if (task.kind !== 'activity_weather' && cfg?.garminAuthError) await db.update(settings).set({ garminAuthError: false }).where(eq(settings.id, 1));
     return { task, written };
   } catch (e) {
@@ -137,7 +151,9 @@ export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: ty
       await db.update(settings).set({ garminAuthError: true }).where(eq(settings.id, 1));
       return { task, written: 0, error: 'Garmin API key rejected' };
     }
-    const message = e instanceof Error ? e.message : String(e);
+    // Never persist raw errors: DB driver messages can include bound parameters (tokens).
+    const message = e instanceof GarminHttpError ? e.message : 'Erro interno ao sincronizar';
+    if (!(e instanceof GarminHttpError)) console.error('sync failure', e instanceof Error ? e.name : typeof e);
     if (task.kind !== 'activity_weather') {
       const state = states.find((s) => s.stream === task.stream)!;
       const errorCount = state.errorCount + 1;

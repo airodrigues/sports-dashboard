@@ -1,8 +1,9 @@
 import type { AnalysisDTO } from '../../../shared/api-types';
+import { formatHm } from '../../lib/ui-format';
 
 const ZONE_BG = ['bg-z1', 'bg-z2', 'bg-z3', 'bg-z4', 'bg-z5'];
 
-const hm = (s: number) => `${Math.floor(s / 3600)}h${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+const hm = (s: number) => formatHm(s);
 
 /** Time in Z1..Z5: horizontal bars, each directly labeled (zone color is never the only cue). */
 export function ZonesBars({ zones }: { zones: AnalysisDTO['zones'] }) {

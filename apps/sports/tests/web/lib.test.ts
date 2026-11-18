@@ -1,4 +1,29 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { request } from '../../src/web/api';
+import { formatHm } from '../../src/web/lib/ui-format';
+
+describe('hours and minutes', () => {
+  it('never prints 60 minutes', () => {
+    expect(formatHm(25170)).toBe('7h00');
+    expect(formatHm(3599)).toBe('1h00');
+    expect(formatHm(5400)).toBe('1h30');
+    expect(formatHm(null)).toBe('—');
+  });
+});
+
+describe('re-authentication', () => {
+  it('a network error while online sends the app to the login entry point once', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    vi.stubGlobal('location', { ...window.location, assign });
+    sessionStorage.clear();
+    await expect(request('/api/overview')).rejects.toThrow();
+    await expect(request('/api/overview')).rejects.toThrow();
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith('/api/login');
+    vi.unstubAllGlobals();
+  });
+});
 import { daysSinceLabel, formatDelta, formatKm, greeting, keyExpiryWarning, parseDecimal, parseDurationInput, parsePaceInput, weatherLabel } from '../../src/web/lib/ui-format';
 
 describe('ui formatting', () => {

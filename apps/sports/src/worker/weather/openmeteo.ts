@@ -141,7 +141,7 @@ export async function weatherAt(lat: number, lon: number, startUtc: string, now:
       timezone: TIME_ZONE,
     }),
   );
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
   const h = ((await res.json()) as { hourly?: Arrays }).hourly;
   if (!h) return null;
   const i = localHour(instant);

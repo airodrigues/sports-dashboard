@@ -2,12 +2,12 @@ import { Tile } from '@hub/ui';
 import { BatteryMedium, HeartPulse, Moon, Wind } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { OverviewDTO } from '../../../shared/api-types';
-import { formatNumber, LOAD_LABEL } from '../../lib/ui-format';
+import { formatHm, formatNumber, LOAD_LABEL } from '../../lib/ui-format';
 import { Sparkline } from '../Sparkline';
 
 type VitalsData = OverviewDTO['vitals'];
 
-const hm = (s: number | null) => (s === null ? '—' : `${Math.floor(s / 3600)}h${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`);
+const hm = formatHm;
 const int = (v: number | null) => (v === null ? '—' : String(Math.round(v)));
 
 function Metric({ icon, title, value, unit, children }: { icon: ReactNode; title: string; value: string; unit?: string; children?: ReactNode }) {

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from '../../src/worker/db/client';
 import { garminToken } from '../../src/worker/db/schema';
-import { createGarminClient, GarminAuthError, getToken } from '../../src/worker/garmin/client';
+import { createGarminClient, GarminAuthError, GarminHttpError, getToken } from '../../src/worker/garmin/client';
 import { fakeJwt, json, mockFetch } from './helpers';
 
 const TOKEN_PATH = '/personalapitoken-service/personal-api/personal-api-key/token';
@@ -57,9 +57,9 @@ describe('garmin client', () => {
     expect(f.calls.find((c) => c.url.includes('/x'))!.url).toBe('https://personal.connectapi.garmin.com/x?a=1');
   });
 
-  it('get throws GarminAuthError when 401 persists after renewal', async () => {
+  it('get throws a per-request GarminHttpError (not a key error) when 401 persists after renewal', async () => {
     const f = mockFetch((url) => (url.includes(TOKEN_PATH) ? json({ access_token: fakeJwt(nowS + 86400) }) : new Response('no', { status: 401 })));
     const client = createGarminClient(db, env, f.fn, () => now);
-    await expect(client.get('/x')).rejects.toBeInstanceOf(GarminAuthError);
+    await expect(client.get('/x')).rejects.toBeInstanceOf(GarminHttpError);
   });
 });
