@@ -19,33 +19,21 @@ const SPORTS: { value: SportFilter; label: string }[] = [
   { value: 'cycling', label: 'Ciclismo' },
 ];
 
-const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
 const hourNow = () => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(new Date()));
 
-function SyncStatus({ sync }: { sync: OverviewDTO['sync'] | undefined }) {
+function SyncButton() {
   const run = useSyncNow();
-  const last = sync?.streams
-    .map((s) => s.lastRecentAt)
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-  const pending = sync?.streams.filter((s) => !s.backfillDone) ?? [];
-  const progress = sync ? Math.round(sync.streams.reduce((s, x) => s + x.progressPct, 0) / sync.streams.length) : null;
   return (
-    <div className="flex items-center gap-2 text-sm text-ink-2">
-      <span>
-        {last ? `Sincronizado às ${time.format(new Date(last))}` : 'Aguardando a primeira sincronização'}
-        {pending.length > 0 && progress !== null && `, histórico ${progress}%`}
-      </span>
-      <button
-        onClick={() => run.mutate({})}
-        disabled={run.isPending}
-        aria-label="Sincronizar agora"
-        className="grid size-11 place-items-center rounded-full hover:bg-raised disabled:opacity-50"
-      >
-        <RefreshCw size={16} className={run.isPending ? 'animate-spin' : ''} aria-hidden />
-      </button>
-    </div>
+    <button
+      onClick={() => run.mutate({})}
+      disabled={run.isPending}
+      aria-label="Sincronizar agora"
+      className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-raised disabled:opacity-60"
+    >
+      <RefreshCw size={15} className={run.isPending ? 'animate-spin' : ''} aria-hidden />
+      Sincronizar
+    </button>
   );
 }
 
@@ -61,12 +49,10 @@ export function TopBar({ overview, period, sport, onPeriod, onSport }: TopBarPro
   const w = useWeather().data;
   return (
     <header className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight" style={{ fontVariationSettings: "'wdth' 85" }}>
-            {greeting(hourNow())}
-          </h1>
-          <SyncStatus sync={overview?.sync} />
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="mr-auto">
+          <h1 className="text-[40px] leading-none font-extrabold tracking-[-0.03em] lg:text-[44px]">{greeting(hourNow())}</h1>
+          <p className="mt-2 text-sm text-ink-2">{longDate.format(new Date())}</p>
         </div>
         {w && (
           <div className="flex items-center gap-3 lg:hidden">
@@ -79,12 +65,13 @@ export function TopBar({ overview, period, sport, onPeriod, onSport }: TopBarPro
             </div>
           </div>
         )}
+        <div className="sticky top-0 z-30 -mx-4 flex w-[calc(100%+2rem)] flex-wrap items-center gap-2 bg-bg/85 px-4 py-2 backdrop-blur md:static md:mx-0 md:w-auto md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <Segmented label="Período" value={period} options={PERIODS} onChange={onPeriod} />
+          <Segmented label="Esporte" value={sport} options={SPORTS} onChange={onSport} />
+          <SyncButton />
+        </div>
       </div>
       {overview && <KeyBanner authError={overview.sync.authError} keyExpiresOn={overview.sync.keyExpiresOn} today={overview.today} />}
-      <div className="sticky top-0 z-30 -mx-4 flex flex-wrap gap-2 bg-bg/80 px-4 py-2 backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0">
-        <Segmented label="Período" value={period} options={PERIODS} onChange={onPeriod} />
-        <Segmented label="Esporte" value={sport} options={SPORTS} onChange={onSport} />
-      </div>
     </header>
   );
 }

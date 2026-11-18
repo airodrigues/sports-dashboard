@@ -1,5 +1,7 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TopBar } from '../../src/web/features/topbar/TopBar';
 import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
 import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
 import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
@@ -163,6 +165,26 @@ describe('RaceForm result', () => {
     fireEvent.change(screen.getByLabelText('Resultado'), { target: { value: '1:49:10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar prova' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ resultS: 6550 }));
+  });
+});
+
+describe('TopBar', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the long date and a labeled sync button', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-18T21:51:00Z'));
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TopBar overview={undefined} period="30d" sport="all" onPeriod={() => {}} onSport={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText('quarta-feira, 18 de novembro')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toHaveTextContent('Sincronizar');
   });
 });
 
