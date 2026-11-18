@@ -29,10 +29,10 @@ function SyncButton() {
       onClick={() => run.mutate({})}
       disabled={run.isPending}
       aria-label="Sincronizar agora"
-      className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-raised disabled:opacity-60"
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-raised disabled:opacity-60 md:px-3.5"
     >
       <RefreshCw size={15} className={run.isPending ? 'animate-spin' : ''} aria-hidden />
-      Sincronizar
+      <span className="hidden md:inline">Sincronizar</span>
     </button>
   );
 }
@@ -65,7 +65,7 @@ export function TopBar({ overview, period, sport, onPeriod, onSport }: TopBarPro
             </div>
           </div>
         )}
-        <div className="sticky top-0 z-30 -mx-4 flex w-[calc(100%+2rem)] flex-wrap items-center gap-2 bg-bg/85 px-4 py-2 backdrop-blur md:static md:mx-0 md:w-auto md:bg-transparent md:p-0 md:backdrop-blur-none">
+        <div className="sticky top-0 z-30 -mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto bg-bg/85 px-4 py-2 backdrop-blur [scrollbar-width:none] md:static md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:bg-transparent md:p-0 md:backdrop-blur-none [&>*]:shrink-0">
           <Segmented label="Período" value={period} options={PERIODS} onChange={onPeriod} />
           <Segmented label="Esporte" value={sport} options={SPORTS} onChange={onSport} />
           <SyncButton />
