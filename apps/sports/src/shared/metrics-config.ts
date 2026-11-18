@@ -29,4 +29,25 @@ export const RACE = {
 
 export const HEAT = { hotMinC: 25, mildMinC: 12, mildMaxC: 22, minRunsPerGroup: 5 } as const;
 
-export const BODY = { threeMonthsDays: 91, toleranceDays: 21 } as const;
+export const OUTDOOR = {
+  apparentMin: 8,
+  apparentMax: 18,
+  perDegreeOut: 4,
+  dewMax: 16,
+  perDewDegree: 5,
+  windMaxKmh: 20,
+  perKmh: 2,
+  rainProbMax: 30,
+  perRainPct: 1,
+  uvFrom: 6,
+  perUv: 5,
+  preSunriseH: 1,
+  windowMinScore: 70,
+  minWindowH: 1,
+  badgeGreat: 80,
+  badgeGood: 60,
+} as const;
+
+export const WEATHER = { cacheMinutes: 30, forecastPastDaysMax: 90 } as const;
+
+export const BODY ={ threeMonthsDays: 91, toleranceDays: 21 } as const;
