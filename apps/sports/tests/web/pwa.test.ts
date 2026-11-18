@@ -13,7 +13,7 @@ describe('pwa build', () => {
 
   it('manifest is standalone with dark theme and maskable icon', () => {
     const m = JSON.parse(readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8'));
-    expect(m).toMatchObject({ display: 'standalone', theme_color: '#09090b', background_color: '#09090b', start_url: '/', lang: 'pt-BR' });
+    expect(m).toMatchObject({ display: 'standalone', theme_color: '#18131f', background_color: '#18131f', start_url: '/', lang: 'pt-BR' });
     expect(m.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true);
     for (const i of m.icons) expect(existsSync(path.join(dist, i.src))).toBe(true);
   });

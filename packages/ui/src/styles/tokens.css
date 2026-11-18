@@ -1,18 +1,20 @@
 /*
- * Hub design tokens — dark first. Light theme is prepared via [data-theme='light'].
- * Zone and series colors were validated (dataviz validator) against --surface.
+ * Hub design tokens — "Zonas": plum graphite surfaces, color drawn from heart-rate zones.
+ * Zone and series colors were validated (dataviz validator) and stay as data colors;
+ * --gradient-zones is decoration only and never the sole carrier of meaning.
  */
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #09090b;
-  --color-surface: #111113;
-  --color-raised: #18181b;
+  --color-bg: #18131f;
+  --color-surface: #221c2c;
+  --color-raised: #2a2336;
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.14);
-  --color-ink: #f4f4f5;
-  --color-ink-2: #a1a1aa;
-  --color-ink-3: #71717a;
+  --color-ink: #fbf8ff;
+  --color-ink-2: #c2b8cf;
+  --color-ink-3: #8a7f99;
+  --color-accent: #ff6a8d;
 
   /* Heart-rate zones (spec: Z1 gray, Z2 blue, Z3 green, Z4 orange, Z5 red) */
   --color-z1: #8e8e9a;
@@ -32,12 +34,14 @@
   --color-bad: #e5484d;
   --color-calm: #6f9ff5;
 
-  --radius-tile: 14px;
-  --radius-control: 9px;
+  --radius-tile: 20px;
+  --radius-control: 12px;
 }
 
 :root {
   color-scheme: dark;
+  --gradient-zones: linear-gradient(90deg, #4c8df6, #2ead6b 35%, #e6a23c 68%, #e0457b);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 [data-theme='light'] {
@@ -65,21 +69,45 @@ body {
   margin: 0;
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:
+    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.16), transparent 60%),
+    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.18), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
 }
 
 /* Condensed numerals: the timing-board voice of the product. */
 .numeral {
-  font-variation-settings: 'wdth' 72;
-  font-weight: 600;
+  font-variation-settings: 'wdth' 80;
+  font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .tile {
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-tile);
-  backdrop-filter: blur(12px);
+}
+
+/* Signature: a thin heart-rate-zone line across the top of every tile. */
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--gradient-zones);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.text-zones {
+  background: var(--gradient-zones);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 :focus-visible {
@@ -87,11 +115,119 @@ body {
   outline-offset: 2px;
 }
 
+/* ---------- Motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+}
+@keyframes beat {
+  0%,
+  48%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.22);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.12);
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translateX(6px);
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(46 173 107 / 0.55);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 9px rgb(46 173 107 / 0);
+  }
+}
+
+/* Entry animations: only on a page's first load ([data-animate='on'] on an ancestor). */
+[data-animate='on'] .anim-rise {
+  animation: rise 0.7s var(--ease-out) both;
+}
+[data-animate='on'] .anim-grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 0.9s var(--ease-out) both;
+}
+[data-animate='on'] .anim-grow-x {
+  transform-origin: left;
+  animation: grow-x 1.2s 0.4s var(--ease-out) both;
+}
+[data-animate='on'] .anim-draw {
+  stroke-dasharray: 1;
+  animation: draw 1.4s 0.4s ease-out both;
+}
+[data-animate='on'] .anim-ring {
+  animation: ring-fill 1.6s 0.3s var(--ease-out) both;
+}
+
+/* Ambient loops: always on, stopped only by reduced motion. */
+.anim-beat {
+  display: inline-grid;
+  transform-origin: center;
+  animation: beat var(--beat, 1s) infinite;
+}
+.anim-drift {
+  animation: drift 6s ease-in-out infinite;
+}
+.anim-fall {
+  animation: fall 1.1s linear infinite;
+}
+.anim-ping {
+  animation: ping 2.4s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
