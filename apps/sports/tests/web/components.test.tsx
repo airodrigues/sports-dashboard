@@ -7,7 +7,8 @@ import { RaceEstimateGradient } from '../../src/web/features/race/RaceChart';
 import { efDot } from '../../src/web/features/evolution/TrainingEvolution';
 import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
 import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
-import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
+import { BodySummaryCard } from '../../src/web/features/body/BodySummaryCard';
 import { BodyForm } from '../../src/web/features/body/BodyForm';
 import { RaceCard } from '../../src/web/features/race/RaceCard';
 import { RaceInvite } from '../../src/web/features/race/RaceInvite';
@@ -32,7 +33,6 @@ const race: RaceCardDTO = {
   weekly: [],
 };
 
-const emptyDelta = { latest: null, vsPrevious: null, vs3Months: null, series: [] };
 
 describe('RaceCard', () => {
   it('shows the countdown ring and target time and pace', () => {
@@ -81,32 +81,32 @@ describe('RaceInvite', () => {
   });
 });
 
-describe('BodyEvolution', () => {
-  const body: OverviewDTO['body'] = {
-    latestAt: '2026-11-15T07:00:00',
-    daysSince: 3,
-    main: {
-      weightKg: { latest: 74.2, vsPrevious: -0.4, vs3Months: null, series: [{ date: '2026-11-15T07:00:00', value: 74.2 }] },
-      fatPct: emptyDelta,
-      muscleKg: emptyDelta,
-      visceralFat: emptyDelta,
-    },
-    others: {},
-  };
+function inRouter(ui: React.ReactNode) {
+  const root = createRootRoute({ component: () => <>{ui}</> });
+  const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) });
+  return render(<RouterProvider router={router} />);
+}
 
-  it("shows 'última há 3 dias' and dash for missing 3-month delta", () => {
-    render(<BodyEvolution body={body} />);
-    expect(screen.getByText('última há 3 dias')).toBeInTheDocument();
-    const weight = screen.getByRole('row', { name: /peso/i });
-    expect(within(weight).getByText('74,2 kg')).toBeInTheDocument();
-    expect(within(weight).getByText('−0,4')).toBeInTheDocument();
-    expect(within(weight).getByText('—')).toBeInTheDocument();
+describe('BodySummaryCard', () => {
+  const snap = (weightKg: number, fatPct: number | null, subcutaneousFatPct: number | null, muscleKg: number | null, bodyScore: number | null) => ({ weightKg, fatPct, subcutaneousFatPct, muscleKg, bodyScore });
+  const body: OverviewDTO['body'] = { latestAt: '2026-11-13T08:10', daysSince: 5, latest: snap(71, 8.8, 6.3, 60.3, 85), previous: snap(70.9, 8.1, 5.8, 60.8, 85) };
+
+  it('shows weight, fat, subcutaneous and muscle with deltas vs previous and links to /composicao', async () => {
+    inRouter(<BodySummaryCard body={body} />);
+    const card = await screen.findByRole('link', { name: /composição corporal/i });
+    expect(card).toHaveAttribute('href', '/composicao');
+    expect(within(card).getByText('71,0')).toBeInTheDocument();
+    expect(within(card).getByText('8,8')).toBeInTheDocument();
+    expect(within(card).getByText('6,3')).toBeInTheDocument();
+    expect(within(card).getByText('60,3')).toBeInTheDocument();
+    expect(within(card).getByText('+0,1')).toBeInTheDocument();
+    expect(within(card).getByText('Pontuação 85/100', { exact: false })).toBeInTheDocument();
+    expect(within(card).getByText('última há 5 dias')).toBeInTheDocument();
   });
 
-  it('invites the first measurement when there is none', () => {
-    render(<BodyEvolution body={{ ...body, latestAt: null, daysSince: null, main: { weightKg: emptyDelta, fatPct: emptyDelta, muscleKg: emptyDelta, visceralFat: emptyDelta } }} />);
-    for (const label of ['Peso', 'Gordura', 'Músculo']) expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Registrar medição' })).toHaveAttribute('href', '/composicao');
+  it('without measurements invites to import or register', async () => {
+    inRouter(<BodySummaryCard body={{ latestAt: null, daysSince: null, latest: null, previous: null }} />);
+    expect(await screen.findByRole('link', { name: /importar ou registrar/i })).toHaveAttribute('href', '/composicao');
   });
 });
 

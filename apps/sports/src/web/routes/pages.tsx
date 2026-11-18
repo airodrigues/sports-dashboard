@@ -9,7 +9,7 @@ import { useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRa
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
 import { BodyForm, BODY_FIELDS } from '../features/body/BodyForm';
-import { BodyEvolution } from '../features/evolution/BodyEvolution';
+import { BodySummaryCard } from '../features/body/BodySummaryCard';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
@@ -53,7 +53,7 @@ export function DashboardPage() {
             {o.race ? <RaceCard race={o.race} /> : <RaceInvite />}
             <TodayTile wide={false} />
             <TrainingEvolution training={o.training} />
-            <BodyEvolution body={o.body} />
+            <BodySummaryCard body={o.body} />
             <Vitals vitals={o.vitals} load={o.training.load} />
           </>
         ) : (
@@ -145,7 +145,6 @@ export function BodyPage() {
         {saved && <p className="text-sm text-good">Medição salva.</p>}
         {(create.isError || update.isError) && <p className="text-sm text-bad">Não foi possível salvar. Confira os valores e tente de novo.</p>}
       </Tile>
-      {overview.data && <BodyEvolution body={overview.data.body} />}
       <Tile className="lg:col-span-12" title="Histórico">
         {list.data ? list.data.length ? <BodyHistory rows={list.data} onEdit={setEditing} /> : <p className="text-sm text-ink-2">Nenhuma medição ainda.</p> : <Skeleton className="h-40" />}
       </Tile>

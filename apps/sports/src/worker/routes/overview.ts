@@ -3,7 +3,6 @@ import { Hono } from 'hono';
 import type { OverviewDTO } from '../../shared/api-types';
 import { addDays, daysBetween, localDate, weekStart } from '../../shared/dates';
 import { RACE, RIEGEL } from '../../shared/metrics-config';
-import { type BodyField, bodyDeltas } from '../../shared/metrics/body';
 import { weeklyEfficiency } from '../../shared/metrics/efficiency';
 import { loadStatus } from '../../shared/metrics/load';
 import { raceCard } from '../../shared/metrics/race';
@@ -13,8 +12,8 @@ import type { Env } from '../env';
 import { lastWeeks, loadRuns, weeklyVolume } from '../queries';
 import { syncStatus } from './sync';
 
-const MAIN_BODY: Array<'weightKg' | 'fatPct' | 'muscleKg' | 'visceralFat'> = ['weightKg', 'fatPct', 'muscleKg', 'visceralFat'];
-const OTHER_BODY: BodyField[] = ['bmi', 'boneKg', 'bmrKcal', 'bodyAge', 'waterPct', 'skeletalMusclePct', 'proteinPct'];
+const snapshot = (m: { weightKg: number; fatPct: number | null; subcutaneousFatPct: number | null; muscleKg: number | null; bodyScore: number | null } | undefined) =>
+  m ? { weightKg: m.weightKg, fatPct: m.fatPct, subcutaneousFatPct: m.subcutaneousFatPct, muscleKg: m.muscleKg, bodyScore: m.bodyScore } : null;
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
@@ -51,8 +50,8 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
     syncStatus(env, now),
   ]);
 
-  const bodyRows = measurements.map((m) => ({ ...m, id: m.id }));
-  const latestBody = bodyRows.map((m) => m.measuredAt).sort().at(-1) ?? null;
+  const bodyRows = [...measurements].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt));
+  const latestBody = bodyRows.at(-1)?.measuredAt ?? null;
 
   const last14 = recent.filter((r) => r.date >= addDays(today, -13));
   const series = (pick: (r: (typeof recent)[number]) => number | null) =>
@@ -81,8 +80,8 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
     body: {
       latestAt: latestBody,
       daysSince: latestBody ? daysBetween(latestBody, today) : null,
-      main: Object.fromEntries(MAIN_BODY.map((f) => [f, bodyDeltas(bodyRows, f)])) as OverviewDTO['body']['main'],
-      others: Object.fromEntries(OTHER_BODY.map((f) => [f, bodyDeltas(bodyRows, f)])),
+      latest: snapshot(bodyRows.at(-1)),
+      previous: snapshot(bodyRows.at(-2)),
     },
     vitals: {
       bodyBattery: { latest: bbRow?.bbLatest ?? null, at: bbRow?.bbLatestAt ?? null, todayMax: bbRow?.bbMax ?? null, max7dAvg: avg(max7d) },

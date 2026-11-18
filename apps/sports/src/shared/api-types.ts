@@ -1,5 +1,4 @@
 /** DTOs shared by the Worker API and the SPA. */
-import type { BodyDelta, BodyField } from './metrics/body';
 import type { HeatInsight } from './metrics/heat';
 import type { LoadStatus } from './metrics/load';
 import type { DayWeatherDTO, HourWeather, OutdoorBadge, OutdoorWindow } from './metrics/outdoor';
@@ -7,7 +6,16 @@ import type { RaceCardData } from './metrics/race';
 import type { SplitSummary } from './metrics/types';
 import type { SportGroup } from './sports';
 
-export type { BodyDelta, BodyField, HeatInsight, LoadStatus, RaceCardData, SportGroup };
+export type { HeatInsight, LoadStatus, RaceCardData, SportGroup };
+
+/** The main-panel card's view of one measurement. */
+export interface BodySnapshot {
+  weightKg: number;
+  fatPct: number | null;
+  subcutaneousFatPct: number | null;
+  muscleKg: number | null;
+  bodyScore: number | null;
+}
 
 export type Period = '7d' | '30d' | '90d' | '1y';
 export type SportFilter = 'all' | 'running' | 'strength' | 'cycling';
@@ -54,7 +62,7 @@ export interface OverviewDTO {
   today: string;
   race: RaceCardDTO | null;
   training: { weeklyVolume: WeekVolume[]; load: LoadStatus; efficiency: { weekStart: string; ef: number | null }[] };
-  body: { latestAt: string | null; daysSince: number | null; main: Record<'weightKg' | 'fatPct' | 'muscleKg' | 'visceralFat', BodyDelta>; others: Partial<Record<BodyField, BodyDelta>> };
+  body: { latestAt: string | null; daysSince: number | null; latest: BodySnapshot | null; previous: BodySnapshot | null };
   vitals: {
     bodyBattery: { latest: number | null; at: string | null; todayMax: number | null; max7dAvg: number | null };
     sleep: { date: string | null; totalS: number | null; score: number | null; deepS: number | null; lightS: number | null; remS: number | null; awakeS: number | null };
