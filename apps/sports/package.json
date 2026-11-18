@@ -6,9 +6,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "tsx scripts/deploy.ts",
     "test": "vite build --logLevel error && vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "set-password": "tsx scripts/set-password.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
