@@ -12,6 +12,7 @@ import { BodyForm, BODY_FIELDS } from '../features/body/BodyForm';
 import { BodyEvolution } from '../features/evolution/BodyEvolution';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { RaceCard } from '../features/race/RaceCard';
+import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
@@ -37,8 +38,8 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
         {o ? (
           <>
-            {o.race && <RaceCard race={o.race} />}
-            <TodayTile wide={!o.race} />
+            {o.race ? <RaceCard race={o.race} /> : <RaceInvite />}
+            <TodayTile wide={false} />
             <TrainingEvolution training={o.training} />
             <BodyEvolution body={o.body} />
             <Vitals vitals={o.vitals} load={o.training.load} />

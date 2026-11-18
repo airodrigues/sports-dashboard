@@ -7,6 +7,8 @@ import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
 import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
 import { BodyForm } from '../../src/web/features/body/BodyForm';
 import { RaceCard } from '../../src/web/features/race/RaceCard';
+import { RaceInvite } from '../../src/web/features/race/RaceInvite';
+import { ringFraction } from '../../src/web/features/race/RaceRing';
 import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
 import { SleepCard } from '../../src/web/features/vitals/Vitals';
@@ -30,17 +32,33 @@ const race: RaceCardDTO = {
 const emptyDelta = { latest: null, vsPrevious: null, vs3Months: null, series: [] };
 
 describe('RaceCard', () => {
-  it("shows 'faltam 47 dias' and target time and pace", () => {
+  it('shows the countdown ring and target time and pace', () => {
     render(<RaceCard race={race} />);
-    expect(screen.getByText('faltam 47 dias')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Faltam 47 dias para a prova' })).toBeInTheDocument();
     expect(screen.getByText('1:50:00 · 5:13/km')).toBeInTheDocument();
     expect(screen.getByText('1:53:40 · 5:23/km')).toBeInTheDocument();
     expect(screen.getByText('Estimativa atual')).toBeInTheDocument();
   });
 
-  it("says 'é hoje' on race day", () => {
+  it('says the race is today on race day', () => {
     render(<RaceCard race={{ ...race, daysLeft: 0 }} />);
-    expect(screen.getByText('é hoje')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'A prova é hoje' })).toBeInTheDocument();
+  });
+});
+
+describe('RaceRing', () => {
+  it('fills over the 16-week cycle', () => {
+    expect(ringFraction(112)).toBe(0);
+    expect(ringFraction(56)).toBe(0.5);
+    expect(ringFraction(0)).toBe(1);
+    expect(ringFraction(200)).toBe(0);
+  });
+});
+
+describe('RaceInvite', () => {
+  it('links to the races page', () => {
+    render(<RaceInvite />);
+    expect(screen.getByRole('link', { name: 'Cadastrar prova' })).toHaveAttribute('href', '/provas');
   });
 });
 
