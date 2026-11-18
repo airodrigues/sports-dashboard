@@ -43,14 +43,14 @@ describe('pickTask', () => {
     expect(pickTask(s, now, FLOOR, false)).toEqual({ kind: 'backfill', stream: 'activities', start: 198 });
   });
 
-  it('daily backfill window is 365 days ending before cursor and never before floor', () => {
-    const s = states({ activities: { backfillDone: true }, daily: { backfillCursor: '2025-06-01' } });
-    expect(pickTask(s, now, FLOOR, false)).toEqual({ kind: 'backfill', stream: 'daily', from: '2024-11-18', to: '2025-05-31' });
+  it('daily backfill window is 31 days ending before cursor and never before floor', () => {
+    const s = states({ activities: { backfillDone: true }, daily: { backfillCursor: '2024-12-01' } });
+    expect(pickTask(s, now, FLOOR, false)).toEqual({ kind: 'backfill', stream: 'daily', from: '2024-11-18', to: '2024-11-30' });
   });
 
   it('first daily backfill window ends before the recent window', () => {
     const s = states({ activities: { backfillDone: true } });
-    expect(pickTask(s, now, FLOOR, false)).toEqual({ kind: 'backfill', stream: 'daily', from: '2025-11-15', to: '2026-11-14' });
+    expect(pickTask(s, now, FLOOR, false)).toEqual({ kind: 'backfill', stream: 'daily', from: '2026-10-15', to: '2026-11-14' });
   });
 
   it('sleep backfill window is 31 days', () => {
