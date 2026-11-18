@@ -1,6 +1,24 @@
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { SYNC } from '../../shared/metrics-config';
 import type { DB } from '../db/client';
+import { activities, activityWeather } from '../db/schema';
+import { weatherAt } from './openmeteo';
 
-/** Fills activity_weather for activities that have coordinates but no weather yet. Implemented in Task 7. */
-export async function syncActivityWeather(_db: DB, _now: Date, _fetchImpl: typeof fetch): Promise<number> {
-  return 0;
+/** Fills activity_weather for up to SYNC.weatherPerRun activities that have coordinates but no weather row yet. */
+export async function syncActivityWeather(db: DB, now: Date, fetchImpl: typeof fetch = fetch): Promise<number> {
+  const pending = await db
+    .select({ id: activities.id, lat: activities.startLat, lon: activities.startLon, startUtc: activities.startUtc })
+    .from(activities)
+    .leftJoin(activityWeather, eq(activityWeather.activityId, activities.id))
+    .where(and(isNotNull(activities.startLat), isNotNull(activities.startLon), isNull(activityWeather.activityId)))
+    .orderBy(activities.startUtc)
+    .limit(SYNC.weatherPerRun);
+  for (const a of pending) {
+    const w = await weatherAt(a.lat!, a.lon!, a.startUtc, now, fetchImpl).catch(() => null);
+    await db
+      .insert(activityWeather)
+      .values({ activityId: a.id, fetchedAt: now.toISOString(), ...(w ?? {}) })
+      .onConflictDoNothing();
+  }
+  return pending.length;
 }
