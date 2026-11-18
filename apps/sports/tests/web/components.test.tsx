@@ -3,6 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TopBar } from '../../src/web/features/topbar/TopBar';
 import { ZoneGradientDefs } from '../../src/web/features/charts';
+import { RaceEstimateGradient } from '../../src/web/features/race/RaceChart';
+import { efDot } from '../../src/web/features/evolution/TrainingEvolution';
 import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
 import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
 import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
@@ -39,6 +41,22 @@ describe('RaceCard', () => {
     expect(screen.getByText('1:50:00 · 5:13/km')).toBeInTheDocument();
     expect(screen.getByText('1:53:40 · 5:23/km')).toBeInTheDocument();
     expect(screen.getByText('Estimativa atual')).toBeInTheDocument();
+  });
+
+  it('keeps a worsening trend out of the green on-target pill', () => {
+    render(<RaceCard race={{ ...race, estimateS: 6500, estimate4wAgoS: 6400 }} />);
+    const pill = screen.getByText(/No ritmo do alvo/);
+    expect(pill).not.toHaveTextContent('Piorou');
+    expect(screen.getByText(/Piorou 1:40 em 4 semanas/)).toBeInTheDocument();
+  });
+
+  it('draws the estimate gradient in user space so a flat line still shows', () => {
+    const { container } = render(
+      <svg>
+        <RaceEstimateGradient id="g" />
+      </svg>,
+    );
+    expect(container.querySelector('linearGradient#g')).toHaveAttribute('gradientUnits', 'userSpaceOnUse');
   });
 
   it('says the race is today on race day', () => {
@@ -254,6 +272,24 @@ describe('TopBar', () => {
     );
     expect(screen.getByText('quarta-feira, 18 de novembro')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toHaveTextContent('Sincronizar');
+  });
+
+  it('shows the sync status in the header for screens without the sidebar', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    const sync = { authError: false, keyExpiresOn: null, streams: [{ stream: 'daily', backfillDone: false, progressPct: 8, lastRecentAt: '2026-11-18T21:51:00Z', lastError: null }] };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TopBar overview={{ sync, today: '2026-11-18' } as unknown as OverviewDTO} period="30d" sport="all" onPeriod={() => {}} onSport={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText(/Sincronizado às 18:51, histórico 8%/)).toBeInTheDocument();
+  });
+});
+
+describe('efficiency chart', () => {
+  it('shows a dot when there is a single week, so the chart is not blank', () => {
+    expect(efDot(1)).not.toBe(false);
+    expect(efDot(5)).toBe(false);
   });
 });
 

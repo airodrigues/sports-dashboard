@@ -15,22 +15,34 @@ export function resetFirstLoad(): void {
   seen.clear();
 }
 
-/**
- * True while a page plays its entry animation: on the first mount of `key` in this session,
- * for every component mounting in that same pass, and only for FIRST_LOAD_MS — so data changes
- * afterwards (period or sport filters) render without replaying the animation.
- */
-export function useFirstLoad(key: string): boolean {
+function useWindow(key: string, close: boolean): boolean {
   const [on, setOn] = useState(() => !prefersReducedMotion() && !seen.has(key));
   useEffect(() => {
-    seen.add(key);
-    if (!on) return;
+    if (!close || !on) return;
     const t = setTimeout(() => setOn(false), FIRST_LOAD_MS);
     return () => clearTimeout(t);
-    // Only the first mount decides; `on` only ever goes from true to false.
+    // `on` only ever goes from true to false.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [close]);
   return on;
+}
+
+/**
+ * Owned by the page: true during the page's first load in this session. The window stays open
+ * until `ready` (the page's data is on screen) and then closes FIRST_LOAD_MS later, so cards that
+ * mount together with the data still animate while later data changes (filters) do not.
+ */
+export function usePageFirstLoad(key: string, ready = true): boolean {
+  const on = useWindow(key, ready);
+  useEffect(() => {
+    if (ready) seen.add(key);
+  }, [key, ready]);
+  return on;
+}
+
+/** Read side for components inside a page: true if they mount before the page committed its data. */
+export function useFirstLoad(key: string): boolean {
+  return useWindow(key, true);
 }
 
 /** Eases from 0 to `target`; returns `target` at once when animation is off, unwanted or impossible (hidden tab). */
@@ -42,13 +54,25 @@ export function useCountUp(target: number | null, opts: { durationMs?: number; a
     if (skip || target === null) return;
     const t0 = Date.now();
     let raf = 0;
+    let ticked = false;
     const tick = () => {
+      ticked = true;
       const p = Math.min(1, (Date.now() - t0) / durationMs);
       setValue(Math.round(target * (1 - (1 - p) ** 3)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Frames can stop while the page still reports "visible" (occluded window, battery saver):
+    // never leave the number stuck at 0 — show the final value instead.
+    const guard = setTimeout(() => {
+      if (ticked) return;
+      cancelAnimationFrame(raf);
+      setValue(target);
+    }, 150);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(guard);
+    };
   }, [target, skip, durationMs]);
   return skip ? target : value;
 }

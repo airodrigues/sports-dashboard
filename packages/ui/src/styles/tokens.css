@@ -208,7 +208,8 @@ body {
 }
 
 /* Cards of a page grid enter one after another (60 ms apart, capped at 600 ms). */
-[data-animate='on'] .stagger > * {
+[data-animate='on'] .stagger > *,
+[data-animate='on'].stagger > * {
   animation: rise 0.7s var(--ease-out) both;
 }
 .stagger > :nth-child(2) {

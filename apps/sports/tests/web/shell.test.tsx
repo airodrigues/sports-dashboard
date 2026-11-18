@@ -42,6 +42,12 @@ describe('SyncPill', () => {
     expect(screen.getByText(/Histórico \d+%/)).toBeInTheDocument();
   });
 
+  it('does not claim a connection before the status is known', () => {
+    render(<SyncPill sync={undefined} />);
+    expect(screen.queryByText('Garmin conectado')).not.toBeInTheDocument();
+    expect(screen.getByText('Verificando a Garmin…')).toBeInTheDocument();
+  });
+
   it('warns when the key was refused', () => {
     render(<SyncPill sync={{ authError: true, keyExpiresOn: null, streams: [stream({})] }} />);
     expect(screen.getByText('Chave da Garmin recusada')).toBeInTheDocument();

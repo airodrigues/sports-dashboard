@@ -1,6 +1,6 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { beatSeconds, CountUp, resetFirstLoad, useFirstLoad } from '../../src/web/lib/motion';
+import { beatSeconds, CountUp, resetFirstLoad, useFirstLoad, usePageFirstLoad } from '../../src/web/lib/motion';
 
 function mockReducedMotion(reduce: boolean) {
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
@@ -24,17 +24,31 @@ describe('useFirstLoad', () => {
     vi.useRealTimers();
   });
 
-  it('is true only on the first mount of a key', () => {
-    const first = renderHook(() => useFirstLoad('dash'));
+  it('is true only on the first mount of a page', () => {
+    const first = renderHook(() => usePageFirstLoad('dash'));
     expect(first.result.current).toBe(true);
     first.unmount();
+    expect(renderHook(() => usePageFirstLoad('dash')).result.current).toBe(false);
+    expect(renderHook(() => usePageFirstLoad('body')).result.current).toBe(true);
+  });
+
+  it('keeps the window open until the page data arrives (cold open from cache)', () => {
+    vi.useFakeTimers();
+    const page = renderHook(({ ready }) => usePageFirstLoad('dash', ready), { initialProps: { ready: false } });
+    act(() => vi.advanceTimersByTime(5000));
+    expect(page.result.current).toBe(true);
+    // Cards mounting when the data lands still animate…
+    expect(renderHook(() => useFirstLoad('dash')).result.current).toBe(true);
+    page.rerender({ ready: true });
+    // …but anything mounting after the page committed its data does not.
     expect(renderHook(() => useFirstLoad('dash')).result.current).toBe(false);
-    expect(renderHook(() => useFirstLoad('body')).result.current).toBe(true);
+    act(() => vi.advanceTimersByTime(2500));
+    expect(page.result.current).toBe(false);
   });
 
   it('is true for every component mounting together, then turns off so filter changes do not re-animate', () => {
     vi.useFakeTimers();
-    const page = renderHook(() => [useFirstLoad('dash'), useFirstLoad('dash')]);
+    const page = renderHook(() => [usePageFirstLoad('dash'), useFirstLoad('dash')]);
     expect(page.result.current).toEqual([true, true]);
     // Long enough for the slowest entry animation (ring: 0.3 s delay + 1.6 s) to finish.
     act(() => vi.advanceTimersByTime(2000));
@@ -77,6 +91,16 @@ describe('CountUp', () => {
     render(<CountUp value={61} animate />);
     expect(screen.getByText('0')).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1200));
+    expect(screen.getByText('61')).toBeInTheDocument();
+  });
+
+  it('shows the final value when animation frames never arrive (occluded window)', () => {
+    mockReducedMotion(false);
+    vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    render(<CountUp value={61} animate />);
+    act(() => vi.advanceTimersByTime(200));
     expect(screen.getByText('61')).toBeInTheDocument();
   });
 

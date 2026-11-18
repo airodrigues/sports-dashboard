@@ -28,12 +28,14 @@ export function syncSummary(sync: SyncStatusDTO | undefined): { last: string | n
 
 export function SyncPill({ sync }: { sync: SyncStatusDTO | undefined }) {
   const { last, progress } = syncSummary(sync);
-  const refused = sync?.authError === true;
+  const state = sync === undefined ? 'unknown' : sync.authError ? 'refused' : 'ok';
+  const DOT = { unknown: 'bg-ink-3', refused: 'bg-bad', ok: 'anim-ping bg-good' } as const;
+  const TEXT = { unknown: 'Verificando a Garmin…', refused: 'Chave da Garmin recusada', ok: 'Garmin conectado' } as const;
   return (
     <div className="rounded-[var(--radius-control)] border border-line bg-surface p-3 text-xs text-ink-2" role="status">
       <p className="mb-1 flex items-center gap-2 text-[13px] font-semibold text-ink">
-        <span className={`size-2 rounded-full ${refused ? 'bg-bad' : 'anim-ping bg-good'}`} aria-hidden />
-        {refused ? 'Chave da Garmin recusada' : 'Garmin conectado'}
+        <span className={`size-2 rounded-full ${DOT[state]}`} aria-hidden />
+        {TEXT[state]}
       </p>
       <p>{last ? `Sincronizado às ${last}` : 'Aguardando a primeira sincronização'}</p>
       {progress !== null && <p>Histórico {progress}%</p>}

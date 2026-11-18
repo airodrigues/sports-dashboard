@@ -46,7 +46,7 @@ describe('Zonas theme tokens', () => {
   });
 
   it('staggers grid cards by 60 ms each, capped at 600 ms', () => {
-    expect(css).toMatch(/\[data-animate='on'\] \.stagger > \*\s*\{[^}]*animation: rise/);
+    expect(css).toMatch(/\[data-animate='on'\] \.stagger > \*,\s*\[data-animate='on'\]\.stagger > \*\s*\{[^}]*animation: rise/);
     expect(css).toMatch(/\.stagger > :nth-child\(4\)\s*\{\s*animation-delay: 180ms/);
     expect(css).toMatch(/\.stagger > :nth-child\(n \+ 11\)\s*\{\s*animation-delay: 600ms/);
   });

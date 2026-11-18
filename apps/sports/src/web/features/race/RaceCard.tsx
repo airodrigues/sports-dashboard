@@ -47,20 +47,23 @@ export function RaceCard({ race }: { race: RaceCardDTO }) {
             <dt className="text-xs text-ink-2">No pace-alvo esta semana</dt>
             <dd className="numeral text-xl">{formatKm(race.kmAtTargetPaceThisWeek * 1000)}</dd>
           </div>
-          <dd className="col-span-2 text-sm text-ink-2">
-            {gap === null ? (
-              'Faça um treino forte de 5 km ou mais para gerar a estimativa.'
-            ) : gap <= 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-good/15 px-3 py-1 font-semibold text-[#5fd393]">
-                <TrendingUp size={14} aria-hidden />
-                No ritmo do alvo, com {formatDuration(-gap)} de folga.{trendText}
-              </span>
-            ) : (
-              `${formatDuration(gap)} acima do alvo.${trendText}`
-            )}
-          </dd>
         </dl>
       </div>
+      <p className="text-sm text-ink-2">
+        {gap === null ? (
+          'Faça um treino forte de 5 km ou mais para gerar a estimativa.'
+        ) : gap <= 0 ? (
+          <>
+            <span className="mr-1 inline-flex items-center gap-1.5 rounded-[10px] bg-good/15 px-2.5 py-1 font-semibold text-[#5fd393]">
+              <TrendingUp size={14} aria-hidden />
+              No ritmo do alvo, com {formatDuration(-gap)} de folga.
+            </span>
+            {trendText}
+          </>
+        ) : (
+          `${formatDuration(gap)} acima do alvo.${trendText}`
+        )}
+      </p>
       <RaceChart race={race} />
       <p className="text-xs text-ink-3">
         Estimativa calculada pelos seus melhores trechos das últimas 6 semanas (fórmula de Riegel). Ela melhora quando você faz treinos fortes; corridas leves não mostram seu potencial.

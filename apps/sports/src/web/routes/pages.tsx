@@ -17,7 +17,7 @@ import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
-import { useFirstLoad } from '../lib/motion';
+import { usePageFirstLoad } from '../lib/motion';
 import { formatDuration, formatNumber } from '../lib/ui-format';
 import type { DashboardSearch } from '../search';
 
@@ -32,7 +32,7 @@ export function DashboardPage() {
   const q = useOverview();
   const o = q.data;
   const set = (patch: Partial<DashboardSearch>) => navigate({ search: (s: DashboardSearch) => ({ ...s, ...patch }), replace: true });
-  const animate = useFirstLoad('dashboard');
+  const animate = usePageFirstLoad('dashboard', o !== undefined);
   return (
     <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
       <TopBar overview={o} period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
@@ -109,8 +109,8 @@ function BodyHistory({ rows, onEdit }: { rows: BodyDTO[]; onEdit: (r: BodyDTO) =
 }
 
 export function BodyPage() {
-  const animate = useFirstLoad('body');
   const list = useBody();
+  const animate = usePageFirstLoad('body', list.data !== undefined);
   const create = useCreateBody();
   const update = useUpdateBody();
   const overview = useOverview();
@@ -169,8 +169,8 @@ function RaceRow({ r, onEdit }: { r: RaceDTO; onEdit: (r: RaceDTO) => void }) {
 }
 
 export function RacesPage() {
-  const animate = useFirstLoad('races');
   const races = useRaces();
+  const animate = usePageFirstLoad('races', races.data !== undefined);
   const create = useCreateRace();
   const update = useUpdateRace();
   const [editing, setEditing] = useState<RaceDTO | null>(null);
@@ -205,8 +205,8 @@ export function RacesPage() {
 }
 
 export function SettingsPage() {
-  const animate = useFirstLoad('settings');
   const s = useSettings();
+  const animate = usePageFirstLoad('settings', s.data !== undefined);
   const save = useSaveSettings();
   const overview = useOverview();
   const [q, setQ] = useState('');

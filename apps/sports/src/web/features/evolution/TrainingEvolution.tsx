@@ -15,6 +15,11 @@ const LOAD_STYLE: Record<string, { color: string; Icon: typeof Minus }> = {
   insufficient: { color: 'text-ink-3', Icon: Minus },
 };
 
+/** Area charts draw nothing for a single point; show a dot in that case so the week is visible. */
+export function efDot(points: number) {
+  return points === 1 ? { r: 4, fill: 'var(--color-z3)', stroke: 'var(--color-surface)', strokeWidth: 2 } : (false as const);
+}
+
 export function TrainingEvolution({ training }: { training: OverviewDTO['training'] }) {
   const { load, efficiency } = training;
   const style = LOAD_STYLE[load.label]!;
@@ -57,7 +62,7 @@ export function TrainingEvolution({ training }: { training: OverviewDTO['trainin
               <XAxis dataKey="weekStart" tickFormatter={shortDate} {...axisProps} interval="preserveStartEnd" minTickGap={24} />
               <YAxis domain={['auto', 'auto']} width={36} {...axisProps} tickFormatter={(v: number) => formatNumber(v, 2)} />
               <Tooltip content={<ChartTooltip format={(v) => formatNumber(v, 2)} labelFormat={(w) => `Semana de ${shortDate(String(w))}`} />} />
-              <Area type="monotone" dataKey="ef" name="Eficiência (m/min por bpm)" stroke="var(--color-z3)" strokeWidth={2.5} fill="url(#ef-fill)" dot={false} activeDot={{ r: 4, fill: 'var(--color-z3)', stroke: 'var(--color-surface)', strokeWidth: 2 }} connectNulls isAnimationActive={animate} animationBegin={400} animationDuration={1200} />
+              <Area type="monotone" dataKey="ef" name="Eficiência (m/min por bpm)" stroke="var(--color-z3)" strokeWidth={2.5} fill="url(#ef-fill)" dot={efDot(efData.length)} activeDot={{ r: 4, fill: 'var(--color-z3)', stroke: 'var(--color-surface)', strokeWidth: 2 }} connectNulls isAnimationActive={animate} animationBegin={400} animationDuration={1200} />
             </AreaChart>
           </ResponsiveContainer>
         </figure>
