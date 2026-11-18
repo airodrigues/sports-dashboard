@@ -33,6 +33,14 @@ describe('garmin client', () => {
     expect(new Headers(f.calls[0]!.init?.headers).get('Authorization')).toBe('ApiKey test-key');
   });
 
+  it('accepts the token as a plain-text JWT body (real Garmin response)', async () => {
+    const jwt = fakeJwt(nowS + 86400);
+    const f = mockFetch(() => new Response(jwt, { status: 200, headers: { 'Content-Type': 'text/plain' } }));
+    expect(await getToken(db, env, f.fn, now)).toBe(jwt);
+    const [row] = await db.select().from(garminToken);
+    expect(row!.expiresAt).toBe(new Date((nowS + 86400) * 1000).toISOString());
+  });
+
   it('throws GarminAuthError on 401 from token endpoint', async () => {
     const f = mockFetch(() => new Response('no', { status: 401 }));
     await expect(getToken(db, env, f.fn, now)).rejects.toBeInstanceOf(GarminAuthError);

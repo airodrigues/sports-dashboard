@@ -44,6 +44,13 @@ function parseTokenResponse(body: Record<string, unknown>, now: Date): { token: 
   return { token, expiresAt };
 }
 
+/** Garmin returns the JWT as a plain-text body; a JSON object (or JSON string) is still accepted. */
+function readTokenBody(text: string): Record<string, unknown> {
+  const t = text.trim();
+  if (t.startsWith('{')) return JSON.parse(t) as Record<string, unknown>;
+  return { token: t.replace(/^"|"$/g, '') };
+}
+
 export async function getToken(db: DB, env: Env, fetchImpl: Fetch, now: Date, forceRefresh = false): Promise<string> {
   if (!forceRefresh) {
     const [row] = await db.select().from(garminToken).where(eq(garminToken.id, 1));
@@ -56,7 +63,7 @@ export async function getToken(db: DB, env: Env, fetchImpl: Fetch, now: Date, fo
   });
   if (res.status === 401 || res.status === 403) throw new GarminAuthError();
   if (!res.ok) throw new GarminHttpError(res.status, TOKEN_PATH);
-  const { token, expiresAt } = parseTokenResponse((await res.json()) as Record<string, unknown>, now);
+  const { token, expiresAt } = parseTokenResponse(readTokenBody(await res.text()), now);
   await db
     .insert(garminToken)
     .values({ id: 1, token, expiresAt: expiresAt.toISOString() })

@@ -10,7 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const BASE = 'https://personal.connectapi.garmin.com';
 const TOKEN_PATH = '/personalapitoken-service/personal-api/personal-api-key/token';
 const RAW = path.join(ROOT, 'fixtures-raw');
-const OUT = path.join(ROOT, 'tests/fixtures/garmin');
+const OUT = path.resolve(ROOT, process.env.FIXTURES_OUT ?? 'tests/fixtures/garmin');
 const SAFE_LAT = -23.5505;
 const SAFE_LON = -46.6333;
 
@@ -53,7 +53,8 @@ async function main() {
 
   const tokenRes = await fetch(BASE + TOKEN_PATH, { method: 'POST', headers: { Authorization: `ApiKey ${key}` } });
   if (!tokenRes.ok) throw new Error(`Token exchange failed: ${tokenRes.status}`);
-  const tokenBody = (await tokenRes.json()) as Record<string, unknown>;
+  const tokenText = (await tokenRes.text()).trim();
+  const tokenBody: Record<string, unknown> = tokenText.startsWith('{') ? JSON.parse(tokenText) : { token: tokenText.replace(/^"|"$/g, ''), _format: 'plain-text JWT' };
   const token = [tokenBody.access_token, tokenBody.accessToken, tokenBody.token].find((v) => typeof v === 'string') as string;
   const payload = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString() || '{}');
   const notes: string[] = [
