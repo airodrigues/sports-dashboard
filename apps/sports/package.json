@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
-    "test": "vitest run",
+    "test": "vite build --logLevel error && vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -44,6 +44,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "8.3.8",
+    "vite-plugin-pwa": "2.0.0",
     "vitest": "4.1.12",
     "wrangler": "4.164.0"
   }
