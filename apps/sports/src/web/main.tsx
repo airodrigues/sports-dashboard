@@ -1,19 +1,13 @@
 import '@fontsource-variable/archivo/standard.css';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { persister, queryClient } from './query';
 import { BodyPage, DashboardPage, RacesPage, SettingsPage } from './routes/pages';
 import { validateDashboardSearch } from './search';
-
-const NAV = [
-  { to: '/', label: 'Painel' },
-  { to: '/composicao', label: 'Composição' },
-  { to: '/provas', label: 'Provas' },
-  { to: '/config', label: 'Configurações' },
-] as const;
+import { AppShell } from './shell/AppShell';
 
 function OfflineNotice() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -39,25 +33,10 @@ function OfflineNotice() {
 
 const rootRoute = createRootRoute({
   component: () => (
-    <div className="mx-auto flex max-w-[1680px] flex-col gap-5 px-4 pt-4 pb-24 md:px-8 md:pt-6 md:pb-10">
-      <nav aria-label="Seções" className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-        <span className="mr-3 font-semibold" style={{ fontVariationSettings: "'wdth' 75" }}>
-          Sports
-        </span>
-        {NAV.map((n) => (
-          <Link
-            key={n.to}
-            to={n.to}
-            className="min-h-11 content-center rounded-full px-3 text-sm whitespace-nowrap text-ink-2 hover:text-ink [&.active]:bg-raised [&.active]:text-ink"
-            activeOptions={{ exact: true, includeSearch: false }}
-          >
-            {n.label}
-          </Link>
-        ))}
-      </nav>
+    <AppShell>
       <OfflineNotice />
       <Outlet />
-    </div>
+    </AppShell>
   ),
 });
 
