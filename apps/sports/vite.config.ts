@@ -11,7 +11,7 @@ export default defineConfig({
     cloudflare(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Cloudflare Access: without credentials the manifest request is redirected to login and install fails.
+      // The manifest is fetched with credentials so it keeps working behind the session cookie.
       useCredentials: true,
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {

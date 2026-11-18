@@ -68,10 +68,12 @@ pnpm deploy                        # build + envia a chave da Garmin e a senha c
 
 São dados de saúde. Sem senha configurada, a API responde **401 para tudo**.
 
-- **Trocar a senha:** `pnpm set-password`. Use uma senha forte antes de publicar: o site fica na internet.
-- **Encerrar todas as sessões abertas** (ex.: perdeu o celular): `pnpm set-password --logout-all` e depois `pnpm deploy`.
-- A senha vale 30 dias por aparelho. Depois de 5 erros, o mesmo endereço IP espera 15 minutos; depois de 30 erros em 1 hora, todos esperam.
-- O `pnpm deploy` sempre envia a senha atual de `.dev.vars`: a senha trocada no computador é a que vale no site.
+- **Trocar a senha:** `pnpm set-password` (a digitação fica escondida). Trocar a senha desconecta todos os aparelhos; para manter, use `--keep-sessions`.
+- **Publicar exige senha forte:** o `pnpm deploy` recusa a senha inicial e senhas com menos de 12 caracteres (`--allow-weak` força, se você tiver certeza).
+- **Perdeu o celular:** `pnpm set-password` e `pnpm deploy`. O aparelho perde o acesso, e ao abrir online os dados guardados nele são apagados. Dados que já estavam no aparelho **offline** não podem ser recolhidos.
+- A sessão dura 30 dias por aparelho e se renova sozinha com o uso. Depois de 5 erros, o mesmo endereço IP espera 15 minutos; depois de 100 erros em 1 hora, novos logins de qualquer lugar esperam (quem já está conectado continua).
+- **Destravar o login na hora** (ex.: alguém forçou o bloqueio): `pnpm wrangler d1 execute sports-db --remote --command "DELETE FROM login_attempts"`.
+- O `pnpm deploy` envia a senha atual de `.dev.vars`, aplica as migrações do banco e publica: a senha trocada no computador é a que vale no site.
 
 ### 6. Instalar no celular
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LoginScreen } from './LoginScreen';
 import { checkSession, onUnauthorized, type SessionState } from './session';
 
@@ -6,12 +6,31 @@ import { checkSession, onUnauthorized, type SessionState } from './session';
  * Shows the app only with a session. Checks once on load and again whenever the API reports 401.
  * Offline, the session can't be checked: the cached app stays visible.
  */
-export function AuthGate({ children, onSignedIn }: { children: ReactNode; onSignedIn?: () => void }) {
+export function AuthGate({
+  children,
+  onSignedIn,
+  onSignedOut,
+}: {
+  children: ReactNode;
+  onSignedIn?: () => void;
+  /** Called whenever the session is found missing: wipe this device's cached data. */
+  onSignedOut?: () => void;
+}) {
   const [state, setState] = useState<'checking' | SessionState>('checking');
+  const signedOut = useRef(onSignedOut);
+  signedOut.current = onSignedOut;
   useEffect(() => {
     let alive = true;
-    void checkSession().then((s) => alive && setState(s));
-    const off = onUnauthorized(() => setState('out'));
+    const out = () => {
+      signedOut.current?.();
+      setState('out');
+    };
+    void checkSession().then((s) => {
+      if (!alive) return;
+      if (s === 'out') out();
+      else setState('in');
+    });
+    const off = onUnauthorized(out);
     return () => {
       alive = false;
       off();

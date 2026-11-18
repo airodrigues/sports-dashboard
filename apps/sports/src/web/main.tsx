@@ -32,9 +32,20 @@ function OfflineNotice() {
   );
 }
 
+/** Session gone (sign-out, expiry, password change): health data must not stay on this device. */
+function wipeLocalData() {
+  queryClient.clear();
+  void persister.removeClient();
+  try {
+    localStorage.removeItem('sports-rhr');
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 const rootRoute = createRootRoute({
   component: () => (
-    <AuthGate onSignedIn={() => void queryClient.invalidateQueries()}>
+    <AuthGate onSignedIn={() => void queryClient.invalidateQueries()} onSignedOut={wipeLocalData}>
       <AppShell>
         <OfflineNotice />
         <Outlet />

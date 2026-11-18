@@ -26,3 +26,9 @@ export async function verifySession(secret: string, token: string, nowMs: number
     return false;
   }
 }
+
+/** Expiry (unix seconds) of a well-formed token, without verifying it. */
+export function sessionExpiry(token: string): number | null {
+  const m = /^(\d{1,12})\./.exec(token);
+  return m ? Number(m[1]) : null;
+}

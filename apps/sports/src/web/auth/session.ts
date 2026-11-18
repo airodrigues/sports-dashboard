@@ -13,11 +13,14 @@ export function notifyUnauthorized(): void {
 
 export type SessionState = 'in' | 'out';
 
-/** 204 → in; 401 → out; network failure (offline) → in, so the cached app stays usable. */
+/**
+ * 204 → in. Any other answer (401, 5xx, 429) → out. Only a network failure (offline) counts as in,
+ * so the cached app stays usable on a device that was already signed in.
+ */
 export async function checkSession(): Promise<SessionState> {
   try {
     const r = await fetch('/api/auth/session', { credentials: 'include' });
-    return r.status === 401 ? 'out' : 'in';
+    return r.status === 204 ? 'in' : 'out';
   } catch {
     return 'in';
   }
@@ -47,6 +50,12 @@ export async function login(password: string): Promise<LoginResult> {
   return { ok: false, message: `Não foi possível entrar agora (erro ${r.status}).` };
 }
 
-export async function logout(): Promise<void> {
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' } }).catch(() => {});
+/** True only when the server cleared the session cookie (offline sign-out would leave it in place). */
+export async function logout(): Promise<boolean> {
+  try {
+    const r = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' } });
+    return r.ok || r.status === 401;
+  } catch {
+    return false;
+  }
 }

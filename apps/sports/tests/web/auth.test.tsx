@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthGate } from '../../src/web/auth/AuthGate';
 import { LoginScreen } from '../../src/web/auth/LoginScreen';
-import { notifyUnauthorized } from '../../src/web/auth/session';
+import { logout, notifyUnauthorized } from '../../src/web/auth/session';
 
 const respond = (status: number, body?: unknown) => Promise.resolve(new Response(body === undefined ? null : JSON.stringify(body), { status }));
 
@@ -46,6 +46,43 @@ describe('LoginScreen', () => {
     render(<LoginScreen onSuccess={() => {}} />);
     expect(screen.getByLabelText('Senha')).toHaveAttribute('autocomplete', 'current-password');
     expect(document.querySelector('input[autocomplete="username"]')).not.toBeNull();
+  });
+});
+
+describe('logout', () => {
+  it('reports failure when offline instead of pretending to sign out', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('offline'))));
+    expect(await logout()).toBe(false);
+    vi.stubGlobal('fetch', vi.fn(() => respond(204)));
+    expect(await logout()).toBe(true);
+  });
+});
+
+describe('AuthGate session loss', () => {
+  const app = <p>painel</p>;
+
+  it('wipes cached data when the session check says 401', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(401)));
+    const onSignedOut = vi.fn();
+    render(<AuthGate onSignedOut={onSignedOut}>{app}</AuthGate>);
+    await screen.findByLabelText('Senha');
+    expect(onSignedOut).toHaveBeenCalled();
+  });
+
+  it('asks for the password on server errors too (only a network failure counts as offline)', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(500)));
+    render(<AuthGate>{app}</AuthGate>);
+    expect(await screen.findByLabelText('Senha')).toBeInTheDocument();
+  });
+
+  it('wipes cached data when the API later answers 401', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(204)));
+    const onSignedOut = vi.fn();
+    render(<AuthGate onSignedOut={onSignedOut}>{app}</AuthGate>);
+    await screen.findByText('painel');
+    act(() => notifyUnauthorized());
+    await screen.findByLabelText('Senha');
+    expect(onSignedOut).toHaveBeenCalled();
   });
 });
 

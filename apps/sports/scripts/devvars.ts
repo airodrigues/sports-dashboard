@@ -31,3 +31,45 @@ const PROD_SECRETS = ['GARMIN_PERSONAL_API_KEY', 'APP_PASSWORD_HASH', 'SESSION_S
 export function secretsToPush(vars: Record<string, string>): string[] {
   return PROD_SECRETS.filter((k) => Boolean(vars[k]));
 }
+
+/** Below this length a password is fine locally but blocked from publishing (unless --allow-weak). */
+export const STRONG_MIN_LENGTH = 12;
+
+function randomSecret(): string {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * .dev.vars updates for a password change (besides the hash). The session secret rotates by default,
+ * so every session opened with the previous password ends; `keepSessions` opts out.
+ */
+export function passwordChange(
+  vars: Record<string, string>,
+  opts: { length: number; keepSessions?: boolean; initial?: boolean },
+): Record<string, string> {
+  const out: Record<string, string> = {
+    APP_PASSWORD_WEAK: opts.length < STRONG_MIN_LENGTH ? '1' : '0',
+    APP_PASSWORD_INITIAL: opts.initial ? '1' : '0',
+  };
+  if (!vars.SESSION_SECRET || !opts.keepSessions) out.SESSION_SECRET = randomSecret();
+  return out;
+}
+
+/** Reasons not to publish: no password, the initial one, or a weak one (unless explicitly allowed). */
+export function publishBlockers(vars: Record<string, string>, opts: { allowWeak?: boolean }): string[] {
+  if (!vars.APP_PASSWORD_HASH || !vars.SESSION_SECRET) return ['missing'];
+  if (vars.APP_PASSWORD_INITIAL === '1') return ['initial'];
+  if (vars.APP_PASSWORD_WEAK === '1' && !opts.allowWeak) return ['weak'];
+  return [];
+}
+
+/** Commands of `pnpm deploy`, in order. Secrets go through stdin (`input`), never on the command line. */
+export function deployPlan(vars: Record<string, string>): { cmd: string; input?: string }[] {
+  return [
+    { cmd: 'pnpm exec vite build' },
+    ...secretsToPush(vars).map((k) => ({ cmd: `pnpm exec wrangler secret put ${k}`, input: vars[k] })),
+    { cmd: 'pnpm exec wrangler d1 migrations apply sports-db --remote' },
+    { cmd: 'pnpm exec wrangler deploy' },
+  ];
+}

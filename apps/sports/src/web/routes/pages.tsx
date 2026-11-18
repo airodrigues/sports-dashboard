@@ -17,17 +17,8 @@ import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
-import { logout, notifyUnauthorized } from '../auth/session';
+import { SignOutButton } from '../auth/SignOutButton';
 import { usePageFirstLoad } from '../lib/motion';
-import { persister, queryClient } from '../query';
-
-/** Ends the session and wipes this device's cached data before showing the login. */
-async function signOut() {
-  await logout();
-  queryClient.clear();
-  await persister.removeClient();
-  notifyUnauthorized();
-}
 import { formatDuration, formatNumber } from '../lib/ui-format';
 import type { DashboardSearch } from '../search';
 
@@ -259,9 +250,7 @@ export function SettingsPage() {
       </Tile>
       <Tile className="lg:col-span-6" title="Sessão">
         <p className="text-sm text-ink-2">Sair encerra a sessão neste aparelho e apaga os dados guardados nele. Para trocar a senha, rode `pnpm set-password` no computador.</p>
-        <Button variant="ghost" className="self-start" onClick={() => void signOut()}>
-          Sair
-        </Button>
+        <SignOutButton />
       </Tile>
       <Tile className="lg:col-span-12" title="Sincronização">
         <ul className="grid gap-2 sm:grid-cols-3">

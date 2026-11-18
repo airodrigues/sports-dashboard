@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { sessionMiddleware } from './auth/middleware';
+import { noStore, sessionMiddleware } from './auth/middleware';
 import type { Env } from './env';
 import { activityRoutes } from './routes/activities';
 import { analysisRoutes } from './routes/analysis';
@@ -12,6 +12,7 @@ import { runOneUnit } from './sync/runner';
 
 export const app = new Hono<{ Bindings: Env }>();
 
+app.use('/api/*', noStore);
 app.get('/api/health', (c) => c.json({ ok: true }));
 // Public: health and the login itself. Everything registered after the middleware needs a session.
 app.route('/api/auth', loginRoutes);
