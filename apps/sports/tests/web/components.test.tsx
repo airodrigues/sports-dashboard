@@ -1,0 +1,172 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
+import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
+import { BodyEvolution } from '../../src/web/features/evolution/BodyEvolution';
+import { BodyForm } from '../../src/web/features/body/BodyForm';
+import { RaceCard } from '../../src/web/features/race/RaceCard';
+import { RaceForm } from '../../src/web/features/races/RaceForm';
+import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
+import { SleepCard } from '../../src/web/features/vitals/Vitals';
+import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
+
+const race: RaceCardDTO = {
+  id: 1,
+  name: 'Meia de SP',
+  date: '2027-01-04',
+  distanceM: 21097.5,
+  daysLeft: 47,
+  targetS: 6600,
+  targetPaceS: 312.84,
+  estimateS: 6820,
+  estimate4wAgoS: 6970,
+  longestRunM: 16000,
+  kmAtTargetPaceThisWeek: 8,
+  weekly: [],
+};
+
+const emptyDelta = { latest: null, vsPrevious: null, vs3Months: null, series: [] };
+
+describe('RaceCard', () => {
+  it("shows 'faltam 47 dias' and target time and pace", () => {
+    render(<RaceCard race={race} />);
+    expect(screen.getByText('faltam 47 dias')).toBeInTheDocument();
+    expect(screen.getByText('1:50:00 · 5:13/km')).toBeInTheDocument();
+    expect(screen.getByText('1:53:40 · 5:23/km')).toBeInTheDocument();
+    expect(screen.getByText('Estimativa atual')).toBeInTheDocument();
+  });
+
+  it("says 'é hoje' on race day", () => {
+    render(<RaceCard race={{ ...race, daysLeft: 0 }} />);
+    expect(screen.getByText('é hoje')).toBeInTheDocument();
+  });
+});
+
+describe('BodyEvolution', () => {
+  const body: OverviewDTO['body'] = {
+    latestAt: '2026-11-15T07:00:00',
+    daysSince: 3,
+    main: {
+      weightKg: { latest: 74.2, vsPrevious: -0.4, vs3Months: null, series: [{ date: '2026-11-15T07:00:00', value: 74.2 }] },
+      fatPct: emptyDelta,
+      muscleKg: emptyDelta,
+      visceralFat: emptyDelta,
+    },
+    others: {},
+  };
+
+  it("shows 'última há 3 dias' and dash for missing 3-month delta", () => {
+    render(<BodyEvolution body={body} />);
+    expect(screen.getByText('última há 3 dias')).toBeInTheDocument();
+    const weight = screen.getByRole('row', { name: /peso/i });
+    expect(within(weight).getByText('74,2 kg')).toBeInTheDocument();
+    expect(within(weight).getByText('−0,4')).toBeInTheDocument();
+    expect(within(weight).getByText('—')).toBeInTheDocument();
+  });
+
+  it('invites the first measurement when there is none', () => {
+    render(<BodyEvolution body={{ ...body, latestAt: null, daysSince: null, main: { weightKg: emptyDelta, fatPct: emptyDelta, muscleKg: emptyDelta, visceralFat: emptyDelta } }} />);
+    expect(screen.getByRole('link', { name: 'Registrar primeira medição' })).toBeInTheDocument();
+  });
+});
+
+describe('SleepCard', () => {
+  it('renders stage bar proportional to seconds', () => {
+    render(<SleepCard sleep={{ date: '2026-11-18', totalS: 25200, score: 82, deepS: 5400, lightS: 13200, remS: 6600, awakeS: 600 }} />);
+    expect(screen.getByText('7h00')).toBeInTheDocument();
+    expect(screen.getByTestId('stage-deep')).toHaveStyle({ flexGrow: '5400' });
+  });
+
+  it("shows '—' when sleep is missing", () => {
+    render(<SleepCard sleep={{ date: null, totalS: null, score: null, deepS: null, lightS: null, remS: null, awakeS: null }} />);
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  });
+});
+
+describe('ZonesBars', () => {
+  it('lists Z1..Z5 in order with zone colors and direct labels', () => {
+    render(<ZonesBars zones={{ z1S: 600, z2S: 3600, z3S: 1800, z4S: 600, z5S: 0 }} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((r) => r.getAttribute('data-zone'))).toEqual(['1', '2', '3', '4', '5']);
+    expect(rows[1]!.querySelector('[data-bar]')).toHaveClass('bg-z2');
+    expect(within(rows[1]!).getByText('1h00')).toBeInTheDocument();
+  });
+});
+
+describe('ActivityRows', () => {
+  const base: ActivityListItem = {
+    id: 1,
+    name: 'Pedal',
+    typeKey: 'cycling',
+    group: 'cycling',
+    startLocal: '2026-11-15T07:00:00',
+    distanceM: 40000,
+    durationS: 4800,
+    avgHr: 140,
+    elevationGainM: 300,
+    paceS: null,
+    speedKmh: 30,
+    weather: null,
+  };
+
+  it("cycling row shows km/h not pace and '—' without weather", () => {
+    render(<ActivityRows items={[base]} onOpen={() => {}} />);
+    expect(screen.getByText('30,0 km/h')).toBeInTheDocument();
+    expect(screen.queryByText(/\/km/)).not.toBeInTheDocument();
+    expect(within(screen.getByRole('button', { name: /pedal/i })).getByText('—')).toBeInTheDocument();
+  });
+
+  it('clicking a row opens it', () => {
+    const onOpen = vi.fn();
+    render(<ActivityRows items={[{ ...base, id: 7, name: 'Longão', group: 'running', paceS: 330, speedKmh: null }]} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: /longão/i }));
+    expect(onOpen).toHaveBeenCalledWith(7);
+  });
+});
+
+describe('BodyForm', () => {
+  it("accepts '74,2' and submits with only weight", () => {
+    const onSubmit = vi.fn();
+    render(<BodyForm now="2026-11-18T07:05" onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText('Peso'), { target: { value: '74,2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar medição' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ weightKg: 74.2, fatPct: null, measuredAt: '2026-11-18T07:05' }));
+  });
+
+  it('blocks submit without weight', () => {
+    const onSubmit = vi.fn();
+    render(<BodyForm now="2026-11-18T07:05" onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar medição' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Informe o peso.')).toBeInTheDocument();
+  });
+});
+
+describe('RaceForm', () => {
+  it('typing target 1:50:00 fills pace 5:13', () => {
+    render(<RaceForm onSubmit={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Tempo-alvo'), { target: { value: '1:50:00' } });
+    expect(screen.getByLabelText('Pace-alvo')).toHaveValue('5:13');
+  });
+
+  it('typing pace 5:13 fills target 1:50:04', () => {
+    render(<RaceForm onSubmit={() => {}} />);
+    fireEvent.change(screen.getByLabelText('Pace-alvo'), { target: { value: '5:13' } });
+    expect(screen.getByLabelText('Tempo-alvo')).toHaveValue('1:50:04');
+  });
+});
+
+describe('KeyBanner', () => {
+  it('shows expiry banner when key expires in 10 days', () => {
+    render(<KeyBanner authError={false} keyExpiresOn="2026-11-28" today="2026-11-18" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('expira em 10 dias');
+  });
+  it('shows rejected-key banner on auth error', () => {
+    render(<KeyBanner authError keyExpiresOn={null} today="2026-11-18" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('A Garmin recusou a chave');
+  });
+  it('renders nothing when all is fine', () => {
+    const { container } = render(<KeyBanner authError={false} keyExpiresOn="2027-11-28" today="2026-11-18" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
