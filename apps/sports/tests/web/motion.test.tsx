@@ -36,7 +36,10 @@ describe('useFirstLoad', () => {
     vi.useFakeTimers();
     const page = renderHook(() => [useFirstLoad('dash'), useFirstLoad('dash')]);
     expect(page.result.current).toEqual([true, true]);
-    act(() => vi.advanceTimersByTime(1700));
+    // Long enough for the slowest entry animation (ring: 0.3 s delay + 1.6 s) to finish.
+    act(() => vi.advanceTimersByTime(2000));
+    expect(page.result.current).toEqual([true, true]);
+    act(() => vi.advanceTimersByTime(500));
     expect(page.result.current).toEqual([false, false]);
   });
 

@@ -207,6 +207,41 @@ body {
   animation: ring-fill 1.6s 0.3s var(--ease-out) both;
 }
 
+/* Cards of a page grid enter one after another (60 ms apart, capped at 600 ms). */
+[data-animate='on'] .stagger > * {
+  animation: rise 0.7s var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 300ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 360ms;
+}
+.stagger > :nth-child(8) {
+  animation-delay: 420ms;
+}
+.stagger > :nth-child(9) {
+  animation-delay: 480ms;
+}
+.stagger > :nth-child(10) {
+  animation-delay: 540ms;
+}
+.stagger > :nth-child(n + 11) {
+  animation-delay: 600ms;
+}
+
 /* Ambient loops: always on, stopped only by reduced motion. */
 .anim-beat {
   display: inline-grid;

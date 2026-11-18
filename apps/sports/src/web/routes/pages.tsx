@@ -17,6 +17,7 @@ import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
+import { useFirstLoad } from '../lib/motion';
 import { formatDuration, formatNumber } from '../lib/ui-format';
 import type { DashboardSearch } from '../search';
 
@@ -31,11 +32,12 @@ export function DashboardPage() {
   const q = useOverview();
   const o = q.data;
   const set = (patch: Partial<DashboardSearch>) => navigate({ search: (s: DashboardSearch) => ({ ...s, ...patch }), replace: true });
+  const animate = useFirstLoad('dashboard');
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
       <TopBar overview={o} period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
       {q.isError && !o && <p className="text-sm text-ink-2">{(q.error as Error).message}</p>}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {o ? (
           <>
             {o.race ? <RaceCard race={o.race} /> : <RaceInvite />}
@@ -107,6 +109,7 @@ function BodyHistory({ rows, onEdit }: { rows: BodyDTO[]; onEdit: (r: BodyDTO) =
 }
 
 export function BodyPage() {
+  const animate = useFirstLoad('body');
   const list = useBody();
   const create = useCreateBody();
   const update = useUpdateBody();
@@ -115,7 +118,7 @@ export function BodyPage() {
   const [saved, setSaved] = useState(false);
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
       <Tile className="lg:col-span-7" title={editing ? 'Editar medição' : 'Nova medição'}>
         {offline && <p className="text-sm text-warn">Sem conexão. Você pode ver os dados, mas para salvar uma medição é preciso estar online.</p>}
         <BodyForm
@@ -166,6 +169,7 @@ function RaceRow({ r, onEdit }: { r: RaceDTO; onEdit: (r: RaceDTO) => void }) {
 }
 
 export function RacesPage() {
+  const animate = useFirstLoad('races');
   const races = useRaces();
   const create = useCreateRace();
   const update = useUpdateRace();
@@ -175,7 +179,7 @@ export function RacesPage() {
   const active = races.data?.filter((r) => r.status === 'active') ?? [];
   const done = races.data?.filter((r) => r.status === 'done') ?? [];
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
       <Tile className="lg:col-span-7" title={editing ? `Editar ${editing.name}` : 'Nova prova'} aside={editing ? <button className="min-h-11" onClick={() => setEditing(null)}>Cancelar</button> : undefined}>
         <RaceForm
           key={editing?.id ?? 'new'}
@@ -201,6 +205,7 @@ export function RacesPage() {
 }
 
 export function SettingsPage() {
+  const animate = useFirstLoad('settings');
   const s = useSettings();
   const save = useSaveSettings();
   const overview = useOverview();
@@ -210,7 +215,7 @@ export function SettingsPage() {
   if (!s.data) return <Skeleton className="h-64" />;
   const current = s.data;
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
       <Tile className="lg:col-span-6" title="Cidade do clima" aside={current.cityName}>
         <Field label="Buscar cidade" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: Campinas" />
         <ul>

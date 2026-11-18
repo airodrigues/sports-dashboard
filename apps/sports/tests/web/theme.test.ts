@@ -45,6 +45,12 @@ describe('Zonas theme tokens', () => {
     expect(contrast(token('--color-ink-3'), surface)).toBeGreaterThanOrEqual(3);
   });
 
+  it('staggers grid cards by 60 ms each, capped at 600 ms', () => {
+    expect(css).toMatch(/\[data-animate='on'\] \.stagger > \*\s*\{[^}]*animation: rise/);
+    expect(css).toMatch(/\.stagger > :nth-child\(4\)\s*\{\s*animation-delay: 180ms/);
+    expect(css).toMatch(/\.stagger > :nth-child\(n \+ 11\)\s*\{\s*animation-delay: 600ms/);
+  });
+
   it('gates animations behind data-animate and reduced motion', () => {
     expect(css).toContain("[data-animate='on'] .anim-rise");
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^@]*animation: none/);

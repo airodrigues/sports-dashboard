@@ -1,7 +1,7 @@
 import { createElement, useEffect, useState } from 'react';
 
 /** How long a page counts as "first load": entry animations only run inside this window. */
-const FIRST_LOAD_MS = 1600;
+const FIRST_LOAD_MS = 2400;
 const COUNT_MS = 1100;
 
 export function prefersReducedMotion(): boolean {
