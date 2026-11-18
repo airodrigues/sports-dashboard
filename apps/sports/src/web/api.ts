@@ -4,6 +4,7 @@ import type {
   ActivityListItem,
   AnalysisDTO,
   BodyDTO,
+  FormField,
   OverviewDTO,
   Period,
   RaceDTO,
@@ -76,7 +77,8 @@ function useSaver<TBody>(method: 'POST' | 'PUT' | 'DELETE', base: string, invali
   });
 }
 
-export type BodyInput = Omit<BodyDTO, 'id'>;
+/** What the manual form sends: the 11 fields, the time and a note (imported columns are never sent). */
+export type BodyInput = Pick<BodyDTO, 'measuredAt' | 'note' | FormField>;
 export type RaceInput = { name: string; date: string; distanceM: number; targetS: number; location?: string | null; resultS?: number | null };
 
 export const useCreateBody = () => useSaver<BodyInput>('POST', '/api/body', [['body'], ['overview']]);

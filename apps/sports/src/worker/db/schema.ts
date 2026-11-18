@@ -1,5 +1,5 @@
 
-import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const garminToken = sqliteTable('garmin_token', {
   id: integer('id').primaryKey(),
@@ -98,7 +98,25 @@ export const bodyComposition = sqliteTable('body_composition', {
   skeletalMusclePct: real('skeletal_muscle_pct'),
   proteinPct: real('protein_pct'),
   note: text('note'),
-});
+  // Fitdays import (migration 0004)
+  subcutaneousFatPct: real('subcutaneous_fat_pct'),
+  fatMassKg: real('fat_mass_kg'),
+  fatFreeMassKg: real('fat_free_mass_kg'),
+  skeletalMuscleKg: real('skeletal_muscle_kg'),
+  muscleRatePct: real('muscle_rate_pct'),
+  proteinMassKg: real('protein_mass_kg'),
+  waterKg: real('water_kg'),
+  asmi: real('asmi'),
+  bodyScore: real('body_score'),
+  obesityPct: real('obesity_pct'),
+  targetWeightKg: real('target_weight_kg'),
+  weightControlKg: real('weight_control_kg'),
+  fatControlKg: real('fat_control_kg'),
+  muscleControlKg: real('muscle_control_kg'),
+  source: text('source', { enum: ['manual', 'fitdays'] }).notNull().default('manual'),
+  /** JSON: BodyExtras (ranges, segments, impedance, raw row). */
+  extras: text('extras'),
+}, (t) => [uniqueIndex('body_measured_at_uq').on(t.measuredAt)]);
 
 export const races = sqliteTable('races', {
   id: integer('id').primaryKey({ autoIncrement: true }),
