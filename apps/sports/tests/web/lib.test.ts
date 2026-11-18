@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { request } from '../../src/web/api';
+import { onUnauthorized } from '../../src/web/auth/session';
 import { formatHm } from '../../src/web/lib/ui-format';
 
 describe('hours and minutes', () => {
@@ -11,16 +12,23 @@ describe('hours and minutes', () => {
   });
 });
 
-describe('re-authentication', () => {
-  it('a network error while online sends the app to the login entry point once', async () => {
-    const assign = vi.fn();
+describe('session handling in the API client', () => {
+  it('a 401 tells the gate to show the login; a network error does not', async () => {
+    const seen = vi.fn();
+    const off = onUnauthorized(seen);
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    vi.stubGlobal('location', { ...window.location, assign });
-    sessionStorage.clear();
     await expect(request('/api/overview')).rejects.toThrow();
-    await expect(request('/api/overview')).rejects.toThrow();
-    expect(assign).toHaveBeenCalledTimes(1);
-    expect(assign).toHaveBeenCalledWith('/api/login');
+    expect(seen).not.toHaveBeenCalled();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    await expect(request('/api/overview')).rejects.toThrow('Sessão expirada');
+    expect(seen).toHaveBeenCalledTimes(1);
+    off();
+    vi.unstubAllGlobals();
+  });
+
+  it('a 204 resolves without parsing a body', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+    await expect(request('/api/auth/logout', { method: 'POST' })).resolves.toBeUndefined();
     vi.unstubAllGlobals();
   });
 });

@@ -7,6 +7,7 @@ import './index.css';
 import { persister, queryClient } from './query';
 import { BodyPage, DashboardPage, RacesPage, SettingsPage } from './routes/pages';
 import { validateDashboardSearch } from './search';
+import { AuthGate } from './auth/AuthGate';
 import { AppShell } from './shell/AppShell';
 
 function OfflineNotice() {
@@ -33,10 +34,12 @@ function OfflineNotice() {
 
 const rootRoute = createRootRoute({
   component: () => (
-    <AppShell>
-      <OfflineNotice />
-      <Outlet />
-    </AppShell>
+    <AuthGate onSignedIn={() => void queryClient.invalidateQueries()}>
+      <AppShell>
+        <OfflineNotice />
+        <Outlet />
+      </AppShell>
+    </AuthGate>
   ),
 });
 

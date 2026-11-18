@@ -11,40 +11,20 @@ import type {
   SportFilter,
   WeatherDTO,
 } from '../shared/api-types';
+import { notifyUnauthorized } from './auth/session';
 
 export class ApiError extends Error {
   constructor(public status: number) {
-    super(status === 401 ? 'Sessão expirada. Recarregue a página para entrar de novo.' : `Erro ${status} ao falar com o servidor.`);
+    super(status === 401 ? 'Sessão expirada. Entre de novo.' : `Erro ${status} ao falar com o servidor.`);
   }
 }
 
-const REAUTH_KEY = 'sports-reauth-at';
-
-/**
- * Behind Cloudflare Access an expired session turns API calls into a cross-origin login redirect, which fetch
- * reports as a TypeError. While online, navigate once to /api/login (network-only) so Access can show its login.
- */
-function reauthenticate() {
-  try {
-    const last = Number(sessionStorage.getItem(REAUTH_KEY) ?? 0);
-    if (Date.now() - last < 60_000) return;
-    sessionStorage.setItem(REAUTH_KEY, String(Date.now()));
-  } catch {
-    /* storage unavailable: still try once */
-  }
-  location.assign('/api/login');
-}
-
+/** A 401 means the session ended: the AuthGate shows the login again (no reload, cached data kept off screen). */
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(path, { credentials: 'include', ...init, headers: { 'content-type': 'application/json', ...init?.headers } });
-  } catch (e) {
-    if (e instanceof TypeError && navigator.onLine) reauthenticate();
-    throw e;
-  }
-  if (res.status === 401 && navigator.onLine) reauthenticate();
+  const res = await fetch(path, { credentials: 'include', ...init, headers: { 'content-type': 'application/json', ...init?.headers } });
+  if (res.status === 401) notifyUnauthorized();
   if (!res.ok) throw new ApiError(res.status);
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 

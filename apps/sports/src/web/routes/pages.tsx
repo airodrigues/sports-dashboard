@@ -1,7 +1,7 @@
 import { Button, Field, Skeleton, Tile } from '@hub/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { BodyDTO, RaceDTO } from '../../shared/api-types';
 import { localDate } from '../../shared/dates';
 import { formatPace, paceFromTarget } from '../../shared/format';
@@ -17,7 +17,17 @@ import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
+import { logout, notifyUnauthorized } from '../auth/session';
 import { usePageFirstLoad } from '../lib/motion';
+import { persister, queryClient } from '../query';
+
+/** Ends the session and wipes this device's cached data before showing the login. */
+async function signOut() {
+  await logout();
+  queryClient.clear();
+  await persister.removeClient();
+  notifyUnauthorized();
+}
 import { formatDuration, formatNumber } from '../lib/ui-format';
 import type { DashboardSearch } from '../search';
 
@@ -33,6 +43,15 @@ export function DashboardPage() {
   const o = q.data;
   const set = (patch: Partial<DashboardSearch>) => navigate({ search: (s: DashboardSearch) => ({ ...s, ...patch }), replace: true });
   const animate = usePageFirstLoad('dashboard', o !== undefined);
+  const rhr = o?.vitals.restingHr.value;
+  useEffect(() => {
+    if (!rhr) return;
+    try {
+      localStorage.setItem('sports-rhr', String(Math.round(rhr)));
+    } catch {
+      /* storage unavailable: the login beats at 60 bpm */
+    }
+  }, [rhr]);
   return (
     <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
       <TopBar overview={o} period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
@@ -236,6 +255,12 @@ export function SettingsPage() {
         <Field label="Válida até" type="date" value={expires ?? current.garminKeyExpiresOn ?? ''} onChange={(e) => setExpires(e.target.value)} />
         <Button onClick={() => save.mutate({ body: { ...current, garminKeyExpiresOn: expires || null } })} className="self-start">
           Salvar validade
+        </Button>
+      </Tile>
+      <Tile className="lg:col-span-6" title="Sessão">
+        <p className="text-sm text-ink-2">Sair encerra a sessão neste aparelho e apaga os dados guardados nele. Para trocar a senha, rode `pnpm set-password` no computador.</p>
+        <Button variant="ghost" className="self-start" onClick={() => void signOut()}>
+          Sair
         </Button>
       </Tile>
       <Tile className="lg:col-span-12" title="Sincronização">

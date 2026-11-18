@@ -1,0 +1,111 @@
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
+import { login } from './session';
+import type { PulseController } from './pulse/types';
+
+const PulseScene = lazy(() => import('./pulse/PulseScene'));
+
+/** Resting heart rate the scene beats at: last value the dashboard saw on this device, else 60 bpm. */
+function storedBpm(): number {
+  try {
+    const v = Number(localStorage.getItem('sports-rhr'));
+    return v >= 35 && v <= 120 ? v : 60;
+  } catch {
+    return 60;
+  }
+}
+
+/** Waits for the exit animation, but never longer than `capMs`. */
+function within<T>(p: Promise<T> | undefined, capMs: number): Promise<void> {
+  return Promise.race([p ?? Promise.resolve(), new Promise((r) => setTimeout(r, capMs))]).then(() => undefined);
+}
+
+export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const scene = useRef<PulseController | null>(null);
+  const [bpm] = useState(storedBpm);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const r = await login(password);
+    if (r.ok) {
+      setLeaving(true);
+      await within(scene.current?.enter(), 1400);
+      onSuccess();
+      return;
+    }
+    scene.current?.reject();
+    setError(r.message);
+    setBusy(false);
+  }
+
+  return (
+    <div className="relative min-h-dvh overflow-hidden bg-bg">
+      <Suspense fallback={null}>
+        <PulseScene bpm={bpm} onReady={(c) => (scene.current = c)} />
+      </Suspense>
+      <div
+        className={`relative z-10 flex min-h-dvh flex-col items-center justify-end px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] transition-[opacity,transform] duration-700 sm:justify-center sm:pb-0 ${leaving ? 'pointer-events-none translate-y-4 opacity-0' : ''}`}
+      >
+        <div className="mb-auto pt-[18vh] text-center sm:mb-10 sm:pt-0">
+          <h1 className="text-zones text-[64px] leading-none font-extrabold tracking-[-0.04em] sm:text-[88px]">Sports</h1>
+          <p className="mt-3 text-sm text-ink-2">Cada batimento conta.</p>
+        </div>
+        <form
+          onSubmit={submit}
+          className="w-full max-w-sm rounded-[22px] border border-line bg-surface/55 p-5 shadow-[0_30px_80px_-30px_rgb(224_69_123/0.45)] backdrop-blur-xl"
+          noValidate
+        >
+          {/* Hidden username so password managers can save and fill this login. */}
+          <input type="text" name="username" autoComplete="username" value="sports" readOnly hidden />
+          <label htmlFor="password" className="mb-2 block text-sm font-semibold text-ink">
+            Senha
+          </label>
+          <div className="flex items-center gap-2 rounded-[14px] border border-line-strong bg-bg/70 pr-1 focus-within:border-accent">
+            <input
+              id="password"
+              name="password"
+              type={show ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoFocus
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                scene.current?.keystroke();
+              }}
+              className="min-h-12 w-full bg-transparent px-4 text-base text-ink outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShow((v) => !v)}
+              aria-label={show ? 'Esconder senha' : 'Mostrar senha'}
+              className="grid size-10 shrink-0 place-items-center rounded-[10px] text-ink-2 hover:text-ink"
+            >
+              {show ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-[#fb7185]">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-ink text-base font-bold text-bg transition-opacity disabled:opacity-70"
+          >
+            {busy && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
