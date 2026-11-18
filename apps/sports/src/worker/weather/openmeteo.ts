@@ -1,6 +1,6 @@
 import { daysBetween, localDate, TIME_ZONE } from '../../shared/dates';
 import { WEATHER } from '../../shared/metrics-config';
-import type { HourWeather } from '../../shared/metrics/outdoor';
+import type { DayWeatherDTO, HourWeather } from '../../shared/metrics/outdoor';
 
 type Fetch = typeof fetch;
 
@@ -23,16 +23,7 @@ const HOURLY = [
 ];
 const DAILY = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max', 'uv_index_max', 'weather_code', 'sunrise', 'sunset'];
 
-export interface DayWeather {
-  date: string;
-  maxC: number;
-  minC: number;
-  rainProbMax: number;
-  uvMax: number;
-  code: number;
-  sunrise: string;
-  sunset: string;
-}
+export type DayWeather = DayWeatherDTO;
 
 export interface ForecastDTO {
   current: Omit<HourWeather, 'precipMm'> & { precipMm?: number };

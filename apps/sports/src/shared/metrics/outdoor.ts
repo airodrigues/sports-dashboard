@@ -88,3 +88,14 @@ export function bestWindow(hours: HourWeather[], days: Daylight[]): OutdoorWindo
   const uv = Math.max(...best.map((h) => h.uv));
   return { start, end, summary: `Ideal entre ${start} e ${end} — ${temp} °C, ${windLabel(wind)}, ${uvLabel(uv)}` };
 }
+
+export interface DayWeatherDTO {
+  date: string;
+  maxC: number;
+  minC: number;
+  rainProbMax: number;
+  uvMax: number;
+  code: number;
+  sunrise: string;
+  sunset: string;
+}

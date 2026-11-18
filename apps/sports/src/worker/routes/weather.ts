@@ -1,21 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { WEATHER } from '../../shared/metrics-config';
-import { badge, bestWindow, hourScore, type HourWeather, type OutdoorBadge, type OutdoorWindow } from '../../shared/metrics/outdoor';
+import type { WeatherDTO } from '../../shared/api-types';
+import { badge, bestWindow, hourScore } from '../../shared/metrics/outdoor';
 import { type DB, getDb } from '../db/client';
 import { settings, weatherCache } from '../db/schema';
 import type { Env } from '../env';
-import { type DayWeather, fetchForecast, type ForecastDTO, geocode } from '../weather/openmeteo';
+import { fetchForecast, type ForecastDTO, geocode } from '../weather/openmeteo';
 
-export interface WeatherDTO {
-  city: string;
-  current: ForecastDTO['current'] & { score: number };
-  hourly24: (HourWeather & { score: number })[];
-  daily7: DayWeather[];
-  window: OutdoorWindow | null;
-  badge: OutdoorBadge;
-  fetchedAt: string;
-}
 
 async function cachedForecast(db: DB, lat: number, lon: number, now: Date): Promise<{ forecast: ForecastDTO; fetchedAt: string }> {
   const key = `forecast:${lat.toFixed(2)},${lon.toFixed(2)}`;

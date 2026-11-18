@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import type { SyncStatusDTO } from '../../shared/api-types';
 import { daysBetween, localDate } from '../../shared/dates';
 import { getDb } from '../db/client';
 import { settings, syncState } from '../db/schema';
@@ -6,11 +7,6 @@ import type { Env } from '../env';
 import { runOneUnit } from '../sync/runner';
 import { BACKFILL_ORDER } from '../sync/streams';
 
-export interface SyncStatusDTO {
-  streams: { stream: string; backfillDone: boolean; progressPct: number; lastRecentAt: string | null; lastError: string | null }[];
-  authError: boolean;
-  keyExpiresOn: string | null;
-}
 
 export async function syncStatus(env: Env, now = new Date()): Promise<SyncStatusDTO> {
   const db = getDb(env.DB);
