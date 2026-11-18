@@ -11,3 +11,22 @@ export const SYNC = {
   backoffBaseMin: 15,
   backoffMaxMin: 1440,
 } as const;
+
+export const LOAD = { acuteDays: 7, chronicDays: 28, minHistoryDays: 21, recoveryBelow: 0.8, maintenanceBelow: 1.0, productiveUpTo: 1.3 } as const;
+
+export const RIEGEL = { exponent: 1.06, windowWeeks: 6, minWholeRunM: 5000 } as const;
+
+export const EF = { minRunM: 3000 } as const;
+
+export const RACE = {
+  halfMarathonM: 21097.5,
+  paceToleranceSPerKm: 5,
+  longRunDays: 28,
+  resultMinFraction: 0.95,
+  chartWeeks: 12,
+  activeSplitType: 'INTERVAL_ACTIVE',
+} as const;
+
+export const HEAT = { hotMinC: 25, mildMinC: 12, mildMaxC: 22, minRunsPerGroup: 5 } as const;
+
+export const BODY = { threeMonthsDays: 91, toleranceDays: 21 } as const;
