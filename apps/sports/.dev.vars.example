@@ -1,2 +1,2 @@
 GARMIN_PERSONAL_API_KEY=cole-sua-chave-aqui
-DEV_BYPASS_ACCESS=true
+# APP_PASSWORD_HASH e SESSION_SECRET são criados por: pnpm set-password

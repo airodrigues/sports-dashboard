@@ -36,10 +36,11 @@ pnpm install
 cd apps/sports
 cp .dev.vars.example .dev.vars      # depois edite e cole a chave em GARMIN_PERSONAL_API_KEY
 pnpm wrangler d1 migrations apply sports-db --local
+pnpm set-password                  # cria a senha de entrada (grava só o resumo em .dev.vars)
 pnpm dev
 ```
 
-Abra o endereço que o Vite mostrar. Em `.dev.vars`, `DEV_BYPASS_ACCESS=true` desliga a checagem de login **só no local**.
+Abra o endereço que o Vite mostrar e entre com a senha. Depois de trocar a senha, reinicie o `pnpm dev`.
 
 - **Sincronizar na hora:** botão de atualizar no topo do painel (ou `POST /api/sync/run`).
 - **Testar o cron localmente:** com o `pnpm dev` rodando, `curl "http://localhost:5173/cdn-cgi/handler/scheduled"`.
@@ -60,29 +61,22 @@ pnpm typecheck
 cd apps/sports
 pnpm wrangler login
 pnpm wrangler d1 create sports-db           # copie o database_id para wrangler.jsonc
-pnpm wrangler d1 migrations apply sports-db --remote
-pnpm wrangler secret put GARMIN_PERSONAL_API_KEY
-pnpm deploy
+pnpm deploy                        # build + envia a chave da Garmin e a senha como secrets + publica
 ```
 
-### 5. Proteger com login (obrigatório)
+### 5. Senha de entrada (obrigatório)
 
-São dados de saúde. A API responde **401 para tudo** até isto estar configurado:
+São dados de saúde. Sem senha configurada, a API responde **401 para tudo**.
 
-1. No painel da Cloudflare, ative o **Zero Trust** (gratuito até 50 usuários) se ainda não estiver ativo.
-2. Em **Workers & Pages → sports → Settings → Access**, ative o Cloudflare Access. Isso protege o endereço `*.workers.dev` e os previews.
-3. Na política, permita só o seu e-mail. Em **Session duration**, escolha **1 mês**, para o app instalado no celular não pedir login toda hora.
-4. Copie o **Team domain** (ex.: `voce.cloudflareaccess.com`) e o **Application Audience (AUD) tag** e grave como secrets:
-
-```bash
-pnpm wrangler secret put CF_ACCESS_TEAM_DOMAIN
-pnpm wrangler secret put CF_ACCESS_AUD
-```
+- **Trocar a senha:** `pnpm set-password`. Use uma senha forte antes de publicar: o site fica na internet.
+- **Encerrar todas as sessões abertas** (ex.: perdeu o celular): `pnpm set-password --logout-all` e depois `pnpm deploy`.
+- A senha vale 30 dias por aparelho. Depois de 5 erros, o mesmo endereço IP espera 15 minutos; depois de 30 erros em 1 hora, todos esperam.
+- O `pnpm deploy` sempre envia a senha atual de `.dev.vars`: a senha trocada no computador é a que vale no site.
 
 ### 6. Instalar no celular
 
-- **Android (Chrome):** abra o endereço, faça login, menu **⋮ → Instalar app**.
-- **iPhone (Safari):** abra o endereço, toque em **Compartilhar → Adicionar à Tela de Início**. Abra o app pelo ícone e faça login **dentro dele**: o app instalado não usa o login feito no Safari.
+- **Android (Chrome):** abra o endereço, entre com a senha, menu **⋮ → Instalar app**.
+- **iPhone (Safari):** abra o endereço, toque em **Compartilhar → Adicionar à Tela de Início**. Abra o app pelo ícone e entre com a senha **dentro dele**: o app instalado não usa a sessão do Safari.
 
 Sem internet, o app abre com os últimos dados vistos e avisa a hora deles.
 

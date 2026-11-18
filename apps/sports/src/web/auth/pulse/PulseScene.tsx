@@ -184,7 +184,7 @@ export default function PulseScene({ bpm, onReady }: { bpm: number; onReady: (c:
     }
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustMat = new THREE.PointsMaterial({ color: 0xc2b8cf, size: 0.03, transparent: true, opacity: 0.35, depthWrite: false });
+    const dustMat = new THREE.PointsMaterial({ color: 0xc2b8cf, size: 1.4 * dpr, sizeAttenuation: false, transparent: true, opacity: 0.4, depthWrite: false });
     const dust = new THREE.Points(dustGeo, dustMat);
     scene.add(dust);
 
@@ -206,6 +206,7 @@ export default function PulseScene({ bpm, onReady }: { bpm: number; onReady: (c:
     scene.add(ecgLine);
 
     const period = 60 / bpm;
+    let baseZ = 6.2;
     let rippleAt = -10;
     let rejectAt = -10;
     let explodeAt = -1;
@@ -224,7 +225,7 @@ export default function PulseScene({ bpm, onReady }: { bpm: number; onReady: (c:
       if (explodeAt >= 0) {
         const p = Math.min(1, (t - explodeAt) / 1.1);
         uniforms.uExplode.value = p;
-        camera.position.z = 6.2 - p * p * 3.5;
+        camera.position.z = baseZ - p * p * 3.5;
         if (p >= 1 && explodeDone) {
           explodeDone();
           explodeDone = null;
@@ -254,8 +255,9 @@ export default function PulseScene({ bpm, onReady }: { bpm: number; onReady: (c:
       const h = el!.clientHeight || window.innerHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // Portrait phones: pull back so the whole heart fits.
-      camera.position.z = w < h ? 8.4 : 6.2;
+      // Pull back on narrow screens so the heart's full width (~4.6 units) fits the horizontal field of view.
+      baseZ = Math.max(6.2, 2.5 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+      camera.position.z = baseZ;
       camera.updateProjectionMatrix();
       if (still) frame();
     }

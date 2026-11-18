@@ -80,7 +80,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
                 setPassword(e.target.value);
                 scene.current?.keystroke();
               }}
-              className="min-h-12 w-full bg-transparent px-4 text-base text-ink outline-none"
+              className="min-h-12 w-full bg-transparent px-4 text-base text-ink outline-none focus-visible:outline-none"
             />
             <button
               type="button"
