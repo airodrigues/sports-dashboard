@@ -1,0 +1,34 @@
+[
+  {
+    "activityId": 21000000001,
+    "activityName": "São Paulo - Corrida",
+    "startTimeLocal": "2026-11-15 06:31:10",
+    "startTimeGMT": "2026-11-15 09:31:10",
+    "activityType": { "typeId": 1, "typeKey": "running", "parentTypeId": 17 },
+    "distance": 12034.5,
+    "duration": 3912.4,
+    "movingDuration": 3890.1,
+    "elevationGain": 87,
+    "averageSpeed": 3.076,
+    "averageHR": 152,
+    "maxHR": 171,
+    "startLatitude": -23.5505,
+    "startLongitude": -46.6333,
+    "aerobicTrainingEffect": 3.4,
+    "anaerobicTrainingEffect": 0.8,
+    "activityTrainingLoad": 142.5,
+    "vO2MaxValue": 51,
+    "hrTimeInZone_1": 120.1,
+    "hrTimeInZone_2": 1450.2,
+    "hrTimeInZone_3": 1900.3,
+    "hrTimeInZone_4": 420.4,
+    "hrTimeInZone_5": 0,
+    "fastestSplit_1000": 291.2,
+    "fastestSplit_5000": 1560.7,
+    "fastestSplit_10000": 3230.9,
+    "splitSummaries": [
+      { "splitType": "RWD_RUN", "noOfSplits": 1, "distance": 12034.5, "duration": 3912.4 },
+      { "splitType": "INTERVAL_ACTIVE", "noOfSplits": 1, "distance": 12034.5, "duration": 3912.4 }
+    ]
+  }
+]

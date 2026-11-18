@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "calendarDate": "2026-11-15",
+      "heartRate": { "minValue": 46, "maxValue": 171, "restingValue": 49 },
+      "stress": { "avgLevel": 27, "maxLevel": 91 },
+      "bodyBattery": { "minValue": 21, "maxValue": 88, "chargedValue": 64, "drainedValue": 70, "latestValue": 35 },
+      "movement": { "steps": { "goal": 10000, "value": 15342, "distanceInMeters": 13950 } }
+    }
+  ]
+}
