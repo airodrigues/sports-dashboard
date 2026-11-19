@@ -15,7 +15,7 @@ Fale com o dono em português.
 ## Git
 
 - Trabalho novo vai num branch; mescla no `main` (fast-forward) só quando o dono pedir ("Mesclar no main").
-- Commit só quando pedido. Não há remoto; nunca faça push.
+- Commit e push só quando pedido. O remoto é `origin` (GitHub, repositório privado `sports-dashboard`).
 
 ## Privacidade (inegociável)
 
