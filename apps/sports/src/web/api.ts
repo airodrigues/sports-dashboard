@@ -5,6 +5,7 @@ import type {
   AnalysisDTO,
   BodyDTO,
   FormField,
+  ImportRow,
   OverviewDTO,
   Period,
   RaceDTO,
@@ -84,6 +85,14 @@ export type RaceInput = { name: string; date: string; distanceM: number; targetS
 export const useCreateBody = () => useSaver<BodyInput>('POST', '/api/body', [['body'], ['overview']]);
 export const useUpdateBody = () => useSaver<BodyInput>('PUT', '/api/body', [['body'], ['overview']]);
 export const useDeleteBody = () => useSaver<never>('DELETE', '/api/body', [['body'], ['overview']]);
+export type ImportResult = { inserted: number; enriched: number; skipped: number };
+export function useImportBody() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (rows: ImportRow[]) => request<ImportResult>('/api/body/import', { method: 'POST', body: JSON.stringify({ rows }) }),
+    onSuccess: () => Promise.all([['body'], ['overview']].map((queryKey) => qc.invalidateQueries({ queryKey }))),
+  });
+}
 export const useCreateRace = () => useSaver<RaceInput>('POST', '/api/races', [['races'], ['overview']]);
 export const useUpdateRace = () => useSaver<RaceInput>('PUT', '/api/races', [['races'], ['overview']]);
 export const useDeleteRace = () => useSaver<never>('DELETE', '/api/races', [['races'], ['overview']]);
