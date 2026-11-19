@@ -53,6 +53,7 @@
 :root {
   color-scheme: dark;
   --gradient-zones: linear-gradient(90deg, #4c8df6, #2ead6b 35%, #e6a23c 68%, #e0457b);
+  --gradient-brand: linear-gradient(135deg, #7c3aed, #2563eb);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 

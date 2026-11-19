@@ -38,6 +38,10 @@ describe('Zonas theme tokens', () => {
     expect(css).toMatch(/\.tile::before\s*\{[^}]*var\(--gradient-zones\)/);
   });
 
+  it('defines the brand gradient, purple to blue', () => {
+    expect(css).toMatch(/--gradient-brand:\s*linear-gradient\(135deg,\s*#7c3aed,\s*#2563eb\)/);
+  });
+
   it('keeps text readable', () => {
     const surface = token('--color-surface');
     expect(contrast(token('--color-ink'), surface)).toBeGreaterThanOrEqual(7);
