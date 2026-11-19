@@ -51,7 +51,7 @@ describe('FitdaysImport', () => {
     vi.stubGlobal('fetch', vi.fn());
     wrap([dto('2026-11-13T08:10', 'fitdays')]);
     choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
-    expect(await screen.findByText(/0 novas · 0 completadas · 1 já registradas/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 medição no arquivo · 0 novas · 0 completadas · 1 já registrada /)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Importar 0 medições' })).toBeDisabled();
   });
 
@@ -59,7 +59,7 @@ describe('FitdaysImport', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{"error":"invalid"}', { status: 400 }))));
     wrap();
     choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
-    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medições' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medição' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('O servidor recusou os dados deste arquivo'));
   });
 
@@ -68,10 +68,10 @@ describe('FitdaysImport', () => {
     vi.stubGlobal('fetch', fetchMock);
     wrap();
     choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
-    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medições' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medição' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Verifique a conexão'));
-    fireEvent.click(screen.getByRole('button', { name: 'Importar 1 medições' }));
-    expect(await screen.findByText('Importadas 1 medições.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Importar 1 medição' }));
+    expect(await screen.findByText('Importada 1 medição.')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 

@@ -13,6 +13,9 @@ export function previewImport(rows: ImportRow[], existing: BodyDTO[]): { fresh: 
   return { fresh: n('insert'), enrich: n('enrich'), skip: n('skip'), from: sorted[0] ?? '', to: sorted.at(-1) ?? '' };
 }
 
+/** "1 medição" / "2 medições". */
+const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
 const short = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}` : '—');
 
 function readBytes(file: File): Promise<Uint8Array> {
@@ -96,7 +99,7 @@ export function FitdaysImport({ existing }: { existing: BodyDTO[] }) {
       {parsed && p && (
         <div className="flex flex-wrap items-center gap-3 rounded-[14px] bg-raised p-3.5 text-sm">
           <p className="min-w-0 flex-1 text-ink-2">
-            <span className="font-semibold text-ink">{parsed.name}</span> · {parsed.rows.length} medições no arquivo · {p.fresh} novas · {p.enrich} completadas · {p.skip} já registradas
+            <span className="font-semibold text-ink">{parsed.name}</span> · {n(parsed.rows.length, 'medição', 'medições')} no arquivo · {n(p.fresh, 'nova', 'novas')} · {n(p.enrich, 'completada', 'completadas')} · {n(p.skip, 'já registrada', 'já registradas')}
             {parsed.invalid > 0 && ` · ${parsed.invalid} inválidas`} · de {short(p.from)} a {short(p.to)}
           </p>
           <button
@@ -106,7 +109,7 @@ export function FitdaysImport({ existing }: { existing: BodyDTO[] }) {
               mutation.mutate(parsed.rows, {
                 onSuccess: (r) => {
                   setError(null);
-                  setDone(`Importadas ${r.inserted + r.enriched} medições.`);
+                  setDone(r.inserted + r.enriched === 1 ? 'Importada 1 medição.' : `Importadas ${r.inserted + r.enriched} medições.`);
                   setParsed(null);
                 },
                 onError: (e) =>
@@ -120,7 +123,7 @@ export function FitdaysImport({ existing }: { existing: BodyDTO[] }) {
             className="inline-flex min-h-10 items-center gap-2 rounded-[12px] bg-ink px-4 font-semibold text-bg disabled:opacity-50"
           >
             {mutation.isPending && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
-            {`Importar ${count} medições`}
+            {`Importar ${n(count, 'medição', 'medições')}`}
           </button>
         </div>
       )}
