@@ -134,3 +134,11 @@ describe('BodyData', () => {
     expect(screen.getAllByRole('button', { name: 'Editar medição' })).toHaveLength(25);
   });
 });
+
+describe('BodyVsTraining gaps', () => {
+  it('breaks the fat line where measurements are more than 60 days apart', () => {
+    const rows = [b('2026-05-01T07:00', { fatPct: 9 }), b('2026-05-20T07:00', { fatPct: 8.6 }), b('2026-08-05T07:00', { fatPct: 10 }), b('2026-08-20T07:00', { fatPct: 11 })];
+    render(<BodyVsTraining rows={rows} weeks={[]} now={new Date('2026-11-18T12:00:00Z')} />);
+    expect(screen.getAllByTestId('bvt-fat-seg')).toHaveLength(2);
+  });
+});

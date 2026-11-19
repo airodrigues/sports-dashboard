@@ -1,6 +1,6 @@
 import { Tile } from '@hub/ui';
 import type { BodyDTO } from '../../../shared/api-types';
-import { bodyVsTraining } from '../../../shared/metrics/body-analysis';
+import { bodyVsTraining, segmentsByGap } from '../../../shared/metrics/body-analysis';
 
 const W = 900;
 const LEFT = 40;
@@ -25,7 +25,8 @@ export function BodyVsTraining({ rows, weeks, now = new Date() }: { rows: BodyDT
   const fmax = Math.ceil(Math.max(...fv, 0)) + 1;
   const H1 = 130;
   const yF = (v: number) => 10 + (1 - (v - fmin) / (fmax - fmin || 1)) * (H1 - 24);
-  const fatPath = fat.map((r) => `${x(ts(r.measuredAt)).toFixed(1)},${yF(r.fatPct!).toFixed(1)}`).join(' L');
+  // Gaps over 60 days break the line: no invented data between distant weigh-ins.
+  const fatSegs = segmentsByGap(fat.map((r) => ({ t: r.measuredAt, v: r.fatPct! })));
 
   const H2 = 120;
   const base = 100;
@@ -45,7 +46,19 @@ export function BodyVsTraining({ rows, weeks, now = new Date() }: { rows: BodyDT
               <text x={LEFT - 8} y={yF(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-ink-3)">{`${v}%`}</text>
             </g>
           ))}
-          {fat.length > 1 && <path className="anim-draw" pathLength={1} d={`M${fatPath}`} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />}
+          {fatSegs.map((g) => (
+            <path
+              key={g[0]!.t}
+              data-testid="bvt-fat-seg"
+              className="anim-draw"
+              pathLength={1}
+              d={`M${g.map((p) => `${x(ts(p.t)).toFixed(1)},${yF(p.v).toFixed(1)}`).join(' L')}`}
+              fill="none"
+              stroke="var(--color-accent)"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+          ))}
           {fat.map((r) => (
             <circle key={r.id} cx={x(ts(r.measuredAt))} cy={yF(r.fatPct!)} r="3.5" fill="var(--color-ink)" stroke="var(--color-surface)" strokeWidth="2" />
           ))}
