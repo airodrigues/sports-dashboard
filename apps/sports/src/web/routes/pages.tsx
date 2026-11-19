@@ -27,6 +27,7 @@ import { FinanceImport } from '../features/finance/FinanceImport';
 import { FinanceView } from '../features/finance/FinanceView';
 import { AccountView } from '../features/finance/AccountView';
 import { FinanceOverview } from '../features/finance/FinanceOverview';
+import { FinancePanorama } from '../features/finance/FinancePanorama';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
@@ -185,7 +186,7 @@ export function FinancePage() {
   const finance = useFinance();
   const animate = usePageFirstLoad('finance', finance.data !== undefined);
   const [importOpen, setImportOpen] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'card' | 'account'>('overview');
+  const [tab, setTab] = useState<'overview' | 'card' | 'account' | 'panorama'>('overview');
   const refs = finance.data?.statements.map((s) => s.ref) ?? [];
   const accountRefs = finance.data?.accountMonths.map((m) => m.ref) ?? [];
   const empty = finance.data !== undefined && refs.length === 0 && accountRefs.length === 0;
@@ -228,12 +229,14 @@ export function FinancePage() {
                 { value: 'overview', label: 'Visão geral' },
                 { value: 'card', label: 'Cartão' },
                 { value: 'account', label: 'Conta' },
+                { value: 'panorama', label: 'Panorama' },
               ]}
             />
           )}
           {tab === 'overview' && <FinanceOverview data={finance.data} />}
           {tab === 'card' && <FinanceView data={finance.data} />}
           {tab === 'account' && <AccountView months={finance.data.accountMonths} />}
+          {tab === 'panorama' && <FinancePanorama data={finance.data} />}
           {inline && (
             <Tile title="Importar">
               <FinanceImport existingRefs={refs} existingAccountRefs={accountRefs} />

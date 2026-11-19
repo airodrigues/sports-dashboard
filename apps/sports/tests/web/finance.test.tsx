@@ -7,6 +7,7 @@ import { FinanceImport } from '../../src/web/features/finance/FinanceImport';
 import { FinanceView } from '../../src/web/features/finance/FinanceView';
 import { AccountView } from '../../src/web/features/finance/AccountView';
 import { FinanceOverview } from '../../src/web/features/finance/FinanceOverview';
+import { FinancePanorama } from '../../src/web/features/finance/FinancePanorama';
 import { formatBRLShort, niceStep } from '../../src/web/lib/ui-format';
 import { FinancePage } from '../../src/web/routes/pages';
 
@@ -339,6 +340,30 @@ describe('investments live in the overview', () => {
   it('no longer shows the investments tile in the card tab', () => {
     wrap(<FinanceView data={FULL} />);
     expect(screen.queryByRole('heading', { name: 'Investimentos' })).not.toBeInTheDocument();
+  });
+});
+
+describe('FinancePanorama', () => {
+  it('sums the finished months that have both sources and says which months were left out', () => {
+    wrap(<FinancePanorama data={FULL} currentRef="2026-11" />);
+    expect(screen.getByText(/Base: 1 mês completo \(mar\/26\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Fora do cálculo: jan\/26, fev\/26/)).toBeInTheDocument();
+    expect(screen.getByTestId('pano-income')).toHaveTextContent(/R\$\s?5\.000,00/);
+    expect(screen.getByTestId('pano-spending')).toHaveTextContent(/R\$\s?1\.490,00/);
+    expect(screen.getByTestId('pano-surplus')).toHaveTextContent(/70% da receita/);
+    expect(within(screen.getByRole('region', { name: 'Gastos por categoria no período' })).getByText('Moradia')).toBeInTheDocument();
+  });
+
+  it('explains what is missing when no month is complete yet', () => {
+    wrap(<FinancePanorama data={DTO} currentRef="2026-11" />);
+    expect(screen.getByText(/Nenhum mês completo ainda/)).toBeInTheDocument();
+  });
+
+  it('is reachable from the Financeiro tabs', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
+    wrap(<FinancePage />);
+    fireEvent.click(await screen.findByRole('radio', { name: 'Panorama' }));
+    expect(screen.getByRole('heading', { name: /Panorama de todo o período/ })).toBeInTheDocument();
   });
 });
 
