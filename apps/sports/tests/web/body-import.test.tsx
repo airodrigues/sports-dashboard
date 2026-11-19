@@ -26,7 +26,7 @@ describe('FitdaysImport', () => {
       </QueryClientProvider>,
     );
   const choose = (bytes: Uint8Array, name: string) =>
-    fireEvent.change(screen.getByLabelText('Escolher arquivo'), { target: { files: [new File([bytes], name)] } });
+    fireEvent.change(screen.getByLabelText('Escolher arquivo'), { target: { files: [new File([bytes as BlobPart], name)] } });
 
   it('shows the preview and posts only after the click', async () => {
     const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ inserted: 3, enriched: 0, skipped: 0 }), { status: 200 })));
