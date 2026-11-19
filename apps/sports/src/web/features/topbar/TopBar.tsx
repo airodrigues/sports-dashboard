@@ -10,8 +10,8 @@ const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numer
 const hourNow = () => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(new Date()));
 
 function syncLine(sync: OverviewDTO['sync']): string {
-  const { last, progress } = syncSummary(sync);
-  return `${last ? `Sincronizado às ${last}` : 'Aguardando a primeira sincronização'}${progress !== null ? `, histórico ${progress}%` : ''}`;
+  const { last, history } = syncSummary(sync);
+  return `${last ? `Sincronizado às ${last}` : 'Aguardando a primeira sincronização'}${history ? ` · histórico: ${history.text} (etapa ${history.step} de ${history.total})` : ''}`;
 }
 
 function SyncButton() {

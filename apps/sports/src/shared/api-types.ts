@@ -22,7 +22,8 @@ export type SportFilter = 'all' | 'running' | 'strength' | 'cycling';
 export const PERIOD_DAYS: Record<Period, number> = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 };
 
 export interface SyncStatusDTO {
-  streams: { stream: string; backfillDone: boolean; progressPct: number; lastRecentAt: string | null; lastError: string | null }[];
+  /** `reachedOn`: how far back the history of this stream goes so far (YYYY-MM-DD), null before it starts. */
+  streams: { stream: string; backfillDone: boolean; progressPct: number; reachedOn: string | null; lastRecentAt: string | null; lastError: string | null }[];
   authError: boolean;
   keyExpiresOn: string | null;
 }

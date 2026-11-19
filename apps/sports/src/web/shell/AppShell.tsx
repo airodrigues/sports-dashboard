@@ -15,21 +15,44 @@ const NAV = [
 
 const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 
-/** Latest sync time (HH:MM, São Paulo) and average history progress while any backfill is pending. */
-export function syncSummary(sync: SyncStatusDTO | undefined): { last: string | null; progress: number | null } {
-  if (!sync) return { last: null, progress: null };
+export const STREAM_LABEL: Record<string, string> = {
+  activities: 'Atividades',
+  daily: 'Resumos diários',
+  sleep: 'Sono',
+  hrv: 'HRV',
+  body_battery: 'Body Battery',
+  vo2max: 'VO2 máx.',
+};
+
+/** YYYY-MM-DD → DD/MM/AA. */
+export const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+
+/** The stream whose history is being filled, how far back it reached, and its place in the order. */
+export type HistoryStage = { text: string; step: number; total: number };
+
+/**
+ * Latest sync time (HH:MM, São Paulo) and, while any history is pending, the stage being filled.
+ * A percentage either sat still (no known total of activities) or rounded to 0, so the stage names a date instead.
+ */
+export function syncSummary(sync: SyncStatusDTO | undefined): { last: string | null; history: HistoryStage | null } {
+  if (!sync) return { last: null, history: null };
   const lastIso = sync.streams
     .map((s) => s.lastRecentAt)
     .filter((v): v is string => Boolean(v))
     .sort()
     .at(-1);
-  const pending = sync.streams.some((s) => !s.backfillDone);
-  const progress = pending && sync.streams.length ? Math.round(sync.streams.reduce((s, x) => s + x.progressPct, 0) / sync.streams.length) : null;
-  return { last: lastIso ? time.format(new Date(lastIso)) : null, progress };
+  const i = sync.streams.findIndex((s) => !s.backfillDone);
+  let history: HistoryStage | null = null;
+  if (i >= 0) {
+    const s = sync.streams[i]!;
+    const label = STREAM_LABEL[s.stream] ?? s.stream;
+    history = { text: s.reachedOn ? `${label} desde ${shortDate(s.reachedOn)}` : `${label}, começando`, step: i + 1, total: sync.streams.length };
+  }
+  return { last: lastIso ? time.format(new Date(lastIso)) : null, history };
 }
 
 export function SyncPill({ sync }: { sync: SyncStatusDTO | undefined }) {
-  const { last, progress } = syncSummary(sync);
+  const { last, history } = syncSummary(sync);
   const state = sync === undefined ? 'unknown' : sync.authError ? 'refused' : 'ok';
   const DOT = { unknown: 'bg-ink-3', refused: 'bg-bad', ok: 'anim-ping bg-good' } as const;
   const TEXT = { unknown: 'Verificando a Garmin…', refused: 'Chave da Garmin recusada', ok: 'Garmin conectado' } as const;
@@ -40,7 +63,14 @@ export function SyncPill({ sync }: { sync: SyncStatusDTO | undefined }) {
         {TEXT[state]}
       </p>
       <p>{last ? `Sincronizado às ${last}` : 'Aguardando a primeira sincronização'}</p>
-      {progress !== null && <p>Histórico {progress}%</p>}
+      {history && (
+        <>
+          <p>Histórico: {history.text}</p>
+          <p>
+            etapa {history.step} de {history.total}
+          </p>
+        </>
+      )}
     </div>
   );
 }

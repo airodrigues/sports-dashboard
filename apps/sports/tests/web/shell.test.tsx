@@ -7,7 +7,7 @@ import { AppShell, SyncPill } from '../../src/web/shell/AppShell';
 import { DashboardPage } from '../../src/web/routes/pages';
 import { validateDashboardSearch } from '../../src/web/search';
 
-const stream = (over: Partial<SyncStatusDTO['streams'][number]>) => ({ stream: 'daily', backfillDone: true, progressPct: 100, lastRecentAt: null, lastError: null, ...over });
+const stream = (over: Partial<SyncStatusDTO['streams'][number]>) => ({ stream: 'daily', backfillDone: true, progressPct: 100, reachedOn: null, lastRecentAt: null, lastError: null, ...over });
 
 describe('AppShell', () => {
   beforeEach(() => vi.stubGlobal('fetch', () => new Promise(() => {})));
@@ -56,13 +56,31 @@ describe('SyncPill', () => {
         sync={{
           authError: false,
           keyExpiresOn: null,
-          streams: [stream({ lastRecentAt: '2026-11-18T21:51:00Z' }), stream({ stream: 'sleep', backfillDone: false, progressPct: 8, lastRecentAt: '2026-11-18T21:40:00Z' })],
+          streams: [stream({ lastRecentAt: '2026-11-18T21:51:00Z' }), stream({ stream: 'sleep', backfillDone: false, progressPct: 8, reachedOn: '2026-10-28', lastRecentAt: '2026-11-18T21:40:00Z' })],
         }}
       />,
     );
     expect(screen.getByText('Garmin conectado')).toBeInTheDocument();
     expect(screen.getByText(/Sincronizado às 18:51/)).toBeInTheDocument();
-    expect(screen.getByText(/Histórico \d+%/)).toBeInTheDocument();
+    expect(screen.getByText('Histórico: Sono desde 28/10/26')).toBeInTheDocument();
+    expect(screen.getByText('etapa 2 de 2')).toBeInTheDocument();
+  });
+
+  it('names the stream being filled and how far back it reached, never a percentage', () => {
+    const streams = ['activities', 'daily', 'sleep', 'hrv', 'body_battery', 'vo2max'].map((s) => stream({ stream: s, backfillDone: false, progressPct: 0 }));
+    streams[0] = stream({ stream: 'activities', backfillDone: false, progressPct: 2, reachedOn: '2026-11-01' });
+    const { rerender } = render(<SyncPill sync={{ authError: false, keyExpiresOn: null, streams }} />);
+    expect(screen.getByText('Histórico: Atividades desde 01/11/26')).toBeInTheDocument();
+    expect(screen.getByText('etapa 1 de 6')).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+    streams[0] = stream({ stream: 'activities', backfillDone: false, progressPct: 0, reachedOn: null });
+    rerender(<SyncPill sync={{ authError: false, keyExpiresOn: null, streams }} />);
+    expect(screen.getByText('Histórico: Atividades, começando')).toBeInTheDocument();
+  });
+
+  it('drops the history line once every stream is done', () => {
+    render(<SyncPill sync={{ authError: false, keyExpiresOn: null, streams: [stream({ reachedOn: '2024-11-18' })] }} />);
+    expect(screen.queryByText(/Histórico/)).not.toBeInTheDocument();
   });
 
   it('does not claim a connection before the status is known', () => {

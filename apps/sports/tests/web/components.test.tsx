@@ -280,13 +280,13 @@ describe('TopBar', () => {
 
   it('shows the sync status in the header for screens without the sidebar', () => {
     vi.stubGlobal('fetch', () => new Promise(() => {}));
-    const sync = { authError: false, keyExpiresOn: null, streams: [{ stream: 'daily', backfillDone: false, progressPct: 8, lastRecentAt: '2026-11-18T21:51:00Z', lastError: null }] };
+    const sync = { authError: false, keyExpiresOn: null, streams: [{ stream: 'daily', backfillDone: false, progressPct: 8, reachedOn: '2026-09-30', lastRecentAt: '2026-11-18T21:51:00Z', lastError: null }] };
     render(
       <QueryClientProvider client={new QueryClient()}>
         <TopBar overview={{ sync, today: '2026-11-18' } as unknown as OverviewDTO} />
       </QueryClientProvider>,
     );
-    expect(screen.getByText(/Sincronizado às 18:51, histórico 8%/)).toBeInTheDocument();
+    expect(screen.getByText('Sincronizado às 18:51 · histórico: Resumos diários desde 30/09/26 (etapa 1 de 1)')).toBeInTheDocument();
   });
 });
 

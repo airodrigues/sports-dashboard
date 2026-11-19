@@ -42,6 +42,7 @@ import { SignOutButton } from '../auth/SignOutButton';
 import { usePageFirstLoad } from '../lib/motion';
 import { formatDuration, formatNumber } from '../lib/ui-format';
 import { type DashboardSearch, filterNavigation } from '../search';
+import { shortDate, STREAM_LABEL } from '../shell/AppShell';
 
 const nowLocal = () => {
   const d = new Date();
@@ -345,7 +346,7 @@ export function SettingsPage() {
             <li key={st.stream} className="rounded-lg border border-line p-3 text-sm">
               <div className="flex justify-between">
                 <span>{STREAM_LABEL[st.stream] ?? st.stream}</span>
-                <span className="numeral text-ink-2">{st.progressPct}%</span>
+                <span className="numeral text-ink-2">{st.backfillDone ? 'completo' : st.reachedOn ? `desde ${shortDate(st.reachedOn)}` : 'aguardando'}</span>
               </div>
               {st.lastError && <div className="mt-1 text-xs text-bad">{st.lastError}</div>}
             </li>
@@ -355,12 +356,3 @@ export function SettingsPage() {
     </div>
   );
 }
-
-const STREAM_LABEL: Record<string, string> = {
-  activities: 'Atividades',
-  daily: 'Resumos diários',
-  sleep: 'Sono',
-  hrv: 'HRV',
-  body_battery: 'Body Battery',
-  vo2max: 'VO2 máx.',
-};

@@ -25,7 +25,8 @@ export async function syncStatus(env: Env, now = new Date()): Promise<SyncStatus
       if (r?.backfillDone) progressPct = 100;
       else if (stream === 'activities') progressPct = reach(oldest);
       else progressPct = reach(r?.backfillCursor ?? null);
-      return { stream, backfillDone: r?.backfillDone ?? false, progressPct, lastRecentAt: r?.lastRecentAt ?? null, lastError: r?.lastError ?? null };
+      const reachedOn = stream === 'activities' ? (oldest?.slice(0, 10) ?? null) : (r?.backfillCursor ?? null);
+      return { stream, backfillDone: r?.backfillDone ?? false, progressPct, reachedOn, lastRecentAt: r?.lastRecentAt ?? null, lastError: r?.lastError ?? null };
     }),
     authError: cfg?.garminAuthError ?? false,
     keyExpiresOn: cfg?.garminKeyExpiresOn ?? null,

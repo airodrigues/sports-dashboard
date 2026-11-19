@@ -225,6 +225,16 @@ describe('syncStatus: activities history progress', () => {
     expect(await pct()).toBe(75);
   });
 
+  it('reports how far back each stream reached: oldest activity, daily cursor', async () => {
+    await db.insert(syncState).values([
+      { stream: 'activities', backfillCursor: '90', backfillDone: false },
+      { stream: 'daily', backfillCursor: '2026-10-05', backfillDone: false },
+    ]);
+    await db.insert(activities).values([act(1, '2026-11-17T07:00:00'), act(2, '2026-11-01T06:30:00')]);
+    const reached = Object.fromEntries((await syncStatus(env, now)).streams.map((s) => [s.stream, s.reachedOn]));
+    expect(reached).toMatchObject({ activities: '2026-11-01', daily: '2026-10-05', sleep: null });
+  });
+
   it('stays at 99 past the window until the walk ends, and is 0 with nothing stored', async () => {
     await db.insert(syncState).values({ stream: 'activities', backfillCursor: '0', backfillDone: false });
     expect(await pct()).toBe(0);
