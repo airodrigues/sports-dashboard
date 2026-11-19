@@ -273,7 +273,7 @@ describe('limit', () => {
     vi.stubGlobal('fetch', fetchMock);
     wrap(<FinanceView data={FULL} />);
     const tile = screen.getByRole('region', { name: 'Uso do limite' });
-    expect(tile).toHaveTextContent(/Este cartão usava R\$\s?2\.000 do limite total de R\$\s?20\.000/);
+    expect(tile).toHaveTextContent(/Limite usado informado na fatura: R\$\s?2\.000, de R\$\s?20\.000 de limite total/);
     fireEvent.click(within(tile).getByRole('button', { name: 'Ajustar limite total' }));
     fireEvent.change(within(tile).getByLabelText('Limite total (R$)'), { target: { value: '25.000,00' } });
     fireEvent.click(within(tile).getByRole('button', { name: 'Salvar' }));

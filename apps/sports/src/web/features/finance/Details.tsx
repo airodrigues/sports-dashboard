@@ -213,7 +213,7 @@ export function LimitCard({
         {last && (
           <p className="text-ink-2">
             {limitTotal
-              ? `Este cartão usava ${formatBRL(last.used, true)} do limite total de ${formatBRL(last.total, true)}.`
+              ? `Limite usado informado na fatura: ${formatBRL(last.used, true)}, de ${formatBRL(last.total, true)} de limite total.`
               : `Usados ${formatBRL(last.used, true)} de ${formatBRL(last.total, true)} (limite do cartão).`}
           </p>
         )}
