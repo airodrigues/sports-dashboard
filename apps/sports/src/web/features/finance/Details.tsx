@@ -89,15 +89,17 @@ export function FixedCharges({ items, colorOf }: { items: RecurringCharge[]; col
  * with the parcels paid, the amount paid and the whole purchase. One-off purchases never appear here.
  */
 export function PaidInstallments({ data, colorOf }: { data: ReturnType<typeof paidInstallments>; colorOf: (c: string) => string }) {
-  const { items, perMonth, totalPaid } = data;
+  const { perMonth, totalPaid } = data;
+  // Exactly the purchases "Parcelamentos" lists, in the same order, seen from the past.
+  const items = data.items.filter((i) => i.current);
   const max = Math.max(1, ...perMonth.map((p) => p.amount));
   const W = 560;
   const H = 120;
   const bw = (W / Math.max(1, perMonth.length)) * 0.66;
   return (
-    <Tile className="sm:col-span-2 lg:col-span-6" title="Parcelas já pagas" aside={`${formatBRL(totalPaid, true)} pagos nestas compras`} role="region" aria-label="Parcelas já pagas">
+    <Tile className="sm:col-span-2 lg:col-span-6" title="Parcelas já pagas" aside={`${formatBRL(totalPaid, true)} pagos nas compras em andamento`} role="region" aria-label="Parcelas já pagas">
       {items.length === 0 ? (
-        <p className="text-sm text-ink-2">Nenhuma compra parcelada nas faturas importadas.</p>
+        <p className="text-sm text-ink-2">Nenhuma compra parcelada em andamento nesta fatura.</p>
       ) : (
         <>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ height: 'auto', aspectRatio: `${W} / ${H}` }} role="img" aria-label={`Parcelas pagas por mês: ${perMonth.map((p) => `${shortMonth(p.ref)} ${formatBRL(p.amount, true)}`).join(', ')}`}>
@@ -131,11 +133,12 @@ export function PaidInstallments({ data, colorOf }: { data: ReturnType<typeof pa
                 <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
                   <span className="anim-grow-x block h-full rounded-full" data-cat={a.category} style={{ width: pct(a.n / a.m), background: colorOf(a.category) }} />
                 </span>
-                <span className="text-right text-xs text-ink-3">{a.finished ? `quitada em ${shortMonth(a.lastRef)}` : `${a.n} de ${a.m} parcelas · ${formatBRL(a.amount)}/mês`}</span>
+                <span className="text-right text-xs text-ink-3">{`${a.n} de ${a.m} parcelas · ${formatBRL(a.amount)}/mês`}</span>
               </li>
             ))}
           </ul>
-          {items.length > 6 && <p className="text-xs text-ink-3">{`e mais ${items.length - 6} compras parceladas menores.`}</p>}
+          {items.length > 6 && <p className="text-xs text-ink-3">{`e mais ${items.length - 6} parcelamentos menores.`}</p>}
+
         </>
       )}
     </Tile>

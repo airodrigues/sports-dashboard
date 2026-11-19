@@ -119,6 +119,8 @@ export type PaidInstallment = {
   finished: boolean;
   /** Statement where it last appeared. */
   lastRef: string;
+  /** Has a parcel in the picked statement: the same purchases "Parcelamentos" shows, seen from the past. */
+  current: boolean;
 };
 
 /** Statements looked back at by paidInstallments. */
@@ -127,28 +129,36 @@ const LOOKBACK = 12;
 /**
  * The mirror of activeInstallments: each installment purchase seen in the last 12 statements up to `ref` (one row per
  * purchase: merchant, purchase date and number of parcels), how many parcels were paid and how much, finished or not.
- * One-off purchases never appear. Also the parcels paid in each of those statements.
+ * One-off purchases never appear. `current` ones (still running after `ref`, the same as activeInstallments, in its
+ * order) come first; `totalPaid` and `perMonth` (parcels paid in each statement) count only them.
  */
 export function paidInstallments(ss: FinanceStatement[], ref: string): { items: PaidInstallment[]; totalPaid: number; perMonth: { ref: string; amount: number }[] } {
   const window = sortRefs(ss).filter((s) => s.ref <= ref).slice(-LOOKBACK);
+  const keyOf = (e: FinanceEntry) => `${e.description}|${merchantOf(e)}|${e.date}|${e.installmentTotal}`;
+  const parcelsOf = (s: FinanceStatement) => s.entries.filter((e) => e.kind === 'purchase' && e.installmentN !== null && e.installmentTotal !== null && e.amount > 0);
   const by = new Map<string, { merchant: string; category: string; n: number; m: number; amount: number; seen: number; seenSum: number; lastRef: string }>();
-  const perMonth = window.map((s) => {
-    const parcels = s.entries.filter((e) => e.kind === 'purchase' && e.installmentN !== null && e.installmentTotal !== null && e.amount > 0);
-    for (const e of parcels) {
-      const k = `${e.description}|${merchantOf(e)}|${e.date}|${e.installmentTotal}`;
+  for (const s of window) {
+    for (const e of parcelsOf(s)) {
+      const k = keyOf(e);
       const cur = by.get(k) ?? { merchant: merchantOf(e), category: catOf(e), n: 0, m: e.installmentTotal!, amount: e.amount, seen: 0, seenSum: 0, lastRef: s.ref };
       by.set(k, { ...cur, n: Math.max(cur.n, e.installmentN!), amount: e.amount, seen: cur.seen + 1, seenSum: r2(cur.seenSum + e.amount), lastRef: s.ref });
     }
-    return { ref: s.ref, amount: sum(parcels.map((e) => e.amount)) };
+  }
+  const all = [...by].map(([key, { seen, seenSum, ...x }]) => {
+    const paid = r2(seenSum + Math.max(0, x.n - seen) * x.amount);
+    const finished = x.n >= x.m;
+    // "current" = still running after the picked statement: exactly the purchases activeInstallments lists.
+    const current = x.lastRef === ref && !finished;
+    const { merchant, category, n, m, amount, lastRef } = x;
+    return { key, item: { merchant, category, n, m, amount, paid, total: r2(paid + (m - n) * amount), finished, lastRef, current } };
   });
-  const items = [...by.values()]
-    .map(({ seen, seenSum, ...x }) => {
-      const paid = r2(seenSum + Math.max(0, x.n - seen) * x.amount);
-      return { ...x, paid, total: r2(paid + (x.m - x.n) * x.amount), finished: x.n >= x.m };
-    })
-    .map(({ merchant, category, n, m, amount, paid, total, finished, lastRef }) => ({ merchant, category, n, m, amount, paid, total, finished, lastRef }))
-    .sort((a, b) => b.paid - a.paid);
-  return { items, totalPaid: sum(items.map((i) => i.paid)), perMonth };
+  // Same order as activeInstallments (biggest amount still to pay first), so the rows line up with the tile above.
+  const rank = (i: PaidInstallment) => (i.m - i.n) * i.amount;
+  all.sort((a, b) => Number(b.item.current) - Number(a.item.current) || (a.item.current ? rank(b.item) - rank(a.item) : b.item.lastRef.localeCompare(a.item.lastRef) || b.item.paid - a.item.paid));
+  const currentKeys = new Set(all.filter((x) => x.item.current).map((x) => x.key));
+  const perMonth = window.map((s) => ({ ref: s.ref, amount: sum(parcelsOf(s).filter((e) => currentKeys.has(keyOf(e))).map((e) => e.amount)) }));
+  const items = all.map((x) => x.item);
+  return { items, totalPaid: sum(items.filter((i) => i.current).map((i) => i.paid)), perMonth };
 }
 
 export type RecurringCharge = { merchant: string; category: string; months: number; average: number; last: number };

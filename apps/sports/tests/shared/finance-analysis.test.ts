@@ -118,12 +118,15 @@ describe('finance analysis', () => {
     const r = paidInstallments(hist, '2026-03');
     expect(r.items).toEqual([
       // parcel 1 of the notebook is older than the data: counted from the statement's own counter (n), at 100
-      { merchant: 'Notebook', category: 'Eletrônicos', n: 4, m: 4, amount: 100, paid: 401, total: 401, finished: true, lastRef: '2026-03' },
-      { merchant: 'TV', category: 'Eletrônicos', n: 1, m: 10, amount: 200, paid: 200, total: 2000, finished: false, lastRef: '2026-03' },
-      { merchant: 'Fone', category: 'Eletrônicos', n: 3, m: 3, amount: 50, paid: 150, total: 150, finished: true, lastRef: '2026-01' },
+      // only purchases still running after the picked statement are "current" (the same ones Parcelamentos lists);
+      // the notebook's last parcel is in it, so it is finished like the older Fone
+      { merchant: 'TV', category: 'Eletrônicos', n: 1, m: 10, amount: 200, paid: 200, total: 2000, finished: false, lastRef: '2026-03', current: true },
+      { merchant: 'Notebook', category: 'Eletrônicos', n: 4, m: 4, amount: 100, paid: 401, total: 401, finished: true, lastRef: '2026-03', current: false },
+      { merchant: 'Fone', category: 'Eletrônicos', n: 3, m: 3, amount: 50, paid: 150, total: 150, finished: true, lastRef: '2026-01', current: false },
     ]);
-    expect(r.totalPaid).toBe(751);
-    expect(r.perMonth).toEqual([{ ref: '2026-01', amount: 151 }, { ref: '2026-02', amount: 100 }, { ref: '2026-03', amount: 300 }]);
+    expect(r.totalPaid).toBe(200);
+    // parcels of the listed purchases only, mirroring the projection of Parcelamentos
+    expect(r.perMonth).toEqual([{ ref: '2026-01', amount: 0 }, { ref: '2026-02', amount: 0 }, { ref: '2026-03', amount: 200 }]);
   });
 
   it('keeps two installment purchases of the same merchant and day apart (different statement text)', () => {

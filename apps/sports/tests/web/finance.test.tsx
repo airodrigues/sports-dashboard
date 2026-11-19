@@ -422,6 +422,18 @@ describe('Parcelas já pagas', () => {
   });
 });
 
+describe('Parcelas já pagas mirrors Parcelamentos', () => {
+  it('lists exactly the purchases Parcelamentos lists, never finished ones', () => {
+    const old = { ...e('Vestuário', 80, { merchant: 'Loja Antiga', date: '2025-11-01', installmentN: 3, installmentTotal: 3 }) };
+    const data: FinanceDTO = { ...DTO, statements: [{ ...DTO.statements[0]!, entries: [...DTO.statements[0]!.entries, old] }, ...DTO.statements.slice(1)] };
+    wrap(<FinanceView data={data} />);
+    const tile = within(screen.getByRole('region', { name: 'Parcelas já pagas' }));
+    expect(tile.getByText('Loja').closest('li')).toBeInTheDocument();
+    expect(tile.queryByText(/Loja Antiga/)).not.toBeInTheDocument();
+    expect(tile.getByText(/R\$\s?200 pagos nas compras em andamento/)).toBeInTheDocument();
+  });
+});
+
 describe('month shared between tabs', () => {
   it('keeps the month picked in one tab when switching to another', async () => {
     vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
