@@ -104,6 +104,53 @@ export function installmentProjection(s: FinanceStatement, months = 12): { ref: 
   return Array.from({ length: months }, (_, i) => ({ ref: addMonths(s.ref, i + 1), amount: sum(act.filter((a) => a.remaining >= i + 1).map((a) => a.amount)) }));
 }
 
+export type PaidInstallment = {
+  merchant: string;
+  category: string;
+  /** Parcels paid so far, from the statement's own counter (covers parcels older than the imported data). */
+  n: number;
+  m: number;
+  /** Latest parcel amount. */
+  amount: number;
+  /** Parcels seen in the imported statements at their real amount, plus the older ones at the latest amount. */
+  paid: number;
+  /** The whole purchase: paid plus the parcels still to come. */
+  total: number;
+  finished: boolean;
+  /** Statement where it last appeared. */
+  lastRef: string;
+};
+
+/** Statements looked back at by paidInstallments. */
+const LOOKBACK = 12;
+
+/**
+ * The mirror of activeInstallments: each installment purchase seen in the last 12 statements up to `ref` (one row per
+ * purchase: merchant, purchase date and number of parcels), how many parcels were paid and how much, finished or not.
+ * One-off purchases never appear. Also the parcels paid in each of those statements.
+ */
+export function paidInstallments(ss: FinanceStatement[], ref: string): { items: PaidInstallment[]; totalPaid: number; perMonth: { ref: string; amount: number }[] } {
+  const window = sortRefs(ss).filter((s) => s.ref <= ref).slice(-LOOKBACK);
+  const by = new Map<string, { merchant: string; category: string; n: number; m: number; amount: number; seen: number; seenSum: number; lastRef: string }>();
+  const perMonth = window.map((s) => {
+    const parcels = s.entries.filter((e) => e.kind === 'purchase' && e.installmentN !== null && e.installmentTotal !== null && e.amount > 0);
+    for (const e of parcels) {
+      const k = `${e.description}|${merchantOf(e)}|${e.date}|${e.installmentTotal}`;
+      const cur = by.get(k) ?? { merchant: merchantOf(e), category: catOf(e), n: 0, m: e.installmentTotal!, amount: e.amount, seen: 0, seenSum: 0, lastRef: s.ref };
+      by.set(k, { ...cur, n: Math.max(cur.n, e.installmentN!), amount: e.amount, seen: cur.seen + 1, seenSum: r2(cur.seenSum + e.amount), lastRef: s.ref });
+    }
+    return { ref: s.ref, amount: sum(parcels.map((e) => e.amount)) };
+  });
+  const items = [...by.values()]
+    .map(({ seen, seenSum, ...x }) => {
+      const paid = r2(seenSum + Math.max(0, x.n - seen) * x.amount);
+      return { ...x, paid, total: r2(paid + (x.m - x.n) * x.amount), finished: x.n >= x.m };
+    })
+    .map(({ merchant, category, n, m, amount, paid, total, finished, lastRef }) => ({ merchant, category, n, m, amount, paid, total, finished, lastRef }))
+    .sort((a, b) => b.paid - a.paid);
+  return { items, totalPaid: sum(items.map((i) => i.paid)), perMonth };
+}
+
 export type RecurringCharge = { merchant: string; category: string; months: number; average: number; last: number };
 
 const median = (xs: number[]) => {

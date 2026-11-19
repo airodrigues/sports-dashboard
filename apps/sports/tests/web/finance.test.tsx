@@ -410,6 +410,18 @@ describe('category colours', () => {
   });
 });
 
+describe('Parcelas já pagas', () => {
+  it('replaces the merchants tile: one row per installment purchase with parcels and amount paid, no one-off purchases', () => {
+    wrap(<FinanceView data={DTO} />);
+    expect(screen.queryByRole('heading', { name: 'Onde mais gastou' })).not.toBeInTheDocument();
+    const tile = within(screen.getByRole('region', { name: 'Parcelas já pagas' }));
+    const row = tile.getByText('Loja').closest('li')!;
+    expect(row).toHaveTextContent('2/4');
+    expect(row).toHaveTextContent(/R\$\s?200,00 pagos de R\$\s?400,00/);
+    expect(tile.queryByText('Feira')).not.toBeInTheDocument();
+  });
+});
+
 describe('chart axis', () => {
   it('picks a round step for any total and labels it exactly', () => {
     expect(niceStep(9000)).toBe(2500);

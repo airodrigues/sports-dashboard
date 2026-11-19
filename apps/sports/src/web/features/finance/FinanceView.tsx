@@ -10,19 +10,16 @@ import {
   monthlySeries,
   monthSummary,
   recurringCharges,
-  topMerchants,
+  paidInstallments,
 } from '../../../shared/finance/analysis';
 import type { FinanceDTO } from '../../../shared/finance/types';
-import { monthLabel, shortDayBR, shortMonth } from '../../lib/ui-format';
+import { monthLabel, shortDayBR } from '../../lib/ui-format';
 import { CategoryRanking } from './CategoryRanking';
-import { FixedCharges, Installments, LimitCard, TopMerchants } from './Details';
+import { FixedCharges, Installments, LimitCard, PaidInstallments } from './Details';
 import { CommitmentKpi, CompositionKpi, TotalKpi } from './Kpis';
 import { MonthlyChart } from './MonthlyChart';
 import { colorsFor } from './shared';
 import { Transactions } from './Transactions';
-
-/** Statements analysed together for "where the money went". */
-const RECENT = 6;
 
 /** The whole Financeiro dashboard for the data given; opens on the latest statement. */
 export function FinanceView({ data }: { data: FinanceDTO }) {
@@ -47,7 +44,6 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
   const s = statements[i]!;
   const m = monthSummary(statements, ref);
   const projection = installmentProjection(s, 12);
-  const recent = statements.slice(Math.max(0, i - RECENT + 1), i + 1);
 
   return (
     <div className="flex flex-col gap-5">
@@ -82,7 +78,7 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
         />
         <Installments active={activeInstallments(s)} projection={projection} colorOf={colorOf} />
         <FixedCharges items={fixed} colorOf={colorOf} />
-        <TopMerchants items={topMerchants(recent, 10)} span={recent.length > 1 ? `${shortMonth(recent[0]!.ref)} a ${shortMonth(ref)}` : shortMonth(ref)} colorOf={colorOf} />
+        <PaidInstallments data={paidInstallments(statements, ref)} colorOf={colorOf} />
         <LimitCard series={limits.filter((l) => l.ref <= ref)} intl={intl} limitTotal={data.limitTotal} />
         <Transactions key={`t-${ref}`} statement={s} colorOf={colorOf} />
       </div>

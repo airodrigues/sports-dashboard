@@ -8,6 +8,7 @@ import {
   limitSeries,
   monthlySeries,
   monthSummary,
+  paidInstallments,
   recurringCharges,
   topMerchants,
 } from '../../src/shared/finance/analysis';
@@ -104,6 +105,31 @@ describe('finance analysis', () => {
       { ref: '2026-05', amount: 160 },
       { ref: '2026-06', amount: 0 },
     ]);
+  });
+
+  it('looks back at installment purchases: parcels paid, amount paid and the whole purchase, never one-off purchases', () => {
+    const inst = (merchant: string, n: number, m: number, amount: number, date = '2025-11-10') =>
+      e('Eletrônicos', amount, { merchant, date, installmentN: n, installmentTotal: m });
+    const hist = [
+      st('2026-01', [inst('Notebook', 2, 4, 101), inst('Fone', 3, 3, 50, '2025-10-01'), e('Mercado', 300, { merchant: 'Feira' })]),
+      st('2026-02', [inst('Notebook', 3, 4, 100), e('Mercado', 200, { merchant: 'Feira' })]),
+      st('2026-03', [inst('Notebook', 4, 4, 100), inst('TV', 1, 10, 200, '2026-02-20')]),
+    ];
+    const r = paidInstallments(hist, '2026-03');
+    expect(r.items).toEqual([
+      // parcel 1 of the notebook is older than the data: counted from the statement's own counter (n), at 100
+      { merchant: 'Notebook', category: 'Eletrônicos', n: 4, m: 4, amount: 100, paid: 401, total: 401, finished: true, lastRef: '2026-03' },
+      { merchant: 'TV', category: 'Eletrônicos', n: 1, m: 10, amount: 200, paid: 200, total: 2000, finished: false, lastRef: '2026-03' },
+      { merchant: 'Fone', category: 'Eletrônicos', n: 3, m: 3, amount: 50, paid: 150, total: 150, finished: true, lastRef: '2026-01' },
+    ]);
+    expect(r.totalPaid).toBe(751);
+    expect(r.perMonth).toEqual([{ ref: '2026-01', amount: 151 }, { ref: '2026-02', amount: 100 }, { ref: '2026-03', amount: 300 }]);
+  });
+
+  it('keeps two installment purchases of the same merchant and day apart (different statement text)', () => {
+    const ml = (description: string, amount: number) => e('Compras online', amount, { merchant: 'Mercado Livre', description, date: '2026-06-18', installmentN: 5, installmentTotal: 10 });
+    const r = paidInstallments([st('2026-10', [ml('MERCADOLIVRE*E', 299.8), ml('MERCADOLIVRE*M', 165.25)])], '2026-10');
+    expect(r.items.map((i) => [i.merchant, i.amount, i.paid])).toEqual([['Mercado Livre', 299.8, 1499], ['Mercado Livre', 165.25, 826.25]]);
   });
 
   it('finds fixed charges: same merchant in 3+ statements with a stable value, never installments', () => {

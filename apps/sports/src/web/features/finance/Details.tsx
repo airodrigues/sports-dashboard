@@ -2,7 +2,7 @@ import { Tile } from '@hub/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { request } from '../../api';
-import type { ActiveInstallment, RecurringCharge } from '../../../shared/finance/analysis';
+import type { ActiveInstallment, paidInstallments, RecurringCharge } from '../../../shared/finance/analysis';
 import { formatBRL, formatBRLShort, parseMoney, shortMonth } from '../../lib/ui-format';
 import { Dot, pct } from './shared';
 
@@ -84,25 +84,60 @@ export function FixedCharges({ items, colorOf }: { items: RecurringCharge[]; col
   );
 }
 
-/** Where the money went in the recent statements, by merchant. */
-export function TopMerchants({ items, span, colorOf }: { items: { merchant: string; category: string; total: number; count: number }[]; span: string; colorOf: (c: string) => string }) {
-  const max = Math.max(1, ...items.map((i) => i.total));
+/**
+ * The mirror of "Parcelamentos": what was already paid in installments, month by month, and each installment purchase
+ * with the parcels paid, the amount paid and the whole purchase. One-off purchases never appear here.
+ */
+export function PaidInstallments({ data, colorOf }: { data: ReturnType<typeof paidInstallments>; colorOf: (c: string) => string }) {
+  const { items, perMonth, totalPaid } = data;
+  const max = Math.max(1, ...perMonth.map((p) => p.amount));
+  const W = 560;
+  const H = 120;
+  const bw = (W / Math.max(1, perMonth.length)) * 0.66;
   return (
-    <Tile className="sm:col-span-2 lg:col-span-6" title="Onde mais gastou" aside={span}>
-      <ul className="flex flex-col gap-2.5">
-        {items.map((i) => (
-          <li key={i.merchant} className="flex flex-col gap-1 text-sm">
-            <span className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate text-ink">{i.merchant}</span>
-              <span className="text-xs text-ink-3">{`${i.count}×`}</span>
-              <span className="numeral w-24 text-right font-semibold">{formatBRL(i.total, true)}</span>
-            </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-              <span className="anim-grow-x block h-full rounded-full" data-cat={i.category} style={{ width: `${(Math.max(0, i.total) / max) * 100}%`, background: colorOf(i.category) }} />
-            </span>
-          </li>
-        ))}
-      </ul>
+    <Tile className="sm:col-span-2 lg:col-span-6" title="Parcelas já pagas" aside={`${formatBRL(totalPaid, true)} pagos nestas compras`} role="region" aria-label="Parcelas já pagas">
+      {items.length === 0 ? (
+        <p className="text-sm text-ink-2">Nenhuma compra parcelada nas faturas importadas.</p>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ height: 'auto', aspectRatio: `${W} / ${H}` }} role="img" aria-label={`Parcelas pagas por mês: ${perMonth.map((p) => `${shortMonth(p.ref)} ${formatBRL(p.amount, true)}`).join(', ')}`}>
+            {perMonth.map((p, i) => {
+              const x = (i * W) / perMonth.length + (W / perMonth.length - bw) / 2;
+              const h = (p.amount / max) * (H - 36);
+              return (
+                <g key={p.ref}>
+                  <rect className="anim-grow-y" style={{ animationDelay: `${0.04 * i}s` }} x={x} y={H - 18 - h} width={bw} height={h} rx="3" fill="var(--color-ink-3)" opacity={0.35 + 0.65 * (p.amount / max)} />
+                  {p.amount > 0 && (
+                    <text x={x + bw / 2} y={H - 22 - h} textAnchor="middle" fontSize="10" fill="var(--color-ink-2)">
+                      {formatBRLShort(p.amount).replace('R$ ', '')}
+                    </text>
+                  )}
+                  <text x={x + bw / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="var(--color-ink-3)">
+                    {shortMonth(p.ref).slice(0, 3)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <ul className="flex flex-col">
+            {items.slice(0, 6).map((a, i) => (
+              <li key={`${a.merchant}-${i}`} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-line py-2 text-sm first:border-t-0">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Dot color={colorOf(a.category)} category={a.category} />
+                  <span className="truncate text-ink">{a.merchant}</span>
+                  <span className="shrink-0 text-xs text-ink-3">{`${a.n}/${a.m}`}</span>
+                </span>
+                <span className="numeral text-right">{`${formatBRL(a.paid)} pagos de ${formatBRL(a.total)}`}</span>
+                <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
+                  <span className="anim-grow-x block h-full rounded-full" data-cat={a.category} style={{ width: pct(a.n / a.m), background: colorOf(a.category) }} />
+                </span>
+                <span className="text-right text-xs text-ink-3">{a.finished ? `quitada em ${shortMonth(a.lastRef)}` : `${a.n} de ${a.m} parcelas · ${formatBRL(a.amount)}/mês`}</span>
+              </li>
+            ))}
+          </ul>
+          {items.length > 6 && <p className="text-xs text-ink-3">{`e mais ${items.length - 6} compras parceladas menores.`}</p>}
+        </>
+      )}
     </Tile>
   );
 }
