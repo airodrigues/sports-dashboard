@@ -4,6 +4,8 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncStatusDTO } from '../../src/shared/api-types';
 import { AppShell, SyncPill } from '../../src/web/shell/AppShell';
+import { DashboardPage } from '../../src/web/routes/pages';
+import { validateDashboardSearch } from '../../src/web/search';
 
 const stream = (over: Partial<SyncStatusDTO['streams'][number]>) => ({ stream: 'daily', backfillDone: true, progressPct: 100, lastRecentAt: null, lastError: null, ...over });
 
@@ -25,6 +27,26 @@ describe('AppShell', () => {
     expect(screen.getAllByRole('link', { name: 'Painel' })[0]).toHaveClass('active');
     // Every screen: in the sidebar (wide screens) and in the bottom bar (phones).
     expect(screen.getAllByRole('button', { name: /Mudar para o tema/ })).toHaveLength(2);  });
+});
+
+describe('Painel layout', () => {
+  beforeEach(() => vi.stubGlobal('fetch', () => new Promise(() => {})));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('opens with the training analysis, above the race, weather and body cards', async () => {
+    const root = createRootRoute({ component: () => <Outlet /> });
+    const home = createRoute({ getParentRoute: () => root, path: '/', component: DashboardPage, validateSearch: validateDashboardSearch });
+    const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    const heading = await screen.findByRole('heading', { name: 'Análise dos treinos' });
+    const cardsPlaceholder = container.querySelector('.h-80')!;
+    expect(cardsPlaceholder).not.toBeNull();
+    expect(heading.compareDocumentPosition(cardsPlaceholder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
 
 describe('SyncPill', () => {

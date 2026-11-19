@@ -24,7 +24,7 @@ interface Props {
 /** Heads the part of the dashboard the period and sport filter: the analysis charts and the activity list. */
 export function AnalysisFilters({ period, sport, onPeriod, onSport }: Props) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-3 sm:col-span-2 lg:col-span-12">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:col-span-2 lg:col-span-12">
       <h2 className="text-2xl font-extrabold tracking-[-0.02em]">Análise dos treinos</h2>
       <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:p-0 [&>*]:shrink-0">
         <Segmented label="Período" value={period} options={PERIODS} onChange={onPeriod} />

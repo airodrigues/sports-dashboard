@@ -68,6 +68,8 @@ export function DashboardPage() {
       <TopBar overview={o} />
       {q.isError && !o && <p className="text-sm text-ink-2">{(q.error as Error).message}</p>}
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
+        <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
+        <Analysis period={search.period} sport={search.sport} />
         {o ? (
           <>
             {o.race ? <RaceCard race={o.race} /> : <RaceInvite />}
@@ -83,8 +85,6 @@ export function DashboardPage() {
           </>
         )}
         <WeatherSection />
-        <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
-        <Analysis period={search.period} sport={search.sport} />
         <Activities period={search.period} sport={search.sport} />
       </div>
     </div>
