@@ -4,6 +4,7 @@ import type { Env } from './env';
 import { activityRoutes } from './routes/activities';
 import { analysisRoutes } from './routes/analysis';
 import { loginRoutes, sessionRoutes } from './routes/auth';
+import { passkeyLoginRoutes, passkeySessionRoutes } from './routes/passkey';
 import { crudRoutes } from './routes/crud';
 import { financeRoutes } from './routes/finance';
 import { overviewRoutes } from './routes/overview';
@@ -17,8 +18,10 @@ app.use('/api/*', noStore);
 app.get('/api/health', (c) => c.json({ ok: true }));
 // Public: health and the login itself. Everything registered after the middleware needs a session.
 app.route('/api/auth', loginRoutes);
+app.route('/api/auth/passkey', passkeyLoginRoutes);
 app.use('/api/*', sessionMiddleware);
 app.route('/api/auth', sessionRoutes);
+app.route('/api/auth', passkeySessionRoutes);
 app.route('/api/sync', syncRoutes);
 app.route('/api', weatherRoutes);
 app.route('/api', overviewRoutes);

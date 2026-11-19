@@ -14,6 +14,8 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
     "@hub/ui": "workspace:*",
+    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/server": "14.1.0",
     "@tanstack/query-async-storage-persister": "^5.108.0",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-query-persist-client": "^5.108.0",

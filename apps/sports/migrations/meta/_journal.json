@@ -57,6 +57,13 @@
       "when": 1795054139299,
       "tag": "0007_finance_account",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795110081173,
+      "tag": "0008_passkeys",
+      "breakpoints": true
     }
   ]
 }

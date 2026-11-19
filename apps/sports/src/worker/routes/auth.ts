@@ -38,8 +38,49 @@ function reserve(db: D1Database, key: string, limit: Limit, now: number) {
     .bind(key, now, limit.windowMs);
 }
 
+/**
+ * Counts one login attempt (password or passkey) against this client and the global cap.
+ * Returns the seconds to wait when either limit is exceeded, else null.
+ */
+export async function countAttempt(db: D1Database, ipKey: string, now: number): Promise<number | null> {
+  const [ip, global] = (await db.batch([reserve(db, ipKey, LOGIN_LIMITS.ip, now), reserve(db, 'global', LOGIN_LIMITS.global, now)])).map(
+    (r) => (r.results as { count: number; ws: number }[])[0]!,
+  );
+  const over = [
+    { row: ip!, limit: LOGIN_LIMITS.ip },
+    { row: global!, limit: LOGIN_LIMITS.global },
+  ].filter(({ row, limit }) => row.count > limit.max);
+  if (!over.length) return null;
+  return Math.max(...over.map(({ row, limit }) => Math.ceil((row.ws + limit.windowMs - now) / 1000)), 1);
+}
+
+/** After a successful login: clear this client's counter, give back the global slot, purge expired rows. */
+export async function clearAttempts(db: D1Database, ipKey: string, now: number): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM login_attempts WHERE key = ?').bind(ipKey),
+    db.prepare("UPDATE login_attempts SET count = MAX(count - 1, 0) WHERE key = 'global'"),
+    db.prepare("DELETE FROM login_attempts WHERE key != 'global' AND ?1 - window_start >= ?2").bind(now, LOGIN_LIMITS.ip.windowMs),
+  ]);
+}
+
+export function locked(c: Context, wait: number) {
+  return c.json({ error: 'locked', retryAfterS: wait }, 429, { 'Retry-After': String(wait) });
+}
+
+/** The parsed JSON body, or undefined when it is too large or not JSON. */
+export async function readJson(c: Context, maxBytes: number): Promise<unknown> {
+  if (Number(c.req.header('content-length') ?? 0) > maxBytes) return undefined;
+  const raw = await c.req.text();
+  if (raw.length > maxBytes) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 /** IPv6 clients control a whole /64: count them per /64, not per address. */
-function clientKey(ip: string | undefined): string {
+export function clientKey(ip: string | undefined): string {
   if (!ip) return 'ip:unknown';
   if (!ip.includes(':')) return `ip:${ip}`;
   return `ip6:${ip.split(':').slice(0, 4).join(':')}`;
@@ -67,43 +108,18 @@ export const loginRoutes = new Hono<{ Bindings: Env }>().post('/login', async (c
   const secret = c.env.SESSION_SECRET;
   if (!hash || !secret) return c.json({ error: 'unauthorized' }, 401);
   if (!isJsonMutationOk('POST', c.req.header('content-type'))) return c.json({ error: 'unsupported_media_type' }, 415);
-  if (Number(c.req.header('content-length') ?? 0) > MAX_BODY_BYTES) return c.json({ error: 'invalid' }, 400);
-
-  const raw = await c.req.text();
-  if (raw.length > MAX_BODY_BYTES) return c.json({ error: 'invalid' }, 400);
-  let json: unknown = null;
-  try {
-    json = JSON.parse(raw);
-  } catch {
-    /* handled below */
-  }
-  const parsed = Body.safeParse(json);
+  const parsed = Body.safeParse(await readJson(c, MAX_BODY_BYTES));
   // Malformed input is not a guess: rejected before it can count against (or probe) the limits.
   if (!parsed.success) return c.json({ error: 'invalid' }, 400);
 
-  const db = c.env.DB;
   const now = Date.now();
   const ipKey = clientKey(c.req.header('CF-Connecting-IP'));
-  const [ip, global] = (await db.batch([reserve(db, ipKey, LOGIN_LIMITS.ip, now), reserve(db, 'global', LOGIN_LIMITS.global, now)])).map(
-    (r) => (r.results as { count: number; ws: number }[])[0]!,
-  );
-  const over = [
-    { row: ip!, limit: LOGIN_LIMITS.ip },
-    { row: global!, limit: LOGIN_LIMITS.global },
-  ].filter(({ row, limit }) => row.count > limit.max);
-  if (over.length) {
-    const wait = Math.max(...over.map(({ row, limit }) => Math.ceil((row.ws + limit.windowMs - now) / 1000)), 1);
-    return c.json({ error: 'locked', retryAfterS: wait }, 429, { 'Retry-After': String(wait) });
-  }
+  const wait = await countAttempt(c.env.DB, ipKey, now);
+  if (wait !== null) return locked(c, wait);
 
   if (!(await verifyPassword(parsed.data.password, hash))) return c.json({ error: 'wrong_password' }, 401);
 
-  // Success: clear this client's counter, give back the global slot, and purge expired rows.
-  await db.batch([
-    db.prepare('DELETE FROM login_attempts WHERE key = ?').bind(ipKey),
-    db.prepare("UPDATE login_attempts SET count = MAX(count - 1, 0) WHERE key = 'global'"),
-    db.prepare("DELETE FROM login_attempts WHERE key != 'global' AND ?1 - window_start >= ?2").bind(now, LOGIN_LIMITS.ip.windowMs),
-  ]);
+  await clearAttempts(c.env.DB, ipKey, now);
   await issueSession(c, secret, now);
   return c.body(null, 204);
 });

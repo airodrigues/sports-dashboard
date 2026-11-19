@@ -37,6 +37,7 @@ import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
+import { PasskeySettings } from '../auth/PasskeySettings';
 import { SignOutButton } from '../auth/SignOutButton';
 import { usePageFirstLoad } from '../lib/motion';
 import { formatDuration, formatNumber } from '../lib/ui-format';
@@ -334,6 +335,9 @@ export function SettingsPage() {
       <Tile className="lg:col-span-6" title="Sessão">
         <p className="text-sm text-ink-2">Sair encerra a sessão neste aparelho e apaga os dados guardados nele. Para trocar a senha, rode `pnpm set-password` no computador.</p>
         <SignOutButton />
+      </Tile>
+      <Tile className="lg:col-span-6" title="Entrar com a digital">
+        <PasskeySettings />
       </Tile>
       <Tile className="lg:col-span-12" title="Sincronização">
         <ul className="grid gap-2 sm:grid-cols-3">

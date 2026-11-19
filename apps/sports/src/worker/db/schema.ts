@@ -168,6 +168,19 @@ export const loginAttempts = sqliteTable('login_attempts', {
   count: integer('count').notNull(),
 });
 
+/** Passkeys enrolled for fingerprint login (migration 0008). Only public keys are stored. */
+export const passkeys = sqliteTable('passkeys', {
+  /** Credential id, base64url. */
+  id: text('id').primaryKey(),
+  /** COSE public key, base64url. */
+  publicKey: text('public_key').notNull(),
+  counter: integer('counter').notNull(),
+  transports: text('transports', { mode: 'json' }).$type<string[]>(),
+  name: text('name').notNull(),
+  createdAt: integer('created_at').notNull(),
+  lastUsedAt: integer('last_used_at'),
+});
+
 export type BodyRow = typeof bodyComposition.$inferSelect;
 export type RaceRow = typeof races.$inferSelect;
 
