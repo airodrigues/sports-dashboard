@@ -92,7 +92,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
             </button>
           </div>
           {error && (
-            <p role="alert" className="mt-3 text-sm text-[#fb7185]">
+            <p role="alert" className="mt-3 text-sm text-bad-ink">
               {error}
             </p>
           )}

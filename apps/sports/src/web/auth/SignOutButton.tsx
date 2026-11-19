@@ -22,7 +22,7 @@ export function SignOutButton() {
         Sair
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-[#fb7185]">
+        <p role="alert" className="text-sm text-bad-ink">
           {error}
         </p>
       )}

@@ -4,7 +4,7 @@ import { daysBetween, localDate } from '../../shared/dates';
 import { getDb } from '../db/client';
 import { settings, syncState } from '../db/schema';
 import type { Env } from '../env';
-import { runOneUnit } from '../sync/runner';
+import { syncAllRecent } from '../sync/runner';
 import { BACKFILL_ORDER } from '../sync/streams';
 
 
@@ -31,4 +31,5 @@ export async function syncStatus(env: Env, now = new Date()): Promise<SyncStatus
 
 export const syncRoutes = new Hono<{ Bindings: Env }>()
   .get('/status', async (c) => c.json(await syncStatus(c.env)))
-  .post('/run', async (c) => c.json(await runOneUnit(c.env, new Date(), fetch, { retryAuth: true })));
+  // Manual sync (the button): every stream's recent data at once; the history advances through the cron.
+  .post('/run', async (c) => c.json({ results: await syncAllRecent(c.env) }));

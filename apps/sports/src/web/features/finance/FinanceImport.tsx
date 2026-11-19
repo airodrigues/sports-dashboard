@@ -158,7 +158,7 @@ export function FinanceImport({ existingRefs, existingAccountRefs = [], onDone }
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-[#fb7185]">
+        <p role="alert" className="text-sm text-bad-ink">
           {error}
         </p>
       )}
@@ -226,7 +226,7 @@ export function FinanceImport({ existingRefs, existingAccountRefs = [], onDone }
       )}
 
       {done && (
-        <p role="status" className="text-sm text-[#5fd393]">
+        <p role="status" className="text-sm text-good-ink">
           {done}
         </p>
       )}

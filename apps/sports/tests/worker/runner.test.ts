@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from '../../src/worker/db/client';
 import { activities, dailyMetrics, garminToken, settings, syncState } from '../../src/worker/db/schema';
-import { runOneUnit } from '../../src/worker/sync/runner';
+import { runOneUnit, syncAllRecent } from '../../src/worker/sync/runner';
 import activitiesFixture from '../fixtures/garmin/activities.json';
 import dailyFixture from '../fixtures/garmin/daily-summaries.json';
 import { fakeJwt, json, mockFetch } from './helpers';
@@ -151,6 +151,47 @@ describe('runOneUnit', () => {
       await runOneUnit(env, new Date(now.getTime() + i * 60_000), f.fn);
       expect(dataCalls(f.calls).filter((c) => c.url.includes('garmin.com')).length).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('syncAllRecent (manual sync)', () => {
+  const db = getDb(env.DB);
+  beforeEach(async () => {
+    await db.delete(activities);
+    await db.delete(dailyMetrics);
+    await db.delete(syncState);
+    await db.delete(garminToken);
+    await db.update(settings).set({ garminAuthError: false }).where(eq(settings.id, 1));
+  });
+
+  it('fetches every stream once, even those not due yet', async () => {
+    const later = new Date(now.getTime() + 3600_000).toISOString();
+    for (const s of ['activities', 'daily', 'sleep', 'hrv', 'body_battery', 'vo2max']) await db.insert(syncState).values({ stream: s, nextDueAt: later });
+    const f = garmin();
+    const res = await syncAllRecent(env, now, f.fn);
+    expect(res.map((r) => r.task)).toEqual(
+      ['activities', 'daily', 'sleep', 'hrv', 'body_battery', 'vo2max'].map((stream) => ({ kind: 'recent', stream })),
+    );
+    const paths = dataCalls(f.calls).map((c) => new URL(c.url).pathname);
+    expect(paths.some((p) => p.startsWith('/sleep-service'))).toBe(true);
+    expect(paths).toHaveLength(6);
+    const states = await db.select().from(syncState);
+    expect(states.every((s) => s.lastRecentAt === now.toISOString())).toBe(true);
+  });
+
+  it('a failing stream does not stop the others', async () => {
+    const f = garmin((u) => (u.pathname.startsWith('/sleep-service') ? new Response('boom', { status: 500 }) : undefined));
+    const res = await syncAllRecent(env, now, f.fn);
+    expect(res.find((r) => r.task.kind === 'recent' && r.task.stream === 'sleep')!.error).toBeTruthy();
+    const [hrv] = await db.select().from(syncState).where(eq(syncState.stream, 'hrv'));
+    expect(hrv!.lastRecentAt).toBe(now.toISOString());
+  });
+
+  it('a rejected key stops at the first call', async () => {
+    const denied = mockFetch(() => new Response('no', { status: 401 }));
+    const res = await syncAllRecent(env, now, denied.fn);
+    expect(res).toHaveLength(1);
+    expect(res[0]!.error).toMatch(/key/i);
   });
 });
 

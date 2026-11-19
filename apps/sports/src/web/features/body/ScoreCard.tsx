@@ -31,7 +31,7 @@ export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean
                 <stop offset="1" stopColor="#e0457b" />
               </linearGradient>
             </defs>
-            <circle cx="65" cy="65" r={R} fill="none" stroke="rgb(255 255 255 / 0.07)" strokeWidth="11" />
+            <circle cx="65" cy="65" r={R} fill="none" stroke="var(--color-track)" strokeWidth="11" />
             <circle
               cx="65"
               cy="65"

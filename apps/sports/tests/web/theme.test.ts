@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(path.resolve(import.meta.dirname, '../../../../packages/ui/src/styles/tokens.css'), 'utf8');
 const theme = css.slice(css.indexOf('@theme'), css.indexOf('}', css.indexOf('@theme')));
 
-function token(name: string): string {
-  const m = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(theme);
+const light = css.slice(css.indexOf("[data-theme='light']"), css.indexOf('}', css.indexOf("[data-theme='light']")));
+
+function token(name: string, block = theme): string {
+  const m = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(block);
   if (!m) throw new Error(`token ${name} not found`);
   return m[1]!;
 }
@@ -58,5 +60,32 @@ describe('Zonas theme tokens', () => {
   it('gates animations behind data-animate and reduced motion', () => {
     expect(css).toContain("[data-animate='on'] .anim-rise");
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^@]*animation: none/);
+  });
+
+  it('defines theme-aware text and track tokens in both themes', () => {
+    for (const name of ['--color-good-ink', '--color-bad-ink', '--color-good-soft']) {
+      expect(contrast(token(name), token('--color-surface'))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(name, light), token('--color-surface', light))).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(theme).toMatch(/--color-track:/);
+    expect(light).toMatch(/--color-track:/);
+  });
+});
+
+describe('Gelo (light) theme', () => {
+  it('uses soft ice grays, never pure white', () => {
+    expect(token('--color-bg', light)).toBe('#e3e8ed');
+    expect(token('--color-surface', light)).toBe('#f3f5f7');
+    expect(token('--color-raised', light)).toBe('#eaeef2');
+    expect(light).not.toMatch(/#fff(fff)?\b/i);
+  });
+
+  it('keeps text readable on the ice surface and background', () => {
+    for (const bg of [token('--color-surface', light), token('--color-bg', light)]) {
+      expect(contrast(token('--color-ink', light), bg)).toBeGreaterThanOrEqual(7);
+      expect(contrast(token('--color-ink-2', light), bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token('--color-ink-3', light), bg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(token('--color-accent', light), bg)).toBeGreaterThanOrEqual(3);
+    }
   });
 });

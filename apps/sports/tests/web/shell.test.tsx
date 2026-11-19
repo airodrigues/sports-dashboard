@@ -23,7 +23,8 @@ describe('AppShell', () => {
     await screen.findByText('home');
     for (const name of ['Painel', 'Composição', 'Provas', 'Configurações']) expect(screen.getAllByRole('link', { name })[0]).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Painel' })[0]).toHaveClass('active');
-  });
+    // Every screen: in the sidebar (wide screens) and in the bottom bar (phones).
+    expect(screen.getAllByRole('button', { name: /Mudar para o tema/ })).toHaveLength(2);  });
 });
 
 describe('SyncPill', () => {

@@ -25,7 +25,7 @@ export function RaceRing({ daysLeft, animate }: { daysLeft: number; animate: boo
             <stop offset="1" stopColor="#e0457b" />
           </linearGradient>
         </defs>
-        <circle cx="85" cy="85" r={R} fill="none" stroke="rgb(255 255 255 / 0.07)" strokeWidth="12" />
+        <circle cx="85" cy="85" r={R} fill="none" stroke="var(--color-track)" strokeWidth="12" />
         <circle
           cx="85"
           cy="85"

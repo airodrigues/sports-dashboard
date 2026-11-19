@@ -191,7 +191,7 @@ export function TodayTile({ wide }: { wide: boolean }) {
               </div>
             ))}
           </dl>
-          <p className={`rounded-xl border px-3.5 py-2.5 text-sm ${w.window ? 'border-good/30 bg-good/10 text-[#a7f3d0]' : 'border-line text-ink-2'}`}>
+          <p className={`rounded-xl border px-3.5 py-2.5 text-sm ${w.window ? 'border-good/30 bg-good/10 text-good-soft' : 'border-line text-ink-2'}`}>
             {w.window ? w.window.summary : 'Nenhuma janela boa nas próximas 24 horas.'}
           </p>
         </div>

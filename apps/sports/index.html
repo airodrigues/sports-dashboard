@@ -9,6 +9,15 @@
     <meta name="apple-mobile-web-app-title" content="Sports" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Sports</title>
+    <!-- Theme before first paint (no dark flash in Gelo). Same key and colors as src/web/lib/theme.ts. -->
+    <script>
+      try {
+        if (localStorage.getItem('sports-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#e3e8ed');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

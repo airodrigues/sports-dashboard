@@ -19,7 +19,7 @@ export function trend(key: MetricKey, d: number | null, digits = 1): 'good' | 'b
   return d * dir > 0 ? 'good' : 'bad';
 }
 
-const TREND_CLASS = { good: 'text-[#5fd393]', bad: 'text-[#fb7185]', flat: 'text-ink-2' } as const;
+const TREND_CLASS = { good: 'text-good-ink', bad: 'text-bad-ink', flat: 'text-ink-2' } as const;
 
 /** A signed change, coloured by whether it is better or worse for that metric (the sign is always shown). */
 export function Delta({ k, from, to, digits = 1, testId }: { k: MetricKey; from: BodyDTO | null | undefined; to: BodyDTO | null | undefined; digits?: number; testId?: string }) {

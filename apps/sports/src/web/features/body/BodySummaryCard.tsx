@@ -14,7 +14,7 @@ const METRICS: { key: Key; label: string; unit: string; dir: -1 | 0 | 1 }[] = [
 
 function deltaClass(d: number | null, dir: -1 | 0 | 1): string {
   if (d === null || dir === 0 || Number(d.toFixed(1)) === 0) return 'text-ink-2';
-  return d * dir > 0 ? 'text-[#5fd393]' : 'text-[#fb7185]';
+  return d * dir > 0 ? 'text-good-ink' : 'text-bad-ink';
 }
 
 const tileClass = 'tile sm:col-span-2 lg:col-span-5 flex flex-col gap-4 p-5 transition-colors hover:border-line-strong';

@@ -34,6 +34,12 @@
   --color-bad: #e5484d;
   --color-calm: #6f9ff5;
 
+  /* Theme-aware text for gains/losses and messages, and the empty track of rings and bars */
+  --color-good-ink: #5fd393;
+  --color-bad-ink: #fb7185;
+  --color-good-soft: #a7f3d0;
+  --color-track: rgb(255 255 255 / 0.07);
+
   /* Spending categories (Financeiro): reference categorical palette, dark steps, validated on --color-surface
      (lightness band, CVD ΔE ≥ 8 adjacent, normal-vision ≥ 15, contrast ≥ 3:1), all 8 slots. cat-other is the neutral. */
   --color-cat1: #3987e5;
@@ -57,16 +63,22 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* "Gelo": the light theme. Soft cool grays instead of pure white. */
 [data-theme='light'] {
   color-scheme: light;
-  --color-bg: #f6f6f7;
-  --color-surface: #ffffff;
-  --color-raised: #f0f0f2;
-  --color-line: rgb(0 0 0 / 0.08);
-  --color-line-strong: rgb(0 0 0 / 0.16);
-  --color-ink: #18181b;
-  --color-ink-2: #52525b;
-  --color-ink-3: #71717a;
+  --color-bg: #e3e8ed;
+  --color-surface: #f3f5f7;
+  --color-raised: #eaeef2;
+  --color-line: rgb(24 32 43 / 0.09);
+  --color-line-strong: rgb(24 32 43 / 0.17);
+  --color-ink: #18202b;
+  --color-ink-2: #475262;
+  --color-ink-3: #5f6a79;
+  --color-accent: #c92f63;
+  --color-good-ink: #15784a;
+  --color-bad-ink: #bf2d4b;
+  --color-good-soft: #116a40;
+  --color-track: rgb(24 32 43 / 0.08);
   --color-cat1: #2a78d6;
   --color-cat2: #eb6834;
   --color-cat3: #1baf7a;
@@ -93,6 +105,14 @@ body {
   background:
     radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.16), transparent 60%),
     radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.18), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+}
+
+[data-theme='light'] body {
+  background:
+    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.08), transparent 60%),
+    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.1), transparent 60%),
     var(--color-bg);
   background-attachment: fixed;
 }

@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TopBar } from '../../src/web/features/topbar/TopBar';
+import { AnalysisFilters } from '../../src/web/features/analysis/AnalysisFilters';
+import { filterNavigation } from '../../src/web/search';
 import { ZoneGradientDefs } from '../../src/web/features/charts';
 import { RaceEstimateGradient } from '../../src/web/features/race/RaceChart';
 import { efDot } from '../../src/web/features/evolution/TrainingEvolution';
@@ -267,11 +269,13 @@ describe('TopBar', () => {
     vi.stubGlobal('fetch', () => new Promise(() => {}));
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <TopBar overview={undefined} period="30d" sport="all" onPeriod={() => {}} onSport={() => {}} />
+        <TopBar overview={undefined} />
       </QueryClientProvider>,
     );
     expect(screen.getByText('quarta-feira, 18 de novembro')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toHaveTextContent('Sincronizar');
+    // The period and sport filters live with the analysis they filter, not in the header.
+    expect(screen.queryByRole('radiogroup', { name: 'Período' })).not.toBeInTheDocument();
   });
 
   it('shows the sync status in the header for screens without the sidebar', () => {
@@ -279,10 +283,31 @@ describe('TopBar', () => {
     const sync = { authError: false, keyExpiresOn: null, streams: [{ stream: 'daily', backfillDone: false, progressPct: 8, lastRecentAt: '2026-11-18T21:51:00Z', lastError: null }] };
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <TopBar overview={{ sync, today: '2026-11-18' } as unknown as OverviewDTO} period="30d" sport="all" onPeriod={() => {}} onSport={() => {}} />
+        <TopBar overview={{ sync, today: '2026-11-18' } as unknown as OverviewDTO} />
       </QueryClientProvider>,
     );
     expect(screen.getByText(/Sincronizado às 18:51, histórico 8%/)).toBeInTheDocument();
+  });
+});
+
+describe('analysis filters', () => {
+  it('head the analysis section and report period and sport changes', () => {
+    const onPeriod = vi.fn();
+    const onSport = vi.fn();
+    render(<AnalysisFilters period="30d" sport="all" onPeriod={onPeriod} onSport={onSport} />);
+    expect(screen.getByRole('heading', { name: 'Análise dos treinos' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: '1A' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Corrida' }));
+    expect(onPeriod).toHaveBeenCalledWith('1y');
+    expect(onSport).toHaveBeenCalledWith('running');
+  });
+});
+
+describe('changing a dashboard filter', () => {
+  it('keeps the scroll where the filter is and the period/sport not touched', () => {
+    const nav = filterNavigation({ period: '7d' });
+    expect(nav).toMatchObject({ replace: true, resetScroll: false });
+    expect(nav.search({ period: '30d', sport: 'running' })).toEqual({ period: '7d', sport: 'running' });
   });
 });
 

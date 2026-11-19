@@ -3,6 +3,7 @@ import { Flag, HeartPulse, LayoutGrid, Scale, Settings, Wallet } from 'lucide-re
 import type { ReactNode } from 'react';
 import type { SyncStatusDTO } from '../../shared/api-types';
 import { useOverview } from '../api';
+import { ThemeToggle } from '../features/settings/ThemeChoice';
 
 const NAV = [
   { to: '/', label: 'Painel', Icon: LayoutGrid },
@@ -56,6 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HeartPulse size={18} color="#fff" />
           </span>
           Sports
+          <ThemeToggle className="ml-auto" />
         </div>
         <nav aria-label="Seções" className="flex flex-col gap-1">
           {NAV.map(({ to, label, Icon }) => (
@@ -79,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Seções"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {NAV.map(({ to, label, Icon }) => (
           <Link
@@ -92,6 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {label}
           </Link>
         ))}
+        <ThemeToggle variant="bar" />
       </nav>
     </div>
   );

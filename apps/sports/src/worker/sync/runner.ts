@@ -119,17 +119,15 @@ export interface RunOptions {
   retryAuth?: boolean;
 }
 
-/**
- * One unit of sync work per invocation (spec §8.2). A rejected key halts Garmin calls; it is
- * retried on the first cron run of each hour (minute < 15) or on manual sync.
- */
-export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: typeof fetch = fetch, opts: RunOptions = {}): Promise<RunResult> {
+const KEY_REJECTED = 'Garmin API key rejected';
+
+/** Loads settings and, when the key was rejected before, retries it if allowed. */
+async function prepare(env: Env, now: Date, fetchImpl: typeof fetch, retry: boolean) {
   const db = getDb(env.DB);
   const [cfg] = await db.select().from(settings).where(eq(settings.id, 1));
   const floor = addDays(localDate(now), -365 * (cfg?.backfillDailyYears ?? 2));
   let authError = cfg?.garminAuthError ?? false;
-
-  if (authError && (opts.retryAuth || now.getUTCMinutes() < 15)) {
+  if (authError && retry) {
     try {
       await getToken(db, env, fetchImpl, now, true);
       authError = false;
@@ -138,18 +136,26 @@ export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: ty
       /* still rejected */
     }
   }
-
   const states = await loadStates(db);
-  const task = pickTask(states, now, floor, authError);
   const garmin = createGarminClient(db, env, fetchImpl, () => now);
+  return { db, floor, authError, states, garmin, hadAuthError: cfg?.garminAuthError ?? false };
+}
+
+type Ctx = Awaited<ReturnType<typeof prepare>>;
+
+async function runTask(ctx: Ctx, task: SyncTask, now: Date, fetchImpl: typeof fetch): Promise<RunResult> {
+  const { db, garmin, floor, states } = ctx;
   try {
     const written = await execute(db, garmin, task, now, floor, fetchImpl, states);
-    if (task.kind !== 'activity_weather' && cfg?.garminAuthError) await db.update(settings).set({ garminAuthError: false }).where(eq(settings.id, 1));
+    if (task.kind !== 'activity_weather' && ctx.hadAuthError) {
+      await db.update(settings).set({ garminAuthError: false }).where(eq(settings.id, 1));
+      ctx.hadAuthError = false;
+    }
     return { task, written };
   } catch (e) {
     if (e instanceof GarminAuthError) {
       await db.update(settings).set({ garminAuthError: true }).where(eq(settings.id, 1));
-      return { task, written: 0, error: 'Garmin API key rejected' };
+      return { task, written: 0, error: KEY_REJECTED };
     }
     // Never persist raw errors: DB driver messages can include bound parameters (tokens).
     const message = e instanceof GarminHttpError ? e.message : 'Erro interno ao sincronizar';
@@ -164,4 +170,30 @@ export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: ty
     }
     return { task, written: 0, error: message };
   }
+}
+
+/**
+ * One unit of sync work per invocation (spec §8.2). A rejected key halts Garmin calls; it is
+ * retried on the first cron run of each hour (minute < 15) or on manual sync.
+ */
+export async function runOneUnit(env: Env, now: Date = new Date(), fetchImpl: typeof fetch = fetch, opts: RunOptions = {}): Promise<RunResult> {
+  const ctx = await prepare(env, now, fetchImpl, Boolean(opts.retryAuth) || now.getUTCMinutes() < 15);
+  const task = pickTask(ctx.states, now, ctx.floor, ctx.authError);
+  return runTask(ctx, task, now, fetchImpl);
+}
+
+/**
+ * Manual sync: refreshes the recent window of every stream in one call, due or not
+ * (the history keeps advancing through the cron). Stops at a rejected key.
+ */
+export async function syncAllRecent(env: Env, now: Date = new Date(), fetchImpl: typeof fetch = fetch): Promise<RunResult[]> {
+  const ctx = await prepare(env, now, fetchImpl, true);
+  if (ctx.authError) return [{ task: { kind: 'activity_weather' }, written: 0, error: KEY_REJECTED }];
+  const results: RunResult[] = [];
+  for (const stream of BACKFILL_ORDER) {
+    const r = await runTask(ctx, { kind: 'recent', stream }, now, fetchImpl);
+    results.push(r);
+    if (r.error === KEY_REJECTED) break;
+  }
+  return results;
 }

@@ -8,6 +8,7 @@ import { formatPace, paceFromTarget } from '../../shared/format';
 import { useAnalysis, useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody, useFinance } from '../api';
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
+import { AnalysisFilters } from '../features/analysis/AnalysisFilters';
 import { BodyForm } from '../features/body/BodyForm';
 import { BodyData } from '../features/body/BodyData';
 import { BodyKpis } from '../features/body/BodyKpis';
@@ -24,6 +25,7 @@ import { SinceCard } from '../features/body/SinceCard';
 import { shortDay } from '../features/body/shared';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { FinanceImport } from '../features/finance/FinanceImport';
+import { ThemeChoice } from '../features/settings/ThemeChoice';
 import { FinanceView } from '../features/finance/FinanceView';
 import { AccountView } from '../features/finance/AccountView';
 import { FinanceOverview } from '../features/finance/FinanceOverview';
@@ -38,7 +40,7 @@ import { TodayTile, WeatherSection } from '../features/weather/Weather';
 import { SignOutButton } from '../auth/SignOutButton';
 import { usePageFirstLoad } from '../lib/motion';
 import { formatDuration, formatNumber } from '../lib/ui-format';
-import type { DashboardSearch } from '../search';
+import { type DashboardSearch, filterNavigation } from '../search';
 
 const nowLocal = () => {
   const d = new Date();
@@ -50,7 +52,7 @@ export function DashboardPage() {
   const navigate = useNavigate({ from: '/' });
   const q = useOverview();
   const o = q.data;
-  const set = (patch: Partial<DashboardSearch>) => navigate({ search: (s: DashboardSearch) => ({ ...s, ...patch }), replace: true });
+  const set = (patch: Partial<DashboardSearch>) => navigate(filterNavigation(patch));
   const animate = usePageFirstLoad('dashboard', o !== undefined);
   const rhr = o?.vitals.restingHr.value;
   useEffect(() => {
@@ -63,7 +65,7 @@ export function DashboardPage() {
   }, [rhr]);
   return (
     <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
-      <TopBar overview={o} period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
+      <TopBar overview={o} />
       {q.isError && !o && <p className="text-sm text-ink-2">{(q.error as Error).message}</p>}
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {o ? (
@@ -80,8 +82,9 @@ export function DashboardPage() {
             <Skeleton className="h-80 sm:col-span-2 lg:col-span-5" />
           </>
         )}
-        <Analysis period={search.period} sport={search.sport} />
         <WeatherSection />
+        <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
+        <Analysis period={search.period} sport={search.sport} />
         <Activities period={search.period} sport={search.sport} />
       </div>
     </div>
@@ -323,6 +326,10 @@ export function SettingsPage() {
         <Button onClick={() => save.mutate({ body: { ...current, garminKeyExpiresOn: expires || null } })} className="self-start">
           Salvar validade
         </Button>
+      </Tile>
+      <Tile className="lg:col-span-6" title="Aparência">
+        <p className="text-sm text-ink-2">Escolha o tema deste aparelho. Gelo é o tema claro, em cinza suave.</p>
+        <ThemeChoice />
       </Tile>
       <Tile className="lg:col-span-6" title="Sessão">
         <p className="text-sm text-ink-2">Sair encerra a sessão neste aparelho e apaga os dados guardados nele. Para trocar a senha, rode `pnpm set-password` no computador.</p>

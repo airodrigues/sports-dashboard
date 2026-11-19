@@ -54,7 +54,7 @@ export function RaceCard({ race }: { race: RaceCardDTO }) {
           'Faça um treino forte de 5 km ou mais para gerar a estimativa.'
         ) : gap <= 0 ? (
           <>
-            <span className="mr-1 inline-flex items-center gap-1.5 rounded-[10px] bg-good/15 px-2.5 py-1 font-semibold text-[#5fd393]">
+            <span className="mr-1 inline-flex items-center gap-1.5 rounded-[10px] bg-good/15 px-2.5 py-1 font-semibold text-good-ink">
               <TrendingUp size={14} aria-hidden />
               No ritmo do alvo, com {formatDuration(-gap)} de folga.
             </span>

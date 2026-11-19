@@ -42,7 +42,7 @@ export function VolumeChart({ data, height = 220 }: { data: WeekVolume[]; height
             <XAxis dataKey="weekStart" tickFormatter={shortDate} {...axisProps} interval="preserveStartEnd" minTickGap={16} />
             <YAxis width={36} {...axisProps} tickFormatter={(v: number) => formatNumber(v, 0)} />
             <Tooltip
-              cursor={{ fill: 'rgb(255 255 255 / 0.04)' }}
+              cursor={{ fill: 'var(--color-track)' }}
               content={<ChartTooltip format={(v) => `${formatNumber(v, 1)} km`} labelFormat={(w) => `Semana de ${shortDate(String(w))}`} />}
             />
             {shown.map((s, i) => (
