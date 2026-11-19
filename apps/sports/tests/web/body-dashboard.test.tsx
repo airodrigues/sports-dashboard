@@ -1,7 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { BodyDTO } from '../../src/shared/api-types';
+import { BodyData } from '../../src/web/features/body/BodyData';
 import { BodyKpis } from '../../src/web/features/body/BodyKpis';
+import { BodyVsTraining } from '../../src/web/features/body/BodyVsTraining';
+import { ReferenceRanges } from '../../src/web/features/body/ReferenceRanges';
+import { Segments } from '../../src/web/features/body/Segments';
+import { YearByYear } from '../../src/web/features/body/YearByYear';
 import { ComparisonTable } from '../../src/web/features/body/ComparisonTable';
 import { RecompositionChart } from '../../src/web/features/body/RecompositionChart';
 import { ScoreCard } from '../../src/web/features/body/ScoreCard';
@@ -71,5 +76,61 @@ describe('RecompositionChart', () => {
   it('renders one area group per period without gaps over 60 days', () => {
     render(<RecompositionChart rows={history} />);
     expect(screen.getAllByTestId('recomp-seg')).toHaveLength(4); // 2020-11 | 2021-02 (89 days) | 2026-08 | 2026-11 (84 days)
+  });
+});
+
+describe('BodyVsTraining', () => {
+  it('shows the computed sentence when the pattern is clear', () => {
+    const add = (iso: string, d: number) => new Date(Date.parse(`${iso}:00Z`) + d * 864e5).toISOString().slice(0, 16);
+    const mondays = Array.from({ length: 13 }, (_, i) => add('2026-08-17T07:00', i * 7));
+    let fat = 12;
+    const rows = mondays.map((m, i) => {
+      const r = b(m, { fatPct: Number(fat.toFixed(2)) });
+      fat += i % 2 ? 0.2 : -0.3;
+      return r;
+    });
+    const weeks = mondays.slice(0, 12).map((m, i) => ({ weekStart: m.slice(0, 10), running: i % 2 ? 20 : 80 }));
+    render(<BodyVsTraining rows={rows} weeks={weeks} now={new Date('2026-11-18T12:00:00Z')} />);
+    expect(screen.getByText('Nos períodos com mais km por semana, sua gordura tende a cair.')).toBeInTheDocument();
+  });
+});
+
+describe('Segments', () => {
+  const seg = (kg: number) => ({ kg, pct: 121.6, label: 'Alto' });
+  it('is hidden when the latest measurement has no segments', () => {
+    const { container } = render(<Segments rows={[b('2026-11-13T08:10')]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it('shows the right/left balance', () => {
+    const extras = { ranges: {}, muscleSegments: { rightArm: seg(3.8), leftArm: seg(3.8), trunk: seg(28.2), rightLeg: seg(10.6), leftLeg: seg(10.6) }, fatSegments: { trunk: { kg: 3.8, pct: 90, label: 'Padrão' } } };
+    render(<Segments rows={[b('2026-11-13T08:10', { extras })]} />);
+    expect(screen.getAllByText('equilíbrio D/E 100%')).toHaveLength(2);
+  });
+});
+
+describe('YearByYear', () => {
+  it('lists one row per year', () => {
+    render(<YearByYear rows={history} />);
+    expect(screen.getAllByRole('row')).toHaveLength(1 + 3); // header + 2020, 2021, 2026
+  });
+});
+
+describe('ReferenceRanges', () => {
+  it('lists only metrics that have a range in the latest measurement', () => {
+    const extras = { ranges: { weightKg: [56, 75.7] as [number, number], boneKg: [3.2, 4] as [number, number] } };
+    render(<ReferenceRanges rows={[b('2026-11-13T08:10', { boneKg: 4.3, extras })]} />);
+    expect(screen.getByText('Peso')).toBeInTheDocument();
+    expect(screen.getByText('Massa óssea')).toBeInTheDocument();
+    expect(screen.queryByText('Massa muscular')).not.toBeInTheDocument();
+  });
+});
+
+describe('BodyData', () => {
+  it('shows the latest 20 and "Ver todas" reveals the rest', () => {
+    const many = Array.from({ length: 25 }, (_, i) => b(`2026-0${(i % 9) + 1}-${String(i + 1).padStart(2, '0')}T07:00`));
+    render(<BodyData rows={many} onEdit={() => {}} onDelete={() => {}} />);
+    expect(screen.getAllByRole('button', { name: 'Editar medição' })).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver todas (25)' }));
+    expect(screen.getAllByRole('button', { name: 'Editar medição' })).toHaveLength(25);
   });
 });

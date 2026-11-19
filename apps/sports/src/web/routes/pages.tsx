@@ -5,11 +5,16 @@ import { useEffect, useMemo, useState } from 'react';
 import type { BodyDTO, RaceDTO } from '../../shared/api-types';
 import { localDate } from '../../shared/dates';
 import { formatPace, paceFromTarget } from '../../shared/format';
-import { useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody } from '../api';
+import { useAnalysis, useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody } from '../api';
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
-import { BodyForm, BODY_FIELDS } from '../features/body/BodyForm';
+import { BodyForm } from '../features/body/BodyForm';
+import { BodyData } from '../features/body/BodyData';
 import { BodyKpis } from '../features/body/BodyKpis';
+import { BodyVsTraining } from '../features/body/BodyVsTraining';
+import { ReferenceRanges } from '../features/body/ReferenceRanges';
+import { Segments } from '../features/body/Segments';
+import { YearByYear } from '../features/body/YearByYear';
 import { BodySummaryCard } from '../features/body/BodySummaryCard';
 import { ComparisonTable } from '../features/body/ComparisonTable';
 import { FitdaysImport } from '../features/body/FitdaysImport';
@@ -77,60 +82,14 @@ export function DashboardPage() {
   );
 }
 
-function BodyHistory({ rows, onEdit }: { rows: BodyDTO[]; onEdit: (r: BodyDTO) => void }) {
-  const del = useDeleteBody();
-  const cols = BODY_FIELDS.slice(0, 5);
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
-        <thead className="text-xs text-ink-3">
-          <tr>
-            <th className="py-2 text-left font-normal">Data</th>
-            {cols.map((c) => (
-              <th key={c.key} className="py-2 text-right font-normal">
-                {c.label}
-              </th>
-            ))}
-            <th>
-              <span className="sr-only">Ações</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id} className="border-t border-line">
-              <td className="numeral py-2">{r.measuredAt.replace('T', ' ').slice(0, 16)}</td>
-              {cols.map((c) => (
-                <td key={c.key} className="numeral py-2 text-right">
-                  {formatNumber(r[c.key], 1)}
-                </td>
-              ))}
-              <td className="py-1 text-right whitespace-nowrap">
-                <button aria-label="Editar medição" onClick={() => onEdit(r)} className="inline-grid size-11 place-items-center rounded-full text-ink-2 hover:bg-raised">
-                  <Pencil size={15} />
-                </button>
-                <button
-                  aria-label="Excluir medição"
-                  onClick={() => confirm('Excluir esta medição?') && del.mutate({ id: r.id })}
-                  className="inline-grid size-11 place-items-center rounded-full text-ink-2 hover:bg-raised"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export function BodyPage() {
   const list = useBody();
   const rows = useMemo(() => [...(list.data ?? [])].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt)), [list.data]);
   const animate = usePageFirstLoad('body', list.data !== undefined);
   const create = useCreateBody();
   const update = useUpdateBody();
+  const del = useDeleteBody();
+  const running = useAnalysis('1y', 'running').data?.volume ?? [];
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<BodyDTO | null>(null);
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
@@ -164,9 +123,13 @@ export function BodyPage() {
           <BodyKpis rows={rows} />
           <RecompositionChart rows={rows} />
           <ComparisonTable rows={rows} />
+          <BodyVsTraining rows={rows} weeks={running} />
+          <Segments rows={rows} />
+          <YearByYear rows={rows} />
+          <ReferenceRanges rows={rows} />
           <Tile id="dados" className="scroll-mt-6 sm:col-span-2 lg:col-span-12" title="Dados">
             <FitdaysImport existing={rows} />
-            {rows.length ? <BodyHistory rows={[...rows].reverse()} onEdit={(r) => openForm(r)} /> : <p className="text-sm text-ink-2">Nenhuma medição ainda.</p>}
+            <BodyData rows={rows} onEdit={(r) => openForm(r)} onDelete={(r) => confirm('Excluir esta medição?') && del.mutate({ id: r.id })} />
           </Tile>
         </div>
       )}
