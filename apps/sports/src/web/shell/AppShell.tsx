@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Flag, HeartPulse, LayoutGrid, Scale, Settings } from 'lucide-react';
+import { Flag, HeartPulse, LayoutGrid, Scale, Settings, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { SyncStatusDTO } from '../../shared/api-types';
 import { useOverview } from '../api';
@@ -8,6 +8,7 @@ const NAV = [
   { to: '/', label: 'Painel', Icon: LayoutGrid },
   { to: '/composicao', label: 'Composição', Icon: Scale },
   { to: '/provas', label: 'Provas', Icon: Flag },
+  { to: '/financeiro', label: 'Financeiro', Icon: Wallet },
   { to: '/config', label: 'Configurações', Icon: Settings },
 ] as const;
 
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Seções"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {NAV.map(({ to, label, Icon }) => (
           <Link

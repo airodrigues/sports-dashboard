@@ -5,7 +5,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { persister, queryClient } from './query';
-import { BodyPage, DashboardPage, RacesPage, SettingsPage } from './routes/pages';
+import { BodyPage, DashboardPage, FinancePage, RacesPage, SettingsPage } from './routes/pages';
 import { validateDashboardSearch } from './search';
 import { AuthGate } from './auth/AuthGate';
 import { AppShell } from './shell/AppShell';
@@ -58,6 +58,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: DashboardPage, validateSearch: validateDashboardSearch }),
   createRoute({ getParentRoute: () => rootRoute, path: '/composicao', component: BodyPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/provas', component: RacesPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/financeiro', component: FinancePage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/config', component: SettingsPage }),
 ]);
 

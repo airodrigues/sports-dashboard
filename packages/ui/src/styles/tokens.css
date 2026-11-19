@@ -34,6 +34,16 @@
   --color-bad: #e5484d;
   --color-calm: #6f9ff5;
 
+  /* Spending categories (Financeiro): reference categorical palette, dark steps, validated on --color-surface
+     (lightness band, CVD ΔE ≥ 8 adjacent, normal-vision ≥ 15, contrast ≥ 3:1). Slot 7 is the neutral "Outras". */
+  --color-cat1: #3987e5;
+  --color-cat2: #d95926;
+  --color-cat3: #199e70;
+  --color-cat4: #c98500;
+  --color-cat5: #d55181;
+  --color-cat6: #0ca30c;
+  --color-cat-other: #8e8e9a;
+
   --radius-tile: 20px;
   --radius-control: 12px;
 }
@@ -54,6 +64,12 @@
   --color-ink: #18181b;
   --color-ink-2: #52525b;
   --color-ink-3: #71717a;
+  --color-cat1: #2a78d6;
+  --color-cat2: #eb6834;
+  --color-cat3: #1baf7a;
+  --color-cat4: #eda100;
+  --color-cat5: #e87ba4;
+  --color-cat6: #008300;
 }
 
 html,

@@ -168,3 +168,44 @@ export const loginAttempts = sqliteTable('login_attempts', {
 
 export type BodyRow = typeof bodyComposition.$inferSelect;
 export type RaceRow = typeof races.$inferSelect;
+
+// Financeiro (migrations 0005-0006): one statement per month (one card), its entries, and investment balances.
+export const financeStatements = sqliteTable('finance_statements', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  card: text('card').notNull(),
+  ref: text('ref').notNull(),
+  dueDate: text('due_date').notNull(),
+  closingDate: text('closing_date'),
+  total: real('total').notNull(),
+  prevTotal: real('prev_total'),
+  financed: real('financed'),
+  limitTotal: real('limit_total'),
+  limitAvailable: real('limit_available'),
+  nextInstallments: real('next_installments'),
+  otherInstallments: real('other_installments'),
+  importedAt: text('imported_at').notNull(),
+}, (t) => [uniqueIndex('finance_statements_ref_uq').on(t.ref)]);
+
+export const financeEntries = sqliteTable('finance_entries', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  statementId: integer('statement_id').notNull().references(() => financeStatements.id, { onDelete: 'cascade' }),
+  kind: text('kind', { enum: ['purchase', 'iof', 'payment'] }).notNull(),
+  date: text('date').notNull(),
+  description: text('description').notNull(),
+  merchant: text('merchant'),
+  segment: text('segment'),
+  category: text('category'),
+  installmentN: integer('installment_n'),
+  installmentTotal: integer('installment_total'),
+  amount: real('amount').notNull(),
+  amountUsd: real('amount_usd'),
+}, (t) => [index('finance_entries_statement_idx').on(t.statementId)]);
+
+export const financeBalances = sqliteTable('finance_balances', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  kind: text('kind', { enum: ['balance', 'yield'] }).notNull(),
+  account: text('account').notNull(),
+  date: text('date').notNull(),
+  startDate: text('start_date'),
+  amount: real('amount').notNull(),
+}, (t) => [uniqueIndex('finance_balances_kind_account_date_uq').on(t.kind, t.account, t.date)]);

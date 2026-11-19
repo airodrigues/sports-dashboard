@@ -13,6 +13,7 @@ import type {
   SportFilter,
   WeatherDTO,
 } from '../shared/api-types';
+import type { FinanceDTO } from '../shared/finance/types';
 import { notifyUnauthorized } from './auth/session';
 
 export class ApiError extends Error {
@@ -58,6 +59,7 @@ export const useActivity = (id: number | null) =>
   useQuery({ queryKey: ['activity', id], queryFn: () => request<ActivityDetailDTO>(`/api/activities/${id}`), enabled: id !== null });
 
 export const useBody = () => useQuery({ queryKey: ['body'], queryFn: () => request<BodyDTO[]>('/api/body') });
+export const useFinance = () => useQuery({ queryKey: ['finance'], queryFn: () => request<FinanceDTO>('/api/finance') });
 export const useRaces = () => useQuery({ queryKey: ['races'], queryFn: () => request<RaceDTO[]>('/api/races') });
 export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: () => request<SettingsDTO>('/api/settings') });
 

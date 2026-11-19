@@ -1,11 +1,11 @@
 import { Button, Field, Sheet, Skeleton, Tile } from '@hub/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BodyDTO, RaceDTO } from '../../shared/api-types';
 import { localDate } from '../../shared/dates';
 import { formatPace, paceFromTarget } from '../../shared/format';
-import { useAnalysis, useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody } from '../api';
+import { useAnalysis, useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRace, useGeocode, useOverview, useRaces, useSaveSettings, useSettings, useUpdateBody, useBody, useFinance } from '../api';
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
 import { BodyForm } from '../features/body/BodyForm';
@@ -23,6 +23,8 @@ import { ScoreCard } from '../features/body/ScoreCard';
 import { SinceCard } from '../features/body/SinceCard';
 import { shortDay } from '../features/body/shared';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
+import { FinanceImport } from '../features/finance/FinanceImport';
+import { FinanceView } from '../features/finance/FinanceView';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
@@ -174,6 +176,57 @@ function RaceRow({ r, onEdit }: { r: RaceDTO; onEdit: (r: RaceDTO) => void }) {
       </button>
       </div>
     </li>
+  );
+}
+
+export function FinancePage() {
+  const finance = useFinance();
+  const animate = usePageFirstLoad('finance', finance.data !== undefined);
+  const [importOpen, setImportOpen] = useState(false);
+  const refs = finance.data?.statements.map((s) => s.ref) ?? [];
+  const empty = finance.data !== undefined && finance.data.statements.length === 0;
+  // The first import happens in the inline tile: keep it mounted after statements arrive, so a
+  // "stopped halfway" message (or the success note) does not vanish with it.
+  const firstImport = useRef(false);
+  if (empty) firstImport.current = true;
+  const inline = firstImport.current;
+  return (
+    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.03em] sm:text-[44px]">Financeiro</h1>
+          <p className="mt-2 text-sm text-ink-2">
+            {finance.data && refs.length
+              ? `${refs.length} ${refs.length === 1 ? 'fatura' : 'faturas'} do cartão, importadas do CSV mensal`
+              : 'Cartão de crédito e investimentos, a partir do CSV mensal.'}
+          </p>
+        </div>
+        {!inline && (
+          <Button variant="ghost" onClick={() => setImportOpen(true)}>
+            Importar CSV
+          </Button>
+        )}
+      </header>
+      {finance.isError && !finance.data ? (
+        <p role="alert" className="text-sm text-warn">
+          Não foi possível carregar o Financeiro. Verifique a conexão e recarregue.
+        </p>
+      ) : !finance.data ? (
+        <Skeleton className="h-64" />
+      ) : (
+        <>
+          <FinanceView data={finance.data} />
+          {inline && (
+            <Tile title="Importar">
+              <FinanceImport existingRefs={refs} />
+            </Tile>
+          )}
+        </>
+      )}
+      <Sheet open={importOpen} onOpenChange={setImportOpen} title="Importar CSV" description="O CSV mensal no formato financeiro v1. Uma fatura já importada é substituída.">
+        <FinanceImport existingRefs={refs} />
+      </Sheet>
+    </div>
   );
 }
 

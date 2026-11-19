@@ -5,6 +5,7 @@ import { activityRoutes } from './routes/activities';
 import { analysisRoutes } from './routes/analysis';
 import { loginRoutes, sessionRoutes } from './routes/auth';
 import { crudRoutes } from './routes/crud';
+import { financeRoutes } from './routes/finance';
 import { overviewRoutes } from './routes/overview';
 import { syncRoutes } from './routes/sync';
 import { weatherRoutes } from './routes/weather';
@@ -24,6 +25,7 @@ app.route('/api', overviewRoutes);
 app.route('/api', analysisRoutes);
 app.route('/api', activityRoutes);
 app.route('/api', crudRoutes);
+app.route('/api', financeRoutes);
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {
   console.error(err);

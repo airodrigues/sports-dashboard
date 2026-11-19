@@ -58,6 +58,8 @@ describe('login gate', () => {
 
   it('blocks the API without a session and keeps health public', async () => {
     expect((await call('/api/overview')).status).toBe(401);
+    expect((await call('/api/finance')).status).toBe(401);
+    expect((await call('/api/finance/statements', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status).toBe(401);
     expect((await call('/api/health')).status).toBe(200);
   });
 

@@ -36,6 +36,20 @@
       "when": 1795046024437,
       "tag": "0004_body_fitdays",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795050067089,
+      "tag": "0005_finance",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795051397183,
+      "tag": "0006_finance_ref_unique",
+      "breakpoints": true
     }
   ]
 }
