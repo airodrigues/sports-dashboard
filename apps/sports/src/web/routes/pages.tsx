@@ -188,6 +188,8 @@ export function FinancePage() {
   const animate = usePageFirstLoad('finance', finance.data !== undefined);
   const [importOpen, setImportOpen] = useState(false);
   const [tab, setTab] = useState<'overview' | 'card' | 'account' | 'panorama'>('overview');
+  // One month for every tab: going back in one tab is seen in the others.
+  const [month, setMonth] = useState<string | null>(null);
   const refs = finance.data?.statements.map((s) => s.ref) ?? [];
   const accountRefs = finance.data?.accountMonths.map((m) => m.ref) ?? [];
   const empty = finance.data !== undefined && refs.length === 0 && accountRefs.length === 0;
@@ -234,9 +236,9 @@ export function FinancePage() {
               ]}
             />
           )}
-          {tab === 'overview' && <FinanceOverview data={finance.data} />}
-          {tab === 'card' && <FinanceView data={finance.data} />}
-          {tab === 'account' && <AccountView months={finance.data.accountMonths} colorOf={colorsFor(finance.data)} />}
+          {tab === 'overview' && <FinanceOverview data={finance.data} month={month} onMonth={setMonth} />}
+          {tab === 'card' && <FinanceView data={finance.data} month={month} onMonth={setMonth} />}
+          {tab === 'account' && <AccountView months={finance.data.accountMonths} colorOf={colorsFor(finance.data)} month={month} onMonth={setMonth} />}
           {tab === 'panorama' && <FinancePanorama data={finance.data} />}
           {inline && (
             <Tile title="Importar">

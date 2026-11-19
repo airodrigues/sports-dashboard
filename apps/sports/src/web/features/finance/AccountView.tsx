@@ -7,7 +7,7 @@ import { request } from '../../api';
 import { formatBRL, monthLabel, shortDayBR, shortMonth } from '../../lib/ui-format';
 import { CategoryRanking } from './CategoryRanking';
 import { MonthNav } from './MonthNav';
-import { colorsFor, Dot } from './shared';
+import { colorsFor, Dot, pickRef, type MonthProps } from './shared';
 
 const NATURE: Record<AccountNature, { label: string; className: string }> = {
   income: { label: 'receita', className: 'bg-good/15 text-good' },
@@ -16,9 +16,11 @@ const NATURE: Record<AccountNature, { label: string; className: string }> = {
 };
 
 /** The checking account month by month: spending by category, income, and every movement with its nature. */
-export function AccountView({ months, colorOf: shared }: { months: AccountMonth[]; colorOf?: (c: string) => string }) {
+export function AccountView({ months, colorOf: shared, month, onMonth }: { months: AccountMonth[]; colorOf?: (c: string) => string } & MonthProps) {
   const sorted = useMemo(() => [...months].sort((a, b) => a.ref.localeCompare(b.ref)), [months]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
+  const picked = month !== undefined ? month : local;
+  const setPicked = onMonth ?? setLocal;
   const own = useMemo(() => colorsFor({ statements: [], accountMonths: sorted }), [sorted]);
   const colorOf = shared ?? own;
   const qc = useQueryClient();
@@ -32,7 +34,7 @@ export function AccountView({ months, colorOf: shared }: { months: AccountMonth[
     );
   }
 
-  const ref = picked && sorted.some((m) => m.ref === picked) ? picked : sorted.at(-1)!.ref;
+  const ref = pickRef(sorted.map((m) => m.ref), picked, sorted.at(-1)!.ref);
   const m = sorted.find((x) => x.ref === ref)!;
   const inflow = m.entries.filter((e) => e.amount > 0).reduce((t, e) => t + e.amount, 0);
   const outflow = -m.entries.filter((e) => e.amount < 0).reduce((t, e) => t + e.amount, 0);

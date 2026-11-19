@@ -5,7 +5,7 @@ import type { FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortMonth } from '../../lib/ui-format';
 import { InvestmentsKpi } from './Kpis';
 import { MonthNav } from './MonthNav';
-import { colorsFor, Dot, pct } from './shared';
+import { colorsFor, Dot, pct, pickRef, type MonthProps } from './shared';
 
 const KPI = 'sm:col-span-1 lg:col-span-3';
 /** Sources are not categories: neutral tones, so a category colour never means "card" or "account". */
@@ -72,9 +72,11 @@ function CashflowChart({ months, selected, onSelect }: { months: CashflowMonth[]
 }
 
 /** The whole month: income, spending (card + account), what was left, how much went to investments. */
-export function FinanceOverview({ data }: { data: FinanceDTO }) {
+export function FinanceOverview({ data, month: shared, onMonth }: { data: FinanceDTO } & MonthProps) {
   const flow = useMemo(() => cashflow(data.statements, data.accountMonths), [data.statements, data.accountMonths]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
+  const picked = shared !== undefined ? shared : local;
+  const setPicked = onMonth ?? setLocal;
   if (flow.length === 0) {
     return (
       <Tile title="Nada importado ainda">
@@ -85,7 +87,7 @@ export function FinanceOverview({ data }: { data: FinanceDTO }) {
   // Opens on the last month already over (the current one has the bill but not the salary yet; a bill due
   // next month may already be imported), preferring one with both the bill and the account.
   const past = flow.filter((x) => x.ref < thisMonth());
-  const ref = picked && flow.some((m) => m.ref === picked) ? picked : (past.filter((x) => x.missing === null).at(-1) ?? past.at(-1) ?? flow.at(-1)!).ref;
+  const ref = pickRef(flow.map((m) => m.ref), picked, (past.filter((x) => x.missing === null).at(-1) ?? past.at(-1) ?? flow.at(-1)!).ref);
   const m = flow.find((x) => x.ref === ref)!;
   const month = data.accountMonths.find((x) => x.ref === ref);
   const statement = data.statements.find((x) => x.ref === ref);

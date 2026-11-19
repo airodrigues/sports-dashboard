@@ -18,13 +18,15 @@ import { CategoryRanking } from './CategoryRanking';
 import { FixedCharges, Installments, LimitCard, PaidInstallments } from './Details';
 import { CommitmentKpi, CompositionKpi, TotalKpi } from './Kpis';
 import { MonthlyChart } from './MonthlyChart';
-import { colorsFor } from './shared';
+import { colorsFor, pickRef, type MonthProps } from './shared';
 import { Transactions } from './Transactions';
 
 /** The whole Financeiro dashboard for the data given; opens on the latest statement. */
-export function FinanceView({ data }: { data: FinanceDTO }) {
+export function FinanceView({ data, month, onMonth }: { data: FinanceDTO } & MonthProps) {
   const statements = useMemo(() => [...data.statements].sort((a, b) => a.ref.localeCompare(b.ref)), [data.statements]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
+  const picked = month !== undefined ? month : local;
+  const setPicked = onMonth ?? setLocal;
   const series = useMemo(() => monthlySeries(statements), [statements]);
   const colorOf = useMemo(() => colorsFor(data), [data]);
   const fixed = useMemo(() => recurringCharges(statements), [statements]);
@@ -39,7 +41,7 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
     );
   }
 
-  const ref = picked && statements.some((s) => s.ref === picked) ? picked : statements.at(-1)!.ref;
+  const ref = pickRef(statements.map((s) => s.ref), picked, statements.at(-1)!.ref);
   const i = statements.findIndex((s) => s.ref === ref);
   const s = statements[i]!;
   const m = monthSummary(statements, ref);

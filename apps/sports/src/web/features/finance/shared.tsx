@@ -29,3 +29,13 @@ export function SpendDelta({ value, children }: { value: number | null; children
 }
 
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+/** The month a tab shows: the one picked in any tab if it has it, else its closest earlier month, else its default. */
+export function pickRef(refs: string[], wanted: string | null | undefined, fallback: string): string {
+  if (!wanted) return fallback;
+  if (refs.includes(wanted)) return wanted;
+  return [...refs].sort().filter((r) => r < wanted).at(-1) ?? fallback;
+}
+
+/** Month picked shared between the Financeiro tabs when the page passes it; local state otherwise (tests, standalone). */
+export type MonthProps = { month?: string | null; onMonth?: (ref: string) => void };

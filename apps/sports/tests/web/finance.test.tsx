@@ -422,6 +422,31 @@ describe('Parcelas já pagas', () => {
   });
 });
 
+describe('month shared between tabs', () => {
+  it('keeps the month picked in one tab when switching to another', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
+    wrap(<FinancePage />);
+    expect(await screen.findByRole('heading', { name: /Resumo de março de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
+    expect(screen.getByRole('heading', { name: /Resumo de fevereiro de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Cartão' }));
+    expect(screen.getByRole('heading', { name: /Fatura de fevereiro de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Fatura anterior' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Visão geral' }));
+    expect(screen.getByRole('heading', { name: /Resumo de janeiro de 2026/ })).toBeInTheDocument();
+  });
+
+  it('shows the closest earlier month in a tab that lacks the picked one', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok({ ...FULL, accountMonths: [{ ...account, ref: '2026-01', entries: account.entries.map((x) => ({ ...x, date: x.date.replace('2026-03', '2026-01') })) }, account] })));
+    wrap(<FinancePage />);
+    await screen.findByRole('heading', { name: /Resumo de/ });
+    fireEvent.click(screen.getByRole('radio', { name: 'Cartão' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fatura anterior' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Conta' }));
+    expect(screen.getByRole('heading', { name: /Conta corrente de janeiro de 2026/ })).toBeInTheDocument();
+  });
+});
+
 describe('chart axis', () => {
   it('picks a round step for any total and labels it exactly', () => {
     expect(niceStep(9000)).toBe(2500);
