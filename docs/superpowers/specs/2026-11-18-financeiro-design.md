@@ -107,7 +107,11 @@ Pedido do dono: incluir a conta corrente (gastos por segmento, como no cartão),
 - Uma transferência sem origem lembrada conta como receita pontual.
 - Um PIX mensal fixo tem categoria própria.
 - PIX pequenos de ida e volta são rateios: ficam em "Outros", e os recebidos abatem os enviados.
-- O pagamento por PIX de um segundo cartão conta como gasto de cartão, até ele ser detalhado.
+- Os cartões são vistos como um só "Cartão de crédito", com limite e gastos globais:
+  - as compras do segundo cartão entram na fatura do mês em que a fatura dele vence;
+  - o total dessa fatura é a soma dos dois cartões, e a conferência continua valendo;
+  - as parcelas futuras do segundo cartão somam-se às informadas pelo banco;
+  - os pagamentos dele pela conta são movimentação, não gasto.
 - Limite total: a soma dos limites dos cartões e da conta, editável na tela.
 
 **Decisões de Claude:**
