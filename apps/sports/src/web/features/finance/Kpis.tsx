@@ -4,7 +4,8 @@ import type { FinanceBalance, FinanceStatement } from '../../../shared/finance/t
 import { formatBRL, monthName, shortDayBR } from '../../lib/ui-format';
 import { SpendDelta } from './shared';
 
-const KPI = 'sm:col-span-1 lg:col-span-3';
+/** The card tab has three KPIs per row. */
+const KPI = 'sm:col-span-1 lg:col-span-4';
 
 /**
  * The amount the bank asks for (headline) and the month's spending, which is what the comparisons use.
@@ -81,8 +82,8 @@ export function CommitmentKpi({ s, projected12 }: { s: FinanceStatement; project
   );
 }
 
-/** Latest balance per account and the yield the bank reported. */
-export function InvestmentsKpi({ balances }: { balances: FinanceBalance[] }) {
+/** Latest balance per account, the yield the bank reported and, when given, the month's net amount applied. */
+export function InvestmentsKpi({ balances, invested, className = 'sm:col-span-1 lg:col-span-3' }: { balances: FinanceBalance[]; invested?: number; className?: string }) {
   const latest = new Map<string, FinanceBalance>();
   for (const b of balances.filter((x) => x.kind === 'balance')) if (!latest.has(b.account) || latest.get(b.account)!.date < b.date) latest.set(b.account, b);
   const total = [...latest.values()].reduce((t, b) => t + b.amount, 0);
@@ -90,7 +91,7 @@ export function InvestmentsKpi({ balances }: { balances: FinanceBalance[] }) {
   const y = yields.at(-1);
   const base = y ? (latest.get(y.account)?.amount ?? 0) - y.amount : 0;
   return (
-    <Tile className={KPI} title="Investimentos">
+    <Tile className={className} title="Investimentos" data-testid="kpi-invested">
       {latest.size === 0 ? (
         <p className="text-sm text-ink-2">Nenhum saldo importado. Inclua linhas "investimento" no CSV.</p>
       ) : (
@@ -104,6 +105,9 @@ export function InvestmentsKpi({ balances }: { balances: FinanceBalance[] }) {
           )}
           <p className="text-xs text-ink-3">{`saldo em ${shortDayBR([...latest.values()].map((b) => b.date).sort().at(-1)!)}`}</p>
         </>
+      )}
+      {invested !== undefined && (
+        <p className="text-sm text-ink-2">{invested >= 0 ? `aplicados no mês ${formatBRL(invested)}` : `resgatados no mês ${formatBRL(-invested)}`}</p>
       )}
     </Tile>
   );

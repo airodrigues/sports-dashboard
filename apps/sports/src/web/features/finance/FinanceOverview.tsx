@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { cashflow, combinedSpending, incomeBreakdown, type CashflowMonth } from '../../../shared/finance/cashflow';
 import type { FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortMonth } from '../../lib/ui-format';
+import { InvestmentsKpi } from './Kpis';
 import { MonthNav } from './MonthNav';
 import { Dot, pct } from './shared';
 
@@ -110,10 +111,7 @@ export function FinanceOverview({ data }: { data: FinanceDTO }) {
             {m.missing === 'account' ? 'falta o extrato da conta deste mês' : m.missing === 'card' ? 'falta a fatura do cartão deste mês' : m.savingsRate === null ? 'sem receita no mês' : `${pct(m.savingsRate)} da receita`}
           </p>
         </Tile>
-        <Tile className={KPI} title="Para investimentos" data-testid="kpi-invested">
-          <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(m.invested)}</p>
-          <p className="text-sm text-ink-3">{m.invested >= 0 ? 'aplicado menos resgatado' : 'resgatou mais do que aplicou'}</p>
-        </Tile>
+        <InvestmentsKpi className={KPI} balances={data.balances} invested={m.invested} />
         <CashflowChart months={flow} selected={ref} onSelect={setPicked} />
         <Tile className="sm:col-span-2 lg:col-span-5" title="Para onde foi o dinheiro" aside="cartão + conta">
           {spend.length === 0 ? (

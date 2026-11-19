@@ -239,7 +239,10 @@ describe('FinanceOverview', () => {
     expect(screen.getByTestId('kpi-spending')).toHaveTextContent(/cartão R\$\s?750,00 · conta R\$\s?740,00/);
     expect(screen.getByTestId('kpi-surplus')).toHaveTextContent(/R\$\s?3\.510,00/);
     expect(screen.getByTestId('kpi-surplus')).toHaveTextContent(/70% da receita/);
-    expect(screen.getByTestId('kpi-invested')).toHaveTextContent(/R\$\s?3\.000,00/);
+    const inv = screen.getByTestId('kpi-invested');
+    expect(inv).toHaveTextContent(/Investimentos/);
+    expect(inv).toHaveTextContent(/R\$\s?1\.000/);
+    expect(inv).toHaveTextContent(/aplicados no mês R\$\s?3\.000,00/);
   });
 });
 
@@ -329,6 +332,13 @@ describe('review fixes (phase 2)', () => {
     choose(two);
     fireEvent.click(await screen.findByRole('button', { name: 'Importar 2 meses da conta' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Parou depois de 1 mês da conta importado'));
+  });
+});
+
+describe('investments live in the overview', () => {
+  it('no longer shows the investments tile in the card tab', () => {
+    wrap(<FinanceView data={FULL} />);
+    expect(screen.queryByRole('heading', { name: 'Investimentos' })).not.toBeInTheDocument();
   });
 });
 

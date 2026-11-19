@@ -16,7 +16,7 @@ import type { FinanceDTO } from '../../../shared/finance/types';
 import { monthLabel, shortDayBR, shortMonth } from '../../lib/ui-format';
 import { CategoryRanking } from './CategoryRanking';
 import { FixedCharges, Installments, LimitCard, TopMerchants } from './Details';
-import { CommitmentKpi, CompositionKpi, InvestmentsKpi, TotalKpi } from './Kpis';
+import { CommitmentKpi, CompositionKpi, TotalKpi } from './Kpis';
 import { MonthlyChart } from './MonthlyChart';
 import { categoryColors } from './shared';
 import { Transactions } from './Transactions';
@@ -68,7 +68,6 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
         <TotalKpi m={m} s={s} prevRef={i > 0 ? statements[i - 1]!.ref : null} months={Math.min(i, 6)} />
         <CompositionKpi m={m} />
         <CommitmentKpi s={s} projected12={projection.reduce((t, p) => t + p.amount, 0)} />
-        <InvestmentsKpi balances={data.balances} />
         <MonthlyChart series={series} selected={ref} onSelect={setPicked} colorOf={colorOf} />
         <CategoryRanking
           key={ref}
