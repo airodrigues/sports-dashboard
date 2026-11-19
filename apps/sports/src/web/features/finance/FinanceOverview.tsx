@@ -5,11 +5,12 @@ import type { FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortMonth } from '../../lib/ui-format';
 import { InvestmentsKpi } from './Kpis';
 import { MonthNav } from './MonthNav';
-import { Dot, pct } from './shared';
+import { colorsFor, Dot, pct } from './shared';
 
 const KPI = 'sm:col-span-1 lg:col-span-3';
-const CARD = 'var(--color-cat1)';
-const ACCOUNT = 'var(--color-cat2)';
+/** Sources are not categories: neutral tones, so a category colour never means "card" or "account". */
+const CARD = 'var(--color-ink-2)';
+const ACCOUNT = 'var(--color-ink-3)';
 const INCOME = 'var(--color-good)';
 
 const thisMonth = () => {
@@ -91,6 +92,7 @@ export function FinanceOverview({ data }: { data: FinanceDTO }) {
   const income = month ? incomeBreakdown(month) : [];
   const spend = combinedSpending(statement, month);
   const maxSpend = Math.max(1, ...spend.map((x) => x.total));
+  const colorOf = colorsFor(data);
   const notes = [ref === thisMonth() && 'mês em andamento', ref > thisMonth() && 'mês que ainda não começou', !month && 'sem extrato da conta', !statement && 'sem fatura do cartão'].filter(Boolean).join(' · ');
 
   return (
@@ -121,21 +123,19 @@ export function FinanceOverview({ data }: { data: FinanceDTO }) {
               {spend.slice(0, 9).map((x) => (
                 <li key={x.category} className="flex flex-col gap-1 text-sm">
                   <span className="flex items-center gap-2">
+                    <Dot color={colorOf(x.category)} category={x.category} />
                     <span className="min-w-0 flex-1 truncate text-ink">{x.category}</span>
                     <span className="numeral font-semibold">{formatBRL(x.total, true)}</span>
                   </span>
                   <span className="flex h-1.5 overflow-hidden rounded-full bg-raised" role="img" aria-label={`${x.category}: cartão ${formatBRL(x.card)}, conta ${formatBRL(x.account)}`}>
-                    <span className="anim-grow-x h-full" style={{ width: `${(Math.max(0, x.card) / maxSpend) * 100}%`, background: CARD }} />
-                    <span className="anim-grow-x h-full" style={{ width: `${(Math.max(0, x.account) / maxSpend) * 100}%`, background: ACCOUNT }} />
+                    <span className="anim-grow-x h-full" data-cat={x.category} style={{ width: `${(Math.max(0, x.card) / maxSpend) * 100}%`, background: colorOf(x.category) }} />
+                    <span className="anim-grow-x h-full opacity-45" data-cat={x.category} style={{ width: `${(Math.max(0, x.account) / maxSpend) * 100}%`, background: colorOf(x.category) }} />
                   </span>
                 </li>
               ))}
             </ul>
           )}
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-3">
-            <li className="flex items-center gap-1.5"><Dot color={CARD} />cartão</li>
-            <li className="flex items-center gap-1.5"><Dot color={ACCOUNT} />conta</li>
-          </ul>
+          <p className="text-xs text-ink-3">Na barra, a parte forte é o cartão e a clara, a conta.</p>
         </Tile>
       </div>
     </div>

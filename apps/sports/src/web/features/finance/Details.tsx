@@ -25,7 +25,7 @@ export function Installments({ active, projection, colorOf }: { active: ActiveIn
               const h = (p.amount / max) * (H - 36);
               return (
                 <g key={p.ref}>
-                  <rect className="anim-grow-y" style={{ animationDelay: `${0.04 * i}s` }} x={x} y={H - 18 - h} width={bw} height={h} rx="3" fill="var(--color-cat4)" opacity={0.35 + 0.65 * (p.amount / max)} />
+                  <rect className="anim-grow-y" style={{ animationDelay: `${0.04 * i}s` }} x={x} y={H - 18 - h} width={bw} height={h} rx="3" fill="var(--color-ink-3)" opacity={0.35 + 0.65 * (p.amount / max)} />
                   {p.amount > 0 && (
                     <text x={x + bw / 2} y={H - 22 - h} textAnchor="middle" fontSize="10" fill="var(--color-ink-2)">
                       {formatBRLShort(p.amount).replace('R$ ', '')}
@@ -42,13 +42,13 @@ export function Installments({ active, projection, colorOf }: { active: ActiveIn
             {active.slice(0, 6).map((a, i) => (
               <li key={`${a.merchant}-${i}`} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-line py-2 text-sm first:border-t-0">
                 <span className="flex min-w-0 items-center gap-2">
-                  <Dot color={colorOf(a.category)} />
+                  <Dot color={colorOf(a.category)} category={a.category} />
                   <span className="truncate text-ink">{a.merchant}</span>
                   <span className="shrink-0 text-xs text-ink-3">{`${a.n}/${a.m}`}</span>
                 </span>
                 <span className="numeral text-right">{`${formatBRL(a.amount)}/mês`}</span>
                 <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-                  <span className="anim-grow-x block h-full rounded-full" style={{ width: pct(a.n / a.m), background: colorOf(a.category) }} />
+                  <span className="anim-grow-x block h-full rounded-full" data-cat={a.category} style={{ width: pct(a.n / a.m), background: colorOf(a.category) }} />
                 </span>
                 <span className="text-right text-xs text-ink-3">{`termina em ${shortMonth(a.endsRef)} · faltam ${formatBRL(a.amount * a.remaining, true)}`}</span>
               </li>
@@ -72,7 +72,7 @@ export function FixedCharges({ items, colorOf }: { items: RecurringCharge[]; col
         <ul className="flex flex-col">
           {items.map((i) => (
             <li key={i.merchant} className="flex items-center gap-2 border-t border-line py-2 text-sm first:border-t-0">
-              <Dot color={colorOf(i.category)} />
+              <Dot color={colorOf(i.category)} category={i.category} />
               <span className="min-w-0 flex-1 truncate text-ink">{i.merchant}</span>
               <span className="text-xs text-ink-3">{`${i.months} faturas`}</span>
               <span className="numeral w-24 text-right">{formatBRL(i.average)}</span>
@@ -98,7 +98,7 @@ export function TopMerchants({ items, span, colorOf }: { items: { merchant: stri
               <span className="numeral w-24 text-right font-semibold">{formatBRL(i.total, true)}</span>
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-              <span className="anim-grow-x block h-full rounded-full" style={{ width: `${(Math.max(0, i.total) / max) * 100}%`, background: colorOf(i.category) }} />
+              <span className="anim-grow-x block h-full rounded-full" data-cat={i.category} style={{ width: `${(Math.max(0, i.total) / max) * 100}%`, background: colorOf(i.category) }} />
             </span>
           </li>
         ))}
@@ -197,10 +197,10 @@ export function LimitCard({
                 </text>
               </g>
             ))}
-            <path className="anim-draw" pathLength={1} d={d} fill="none" stroke="var(--color-cat1)" strokeWidth="2" strokeLinejoin="round" />
+            <path className="anim-draw" pathLength={1} d={d} fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
             {series.map((s, i) => (
               <g key={s.ref}>
-                <circle cx={x(i)} cy={y(s.pct)} r="4" fill="var(--color-cat1)" stroke="var(--color-surface)" strokeWidth="2" />
+                <circle cx={x(i)} cy={y(s.pct)} r="4" fill="var(--color-ink)" stroke="var(--color-surface)" strokeWidth="2" />
                 <text x={x(i)} y={H - 4} textAnchor="middle" fontSize="10" fill="var(--color-ink-3)">
                   {shortMonth(s.ref).slice(0, 3)}
                 </text>

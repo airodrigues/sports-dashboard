@@ -28,6 +28,7 @@ import { FinanceView } from '../features/finance/FinanceView';
 import { AccountView } from '../features/finance/AccountView';
 import { FinanceOverview } from '../features/finance/FinanceOverview';
 import { FinancePanorama } from '../features/finance/FinancePanorama';
+import { colorsFor } from '../features/finance/shared';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
@@ -235,7 +236,7 @@ export function FinancePage() {
           )}
           {tab === 'overview' && <FinanceOverview data={finance.data} />}
           {tab === 'card' && <FinanceView data={finance.data} />}
-          {tab === 'account' && <AccountView months={finance.data.accountMonths} />}
+          {tab === 'account' && <AccountView months={finance.data.accountMonths} colorOf={colorsFor(finance.data)} />}
           {tab === 'panorama' && <FinancePanorama data={finance.data} />}
           {inline && (
             <Tile title="Importar">

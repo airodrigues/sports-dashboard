@@ -59,7 +59,7 @@ export function MonthlyChart({ series, selected, onSelect, colorOf }: { series: 
                   const y0 = y(acc + v);
                   const h = y(acc) - y0;
                   acc += v;
-                  return <rect key={c} className="anim-grow-y" style={{ animationDelay: `${0.05 * i}s` }} x={x} y={y0} width={bw} height={Math.max(0, h - 2)} rx={acc === v ? 0 : 3} fill={colorOf(c)} />;
+                  return <rect key={c} data-cat={c} className="anim-grow-y" style={{ animationDelay: `${0.05 * i}s` }} x={x} y={y0} width={bw} height={Math.max(0, h - 2)} rx={acc === v ? 0 : 3} fill={colorOf(c)} />;
                 })}
                 <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="11" fill={active ? 'var(--color-ink)' : 'var(--color-ink-3)'} fontWeight={m.ref === selected ? 700 : 400}>
                   {shortMonth(m.ref)}
@@ -78,7 +78,7 @@ export function MonthlyChart({ series, selected, onSelect, colorOf }: { series: 
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             {categories.map((c) => (
               <li key={c} className="flex items-center gap-1.5 whitespace-nowrap text-ink-2">
-                <Dot color={colorOf(c)} />
+                <Dot color={colorOf(c)} category={c} />
                 {c}
                 <span className="numeral text-ink">{formatBRL(shown.parts[c] ?? 0, true)}</span>
               </li>

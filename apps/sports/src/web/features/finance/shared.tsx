@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { FOLD } from '../../../shared/finance/analysis';
+import { spendingOrder } from '../../../shared/finance/cashflow';
+import type { FinanceDTO } from '../../../shared/finance/types';
 
-/** The six biggest categories overall get the validated categorical slots, in order; the rest share the neutral. */
-const SLOTS = ['var(--color-cat1)', 'var(--color-cat2)', 'var(--color-cat3)', 'var(--color-cat4)', 'var(--color-cat5)', 'var(--color-cat6)'];
+/** The eight biggest categories get the validated categorical slots, in order; the rest share the neutral. */
+const SLOTS = ['var(--color-cat1)', 'var(--color-cat2)', 'var(--color-cat3)', 'var(--color-cat4)', 'var(--color-cat5)', 'var(--color-cat6)', 'var(--color-cat7)', 'var(--color-cat8)'];
 export const OTHER_COLOR = 'var(--color-cat-other)';
 
 export function categoryColors(main: string[]): (category: string) => string {
@@ -10,8 +12,13 @@ export function categoryColors(main: string[]): (category: string) => string {
   return (category) => map.get(category) ?? OTHER_COLOR;
 }
 
-export function Dot({ color }: { color: string }) {
-  return <span className="inline-block size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} aria-hidden />;
+/** One colour per category for the whole Financeiro: card and account, all time. */
+export function colorsFor(data: Pick<FinanceDTO, 'statements' | 'accountMonths'>): (category: string) => string {
+  return categoryColors(spendingOrder(data.statements, data.accountMonths));
+}
+
+export function Dot({ color, category }: { color: string; category?: string }) {
+  return <span className="inline-block size-2.5 shrink-0 rounded-[3px]" data-cat={category} style={{ background: color }} aria-hidden />;
 }
 
 /** Spending going up is the warning direction; going down is good. Text carries the sign, color only reinforces. */

@@ -367,6 +367,49 @@ describe('FinancePanorama', () => {
   });
 });
 
+describe('category colours', () => {
+  it('gives each category the same colour in every tab', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
+    wrap(<FinancePage />);
+    await screen.findByRole('heading', { name: /Resumo de/ });
+    const seen: Record<string, Set<string>> = {};
+    const collect = () => {
+      for (const el of document.querySelectorAll('[data-cat]')) {
+        const cat = el.getAttribute('data-cat')!;
+        const color = el.getAttribute('fill') || (el as HTMLElement).style.background || (el as HTMLElement).style.backgroundColor;
+        (seen[cat] ??= new Set()).add(color);
+      }
+    };
+    collect();
+    for (const tab of ['Cartão', 'Conta', 'Panorama']) {
+      fireEvent.click(screen.getByRole('radio', { name: tab }));
+      collect();
+    }
+    expect(seen['Mercado']).toEqual(new Set(['var(--color-cat1)']));
+    expect(seen['Moradia']).toEqual(new Set(['var(--color-cat2)']));
+    expect(seen['Serviços']).toEqual(new Set(['var(--color-cat5)']));
+  });
+
+  it('uses category colours only for categories', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
+    wrap(<FinancePage />);
+    await screen.findByRole('heading', { name: /Resumo de/ });
+    const offenders: string[] = [];
+    const check = () => {
+      for (const el of document.querySelectorAll('*')) {
+        const color = `${el.getAttribute('fill') ?? ''} ${el.getAttribute('stroke') ?? ''} ${(el as HTMLElement).style?.background ?? ''}`;
+        if (color.includes('--color-cat') && !el.closest('[data-cat]')) offenders.push(`${el.tagName} ${color.trim()}`);
+      }
+    };
+    check();
+    for (const tab of ['Cartão', 'Conta', 'Panorama']) {
+      fireEvent.click(screen.getByRole('radio', { name: tab }));
+      check();
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe('chart axis', () => {
   it('picks a round step for any total and labels it exactly', () => {
     expect(niceStep(9000)).toBe(2500);

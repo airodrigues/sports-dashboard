@@ -4,7 +4,7 @@ import { recurringCharges } from '../../../shared/finance/analysis';
 import { panorama } from '../../../shared/finance/panorama';
 import type { FinanceBalance, FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortDayBR, shortMonth } from '../../lib/ui-format';
-import { pct } from './shared';
+import { colorsFor, Dot, pct } from './shared';
 
 const KPI = 'sm:col-span-1 lg:col-span-3';
 const BIG = 'numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]';
@@ -78,6 +78,7 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
   const n = p.period.count;
   const span = n === 0 ? '' : p.period.from === p.period.to ? shortMonth(p.period.from!) : `${shortMonth(p.period.from!)} a ${shortMonth(p.period.to!)}`;
   const maxCat = Math.max(1, ...p.categories.map((c) => c.total));
+  const colorOf = useMemo(() => colorsFor(data), [data]);
   const incomeTotal = p.income.reduce((t, x) => t + x.amount, 0);
 
   return (
@@ -142,14 +143,15 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
             <ul className="flex flex-col gap-2.5">
               {p.categories.slice(0, 12).map((c) => (
                 <li key={c.category} className="flex flex-col gap-1 text-sm">
-                  <span className="flex items-baseline gap-2">
+                  <span className="flex items-center gap-2">
+                    <Dot color={colorOf(c.category)} category={c.category} />
                     <span className="min-w-0 flex-1 truncate text-ink">{c.category}</span>
                     <span className="text-xs text-ink-3">{pct(c.share)}</span>
                     <span className="numeral w-24 text-right font-semibold">{formatBRL(c.total, true)}</span>
                     <span className="numeral w-24 text-right text-ink-3">{`${formatBRL(c.monthly, true)}/mês`}</span>
                   </span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-                    <span className="anim-grow-x block h-full rounded-full" style={{ width: `${(c.total / maxCat) * 100}%`, background: 'var(--color-cat1)' }} />
+                    <span className="anim-grow-x block h-full rounded-full" data-cat={c.category} style={{ width: `${(c.total / maxCat) * 100}%`, background: colorOf(c.category) }} />
                   </span>
                 </li>
               ))}

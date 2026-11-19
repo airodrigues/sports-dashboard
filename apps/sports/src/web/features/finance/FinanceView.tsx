@@ -18,7 +18,7 @@ import { CategoryRanking } from './CategoryRanking';
 import { FixedCharges, Installments, LimitCard, TopMerchants } from './Details';
 import { CommitmentKpi, CompositionKpi, TotalKpi } from './Kpis';
 import { MonthlyChart } from './MonthlyChart';
-import { categoryColors } from './shared';
+import { colorsFor } from './shared';
 import { Transactions } from './Transactions';
 
 /** Statements analysed together for "where the money went". */
@@ -29,7 +29,7 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
   const statements = useMemo(() => [...data.statements].sort((a, b) => a.ref.localeCompare(b.ref)), [data.statements]);
   const [picked, setPicked] = useState<string | null>(null);
   const series = useMemo(() => monthlySeries(statements), [statements]);
-  const colorOf = useMemo(() => categoryColors(series.categories), [series.categories]);
+  const colorOf = useMemo(() => colorsFor(data), [data]);
   const fixed = useMemo(() => recurringCharges(statements), [statements]);
   const limits = useMemo(() => limitSeries(statements), [statements]);
   const intl = useMemo(() => internationalSummary(statements), [statements]);

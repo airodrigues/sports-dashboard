@@ -97,3 +97,17 @@ export function combinedSpending(s: FinanceStatement | undefined, m: AccountMont
   }
   return [...by].map(([category, v]) => ({ category, ...v, total: r2(v.card + v.account) })).sort((a, b) => b.total - a.total);
 }
+
+/**
+ * Every spending category (card + account, all time) by total, biggest first; ties by name so the order never
+ * changes between renders. The colour of a category comes from its position here, in every tab.
+ */
+export function spendingOrder(statements: FinanceStatement[], months: AccountMonth[]): string[] {
+  const by = new Map<string, number>();
+  for (const s of statements) for (const e of spend(s)) by.set(catOf(e.category), (by.get(catOf(e.category)) ?? 0) + e.amount);
+  for (const m of months) for (const [k, v] of accountSpend(m)) by.set(k, (by.get(k) ?? 0) + v.amount);
+  return [...by]
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+    .map(([c]) => c);
+}

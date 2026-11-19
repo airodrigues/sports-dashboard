@@ -41,7 +41,7 @@ export function CategoryRanking({
             <li key={r.category} className="border-t border-line first:border-t-0">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.category)} className="flex w-full flex-col gap-1.5 py-2.5 text-left">
                 <span className="flex w-full items-center gap-2 text-sm">
-                  <Dot color={colorOf(r.category)} />
+                  <Dot color={colorOf(r.category)} category={r.category} />
                   <span className="min-w-0 truncate font-medium text-ink">{r.category}</span>
                   <span className="text-xs text-ink-3">{pct(r.share)}</span>
                   <span className="numeral ml-auto font-semibold">{formatBRL(r.amount)}</span>
@@ -49,7 +49,7 @@ export function CategoryRanking({
                 </span>
                 <span className="flex w-full items-center gap-3">
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-raised">
-                    <span className="anim-grow-x block h-full rounded-full" style={{ width: `${(Math.max(0, r.amount) / max) * 100}%`, background: colorOf(r.category) }} />
+                    <span className="anim-grow-x block h-full rounded-full" data-cat={r.category} style={{ width: `${(Math.max(0, r.amount) / max) * 100}%`, background: colorOf(r.category) }} />
                   </span>
                   <span className="w-28 text-right text-xs">
                     <SpendDelta value={r.delta}>{r.delta === null ? 'nova' : `${r.delta > 0 ? '+' : r.delta < 0 ? '−' : ''}${formatBRL(Math.abs(r.delta), true)}`}</SpendDelta>

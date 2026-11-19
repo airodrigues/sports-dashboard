@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountRanking, cashflow, combinedSpending, incomeBreakdown } from '../../src/shared/finance/cashflow';
+import { accountRanking, cashflow, combinedSpending, incomeBreakdown, spendingOrder } from '../../src/shared/finance/cashflow';
 import type { AccountEntry, AccountMonth, FinanceStatement } from '../../src/shared/finance/types';
 
 /** Synthetic data only. */
@@ -59,6 +59,10 @@ describe('cashflow', () => {
     const m = month('2026-03', [a('Serviços', -40, 'expense'), a('Assinaturas', -60, 'expense'), a('Outros', 77.5, 'expense')]);
     const rows = accountRanking([m], '2026-03');
     expect(rows.map((r) => [r.category, r.amount, r.share])).toEqual([['Assinaturas', 60, 0.6], ['Serviços', 40, 0.4]]);
+  });
+
+  it('orders every spending category by its all-time total, card and account together', () => {
+    expect(spendingOrder(statements, months)).toEqual(['Mercado', 'Moradia', 'Restaurantes', 'Outros', 'Serviços']);
   });
 
   it('adds card and account spending by category for the whole month', () => {

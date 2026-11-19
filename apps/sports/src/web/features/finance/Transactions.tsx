@@ -76,7 +76,7 @@ export function Transactions({ statement, colorOf }: { statement: FinanceStateme
                 </td>
                 <td className="px-1 py-2">
                   <span className="inline-flex items-center gap-1.5 text-ink-2">
-                    <Dot color={colorOf(e.category || 'Outros')} />
+                    <Dot color={colorOf(e.category || 'Outros')} category={e.category || 'Outros'} />
                     {e.category || 'Outros'}
                   </span>
                 </td>

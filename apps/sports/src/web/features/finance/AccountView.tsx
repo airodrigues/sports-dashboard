@@ -7,7 +7,7 @@ import { request } from '../../api';
 import { formatBRL, monthLabel, shortDayBR, shortMonth } from '../../lib/ui-format';
 import { CategoryRanking } from './CategoryRanking';
 import { MonthNav } from './MonthNav';
-import { categoryColors, Dot } from './shared';
+import { colorsFor, Dot } from './shared';
 
 const NATURE: Record<AccountNature, { label: string; className: string }> = {
   income: { label: 'receita', className: 'bg-good/15 text-good' },
@@ -16,14 +16,11 @@ const NATURE: Record<AccountNature, { label: string; className: string }> = {
 };
 
 /** The checking account month by month: spending by category, income, and every movement with its nature. */
-export function AccountView({ months }: { months: AccountMonth[] }) {
+export function AccountView({ months, colorOf: shared }: { months: AccountMonth[]; colorOf?: (c: string) => string }) {
   const sorted = useMemo(() => [...months].sort((a, b) => a.ref.localeCompare(b.ref)), [months]);
   const [picked, setPicked] = useState<string | null>(null);
-  const colorOf = useMemo(() => {
-    const totals = new Map<string, number>();
-    for (const m of sorted) for (const e of m.entries) if (e.nature === 'expense') totals.set(e.category || 'Outros', (totals.get(e.category || 'Outros') ?? 0) - e.amount);
-    return categoryColors([...totals].sort((a, b) => b[1] - a[1]).map(([c]) => c).slice(0, 6));
-  }, [sorted]);
+  const own = useMemo(() => colorsFor({ statements: [], accountMonths: sorted }), [sorted]);
+  const colorOf = shared ?? own;
   const qc = useQueryClient();
   const [deleteError, setDeleteError] = useState(false);
 
@@ -117,7 +114,7 @@ export function AccountView({ months }: { months: AccountMonth[] }) {
                     </td>
                     <td className="px-1 py-2">
                       <span className="inline-flex items-center gap-1.5 text-ink-2">
-                        {e.nature === 'expense' && <Dot color={colorOf(e.category || 'Outros')} />}
+                        {e.nature === 'expense' && <Dot color={colorOf(e.category || 'Outros')} category={e.category || 'Outros'} />}
                         {e.category || 'Outros'}
                       </span>
                     </td>

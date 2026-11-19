@@ -43,20 +43,20 @@ export function CompositionKpi({ m }: { m: MonthSummary }) {
   return (
     <Tile className={KPI} title="Compras novas × parcelas">
       <div className="flex h-3 overflow-hidden rounded-full bg-raised" role="img" aria-label={`Compras novas ${formatBRL(m.newPurchases)}, parcelas de compras antigas ${formatBRL(m.installments)}`}>
-        <div className="anim-grow-x h-full" style={{ width: `${newShare * 100}%`, background: 'var(--color-cat1)' }} />
-        <div className="h-full border-l-2 border-surface" style={{ width: `${(1 - newShare) * 100}%`, background: 'var(--color-cat4)' }} />
+        <div className="anim-grow-x h-full" style={{ width: `${newShare * 100}%`, background: 'var(--color-ink-2)' }} />
+        <div className="h-full border-l-2 border-surface" style={{ width: `${(1 - newShare) * 100}%`, background: 'var(--color-ink-3)' }} />
       </div>
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div>
           <dt className="flex items-center gap-1.5 text-ink-3">
-            <span className="size-2 rounded-full" style={{ background: 'var(--color-cat1)' }} aria-hidden />
+            <span className="size-2 rounded-full" style={{ background: 'var(--color-ink-2)' }} aria-hidden />
             novas
           </dt>
           <dd className="numeral font-semibold">{formatBRL(m.newPurchases)}</dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-ink-3">
-            <span className="size-2 rounded-full" style={{ background: 'var(--color-cat4)' }} aria-hidden />
+            <span className="size-2 rounded-full" style={{ background: 'var(--color-ink-3)' }} aria-hidden />
             parcelas antigas
           </dt>
           <dd className="numeral font-semibold">{formatBRL(m.installments)}</dd>
