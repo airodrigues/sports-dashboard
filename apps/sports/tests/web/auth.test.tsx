@@ -69,6 +69,13 @@ describe('AuthGate session loss', () => {
     expect(onSignedOut).toHaveBeenCalled();
   });
 
+  it('offers the theme switch on the login screen too', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(401)));
+    render(<AuthGate>{app}</AuthGate>);
+    await screen.findByLabelText('Senha');
+    expect(screen.getByRole('button', { name: /Mudar para o tema/ })).toBeInTheDocument();
+  });
+
   it('asks for the password on server errors too (only a network failure counts as offline)', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(500)));
     render(<AuthGate>{app}</AuthGate>);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ThemeToggle } from '../features/settings/ThemeChoice';
 import { LoginScreen } from './LoginScreen';
 import { checkSession, onUnauthorized, type SessionState } from './session';
 
@@ -39,12 +40,16 @@ export function AuthGate({
   if (state === 'checking') return <div className="min-h-dvh" aria-busy="true" />;
   if (state === 'out')
     return (
-      <LoginScreen
-        onSuccess={() => {
-          setState('in');
-          onSignedIn?.();
-        }}
-      />
+      <>
+        <LoginScreen
+          onSuccess={() => {
+            setState('in');
+            onSignedIn?.();
+          }}
+        />
+        {/* The theme switch is on every screen, the login included (top right, clear of the notch). */}
+        <ThemeToggle className="fixed top-[max(1rem,env(safe-area-inset-top))] right-4 z-20" />
+      </>
     );
   return children;
 }
