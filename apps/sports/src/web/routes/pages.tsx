@@ -1,7 +1,7 @@
-import { Button, Field, Skeleton, Tile } from '@hub/ui';
+import { Button, Field, Sheet, Skeleton, Tile } from '@hub/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { BodyDTO, RaceDTO } from '../../shared/api-types';
 import { localDate } from '../../shared/dates';
 import { formatPace, paceFromTarget } from '../../shared/format';
@@ -9,7 +9,14 @@ import { useCreateBody, useCreateRace, useDeleteBody, useDeleteRace, useUpdateRa
 import { Activities } from '../features/activities/Activities';
 import { Analysis } from '../features/analysis/Analysis';
 import { BodyForm, BODY_FIELDS } from '../features/body/BodyForm';
+import { BodyKpis } from '../features/body/BodyKpis';
 import { BodySummaryCard } from '../features/body/BodySummaryCard';
+import { ComparisonTable } from '../features/body/ComparisonTable';
+import { FitdaysImport } from '../features/body/FitdaysImport';
+import { RecompositionChart } from '../features/body/RecompositionChart';
+import { ScoreCard } from '../features/body/ScoreCard';
+import { SinceCard } from '../features/body/SinceCard';
+import { shortDay } from '../features/body/shared';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
@@ -120,34 +127,64 @@ function BodyHistory({ rows, onEdit }: { rows: BodyDTO[]; onEdit: (r: BodyDTO) =
 
 export function BodyPage() {
   const list = useBody();
+  const rows = useMemo(() => [...(list.data ?? [])].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt)), [list.data]);
   const animate = usePageFirstLoad('body', list.data !== undefined);
   const create = useCreateBody();
   const update = useUpdateBody();
-  const overview = useOverview();
+  const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<BodyDTO | null>(null);
-  const [saved, setSaved] = useState(false);
   const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const last = rows.at(-1);
+  const openForm = (r: BodyDTO | null) => {
+    setEditing(r);
+    setFormOpen(true);
+  };
   return (
-    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
-      <Tile className="lg:col-span-7" title={editing ? 'Editar medição' : 'Nova medição'}>
-        {offline && <p className="text-sm text-warn">Sem conexão. Você pode ver os dados, mas para salvar uma medição é preciso estar online.</p>}
+    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.03em] sm:text-[44px]">Composição corporal</h1>
+          <p className="mt-2 text-sm text-ink-2">
+            {last ? `Última medição em ${shortDay(last.measuredAt)} às ${last.measuredAt.slice(11, 16)} · ${rows.length} medições desde ${shortDay(rows[0]!.measuredAt)}` : 'Nenhuma medição ainda.'}
+          </p>
+        </div>
+        <Button variant="ghost" onClick={() => openForm(null)}>
+          Nova medição
+        </Button>
+        <a href="#dados" className="inline-flex min-h-10 items-center rounded-[var(--radius-control)] bg-ink px-4 text-sm font-semibold text-bg">
+          Importar do Fitdays
+        </a>
+      </header>
+      {!list.data ? (
+        <Skeleton className="h-64" />
+      ) : (
+        <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
+          <ScoreCard rows={rows} animate={animate} />
+          <SinceCard rows={rows} />
+          <BodyKpis rows={rows} />
+          <RecompositionChart rows={rows} />
+          <ComparisonTable rows={rows} />
+          <Tile id="dados" className="scroll-mt-6 sm:col-span-2 lg:col-span-12" title="Dados">
+            <FitdaysImport existing={rows} />
+            {rows.length ? <BodyHistory rows={[...rows].reverse()} onEdit={(r) => openForm(r)} /> : <p className="text-sm text-ink-2">Nenhuma medição ainda.</p>}
+          </Tile>
+        </div>
+      )}
+      <Sheet open={formOpen} onOpenChange={setFormOpen} title={editing ? 'Editar medição' : 'Nova medição'} description="Os 11 campos da balança. Medições importadas mantêm os demais dados.">
+        {offline && <p className="mb-3 text-sm text-warn">Sem conexão. Para salvar uma medição é preciso estar online.</p>}
         <BodyForm
           key={editing?.id ?? 'new'}
           now={nowLocal()}
           initial={editing ?? undefined}
           submitting={create.isPending || update.isPending || offline}
           onSubmit={(data) => {
-            const done = { onSuccess: () => (setSaved(true), setEditing(null)) };
+            const done = { onSuccess: () => setFormOpen(false) };
             if (editing) update.mutate({ id: editing.id, body: data }, done);
             else create.mutate({ body: data }, done);
           }}
         />
-        {saved && <p className="text-sm text-good">Medição salva.</p>}
-        {(create.isError || update.isError) && <p className="text-sm text-bad">Não foi possível salvar. Confira os valores e tente de novo.</p>}
-      </Tile>
-      <Tile className="lg:col-span-12" title="Histórico">
-        {list.data ? list.data.length ? <BodyHistory rows={list.data} onEdit={setEditing} /> : <p className="text-sm text-ink-2">Nenhuma medição ainda.</p> : <Skeleton className="h-40" />}
-      </Tile>
+        {(create.isError || update.isError) && <p className="mt-3 text-sm text-bad">Não foi possível salvar. Confira os valores (ou se já existe uma medição nesse minuto) e tente de novo.</p>}
+      </Sheet>
     </div>
   );
 }
