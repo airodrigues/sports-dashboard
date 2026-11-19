@@ -2,7 +2,8 @@ import { env, exports } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { FinanceDTO, FinanceEntry, FinanceStatement } from '../../src/shared/finance/types';
 import { getDb } from '../../src/worker/db/client';
-import { financeBalances, financeEntries, financeStatements } from '../../src/worker/db/schema';
+import { financeAccountEntries, financeBalances, financeEntries, financeStatements, settings } from '../../src/worker/db/schema';
+import { eq } from 'drizzle-orm';
 
 const call = (path: string, init?: RequestInit) => exports.default.fetch(`http://x${path}`, init);
 const send = (path: string, body: unknown) => call(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -43,6 +44,8 @@ describe('finance routes', () => {
     await db.delete(financeEntries);
     await db.delete(financeStatements);
     await db.delete(financeBalances);
+    await db.delete(financeAccountEntries);
+    await db.update(settings).set({ financeLimitTotal: null }).where(eq(settings.id, 1));
   });
 
   it('stores a statement with its entries and returns everything on GET', async () => {
@@ -124,5 +127,37 @@ describe('finance routes', () => {
       { kind: 'balance', account: 'Fundo', date: '2026-01-05', startDate: null, amount: 1100 },
       { kind: 'yield', account: 'Fundo', date: '2026-01-05', startDate: '2025-12-05', amount: 12 },
     ]);
+  });
+
+  const acc = (amount: number, over: Record<string, unknown> = {}) => ({ date: '2026-01-10', kind: 'PIX ENVIADO', description: 'FULANO', merchant: 'Barbeiro', category: 'Serviços', nature: 'expense', amount, ...over });
+
+  it('stores a month of the checking account and replaces it on re-import', async () => {
+    const first = { ref: '2026-01', entries: [acc(-40), acc(5000, { nature: 'income', category: 'Salário', description: 'EMPRESA' })] };
+    expect(await (await send('/api/finance/account', first)).json()).toEqual({ ref: '2026-01', entries: 2, replaced: false });
+    expect(await (await send('/api/finance/account', { ref: '2026-01', entries: [acc(-45)] })).json()).toEqual({ ref: '2026-01', entries: 1, replaced: true });
+    const all = (await (await call('/api/finance')).json()) as FinanceDTO;
+    expect(all.accountMonths).toEqual([{ ref: '2026-01', entries: [{ date: '2026-01-10', kind: 'PIX ENVIADO', description: 'FULANO', merchant: 'Barbeiro', category: 'Serviços', nature: 'expense', amount: -45 }] }]);
+  });
+
+  it('rejects account rows outside the month or with an unknown nature', async () => {
+    expect((await send('/api/finance/account', { ref: '2026-01', entries: [acc(-1, { date: '2026-02-01' })] })).status).toBe(400);
+    expect((await send('/api/finance/account', { ref: '2026-01', entries: [acc(-1, { nature: 'talvez' })] })).status).toBe(400);
+  });
+
+  it('deletes a month of the checking account', async () => {
+    await send('/api/finance/account', { ref: '2026-01', entries: [acc(-40)] });
+    expect((await call('/api/finance/account/2026-01', { method: 'DELETE' })).status).toBe(200);
+    expect((await call('/api/finance/account/2026-01', { method: 'DELETE' })).status).toBe(404);
+    expect(((await (await call('/api/finance')).json()) as FinanceDTO).accountMonths).toEqual([]);
+  });
+
+  it('saves and clears the total credit limit', async () => {
+    expect(((await (await call('/api/finance')).json()) as FinanceDTO).limitTotal).toBeNull();
+    const put = (body: unknown) => call('/api/finance/limit', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    expect((await put({ limitTotal: 12345.67 })).status).toBe(200);
+    expect(((await (await call('/api/finance')).json()) as FinanceDTO).limitTotal).toBe(12345.67);
+    expect((await put({ limitTotal: -1 })).status).toBe(400);
+    expect((await put({ limitTotal: null })).status).toBe(200);
+    expect(((await (await call('/api/finance')).json()) as FinanceDTO).limitTotal).toBeNull();
   });
 });

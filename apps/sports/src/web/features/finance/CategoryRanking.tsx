@@ -2,23 +2,40 @@ import { Tile } from '@hub/ui';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import type { CategoryRow } from '../../../shared/finance/analysis';
-import type { FinanceStatement } from '../../../shared/finance/types';
 import { formatBRL, shortDayBR } from '../../lib/ui-format';
 import { Dot, pct, SpendDelta } from './shared';
 
 const VISIBLE = 7;
 
-/** The month's categories, biggest first, with share and difference from their recent average. Tap to see the purchases. */
-export function CategoryRanking({ rows, statement, colorOf }: { rows: CategoryRow[]; statement: FinanceStatement; colorOf: (c: string) => string }) {
+/** One purchase or movement shown under an open category. */
+export type RankingItem = { key: string; date: string; label: string; tag?: string; amount: number };
+
+/** The month's categories, biggest first, with share and difference from their recent average. Tap to see what is inside. */
+export function CategoryRanking({
+  rows,
+  itemsOf,
+  colorOf,
+  title = 'Gastos por categoria',
+  aside = 'vs média das faturas anteriores',
+  className = 'sm:col-span-2 lg:col-span-5',
+}: {
+  rows: CategoryRow[];
+  itemsOf: (category: string) => RankingItem[];
+  colorOf: (c: string) => string;
+  title?: string;
+  aside?: string;
+  className?: string;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const shown = all ? rows : rows.slice(0, VISIBLE);
+  const isOpenFor = (c: string) => open === c;
   const max = Math.max(1, ...rows.map((r) => r.amount));
   return (
-    <Tile className="sm:col-span-2 lg:col-span-5" title="Gastos por categoria" aside="vs média das faturas anteriores" role="region" aria-label="Gastos por categoria">
+    <Tile className={className} title={title} aside={aside} role="region" aria-label={title}>
       <ul className="flex flex-col">
         {shown.map((r) => {
-          const items = statement.entries.filter((e) => e.kind !== 'payment' && (e.category || 'Outros') === r.category).sort((a, b) => b.amount - a.amount);
+          const items = isOpenFor(r.category) ? itemsOf(r.category) : [];
           const isOpen = open === r.category;
           return (
             <li key={r.category} className="border-t border-line first:border-t-0">
@@ -41,11 +58,11 @@ export function CategoryRanking({ rows, statement, colorOf }: { rows: CategoryRo
               </button>
               {isOpen && (
                 <ul className="mb-2.5 flex flex-col gap-1 rounded-[12px] bg-raised px-3 py-2 text-sm">
-                  {items.map((e, i) => (
-                    <li key={`${e.description}-${i}`} className="flex items-baseline gap-2">
+                  {items.map((e) => (
+                    <li key={e.key} className="flex items-baseline gap-2">
                       <span className="numeral w-[4.5rem] shrink-0 text-xs text-ink-3">{shortDayBR(e.date)}</span>
-                      <span className="min-w-0 flex-1 truncate text-ink-2">{e.merchant ?? e.description}</span>
-                      {e.installmentN !== null && <span className="text-xs text-ink-3">{`${e.installmentN}/${e.installmentTotal}`}</span>}
+                      <span className="min-w-0 flex-1 truncate text-ink-2">{e.label}</span>
+                      {e.tag && <span className="text-xs text-ink-3">{e.tag}</span>}
                       <span className="numeral">{formatBRL(e.amount)}</span>
                     </li>
                   ))}

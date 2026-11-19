@@ -130,3 +130,12 @@ export const monthName = (ref: string) => MONTHS[Number(ref.slice(5, 7)) - 1]!;
 export const shortMonth = (ref: string) => `${MONTHS[Number(ref.slice(5, 7)) - 1]!.slice(0, 3)}/${ref.slice(2, 4)}`;
 /** "2026-03-07" → "07/03/26". */
 export const shortDayBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+
+/** "25.000,00", "25000", "R$ 25.000" → 25000; empty or invalid → null. */
+export function parseMoney(input: string): number | null {
+  let t = input.replace(/R\$|\s/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t);
+}

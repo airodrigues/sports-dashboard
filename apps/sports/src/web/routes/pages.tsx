@@ -1,4 +1,4 @@
-import { Button, Field, Sheet, Skeleton, Tile } from '@hub/ui';
+import { Button, Field, Segmented, Sheet, Skeleton, Tile } from '@hub/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +25,8 @@ import { shortDay } from '../features/body/shared';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { FinanceImport } from '../features/finance/FinanceImport';
 import { FinanceView } from '../features/finance/FinanceView';
+import { AccountView } from '../features/finance/AccountView';
+import { FinanceOverview } from '../features/finance/FinanceOverview';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
@@ -183,8 +185,10 @@ export function FinancePage() {
   const finance = useFinance();
   const animate = usePageFirstLoad('finance', finance.data !== undefined);
   const [importOpen, setImportOpen] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'card' | 'account'>('overview');
   const refs = finance.data?.statements.map((s) => s.ref) ?? [];
-  const empty = finance.data !== undefined && finance.data.statements.length === 0;
+  const accountRefs = finance.data?.accountMonths.map((m) => m.ref) ?? [];
+  const empty = finance.data !== undefined && refs.length === 0 && accountRefs.length === 0;
   // The first import happens in the inline tile: keep it mounted after statements arrive, so a
   // "stopped halfway" message (or the success note) does not vanish with it.
   const firstImport = useRef(false);
@@ -196,9 +200,9 @@ export function FinancePage() {
         <div className="mr-auto min-w-0">
           <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.03em] sm:text-[44px]">Financeiro</h1>
           <p className="mt-2 text-sm text-ink-2">
-            {finance.data && refs.length
-              ? `${refs.length} ${refs.length === 1 ? 'fatura' : 'faturas'} do cartão, importadas do CSV mensal`
-              : 'Cartão de crédito e investimentos, a partir do CSV mensal.'}
+            {finance.data && !empty
+              ? `${refs.length} ${refs.length === 1 ? 'fatura' : 'faturas'} do cartão e ${accountRefs.length} ${accountRefs.length === 1 ? 'mês' : 'meses'} da conta, importados do CSV mensal`
+              : 'Receitas, cartão de crédito, conta corrente e investimentos, a partir do CSV mensal.'}
           </p>
         </div>
         {!inline && (
@@ -215,16 +219,30 @@ export function FinancePage() {
         <Skeleton className="h-64" />
       ) : (
         <>
-          <FinanceView data={finance.data} />
+          {!empty && (
+            <Segmented
+              label="Seção do Financeiro"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'overview', label: 'Visão geral' },
+                { value: 'card', label: 'Cartão' },
+                { value: 'account', label: 'Conta' },
+              ]}
+            />
+          )}
+          {tab === 'overview' && <FinanceOverview data={finance.data} />}
+          {tab === 'card' && <FinanceView data={finance.data} />}
+          {tab === 'account' && <AccountView months={finance.data.accountMonths} />}
           {inline && (
             <Tile title="Importar">
-              <FinanceImport existingRefs={refs} />
+              <FinanceImport existingRefs={refs} existingAccountRefs={accountRefs} />
             </Tile>
           )}
         </>
       )}
-      <Sheet open={importOpen} onOpenChange={setImportOpen} title="Importar CSV" description="O CSV mensal no formato financeiro v1. Uma fatura já importada é substituída.">
-        <FinanceImport existingRefs={refs} />
+      <Sheet open={importOpen} onOpenChange={setImportOpen} title="Importar CSV" description="O CSV mensal no formato financeiro v1. Uma fatura ou um mês já importado é substituído.">
+        <FinanceImport existingRefs={refs} existingAccountRefs={accountRefs} />
       </Sheet>
     </div>
   );

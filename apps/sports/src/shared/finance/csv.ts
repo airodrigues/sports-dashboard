@@ -1,5 +1,5 @@
 import { parseCsv } from '../fitdays/csv';
-import type { FinanceBalance, FinanceEntry, FinanceImport, FinanceStatement } from './types';
+import type { AccountEntry, AccountMonth, AccountNature, FinanceBalance, FinanceEntry, FinanceImport, FinanceStatement } from './types';
 
 export class FinanceFormatError extends Error {
   constructor(message: string) {
@@ -10,7 +10,8 @@ export class FinanceFormatError extends Error {
 
 export type StatementCheck = { ref: string; expected: number; computed: number; ok: boolean };
 
-const COLUMNS = ['tipo', 'fatura', 'data', 'descricao', 'estabelecimento', 'segmento', 'categoria', 'parcela', 'valor', 'valor_usd', 'inicio'] as const;
+const COLUMNS = ['tipo', 'fatura', 'data', 'descricao', 'estabelecimento', 'segmento', 'categoria', 'parcela', 'valor', 'valor_usd', 'inicio', 'natureza'] as const;
+const NATURE: Record<string, AccountNature> = { receita: 'income', gasto: 'expense', movimentacao: 'transfer', 'movimentação': 'transfer' };
 type Col = (typeof COLUMNS)[number];
 
 const SUMMARY: Record<string, keyof FinanceStatement> = {
@@ -55,6 +56,7 @@ export function parseFinanceCsv(text: string): { data: FinanceImport; errors: st
   const pending: { line: number; ref: string; entry: FinanceEntry }[] = [];
   const pendingSummary: { line: number; ref: string; key: string; date: string; value: number | null }[] = [];
   const balances: FinanceBalance[] = [];
+  const accountMonths = new Map<string, AccountEntry[]>();
 
   grid.slice(1).forEach((cells, i) => {
     const line = i + 2;
@@ -138,6 +140,22 @@ export function parseFinanceCsv(text: string): { data: FinanceImport; errors: st
       });
       return;
     }
+    if (tipo === 'conta') {
+      const d = date('data', true);
+      const amount = num('valor', true);
+      const rawNature = get('natureza').toLowerCase();
+      if (!REF.test(ref)) return fail(`mês inválido "${ref}" na coluna fatura (use AAAA-MM).`);
+      if (!rawNature) return fail('falta a natureza (receita, gasto ou movimentacao).');
+      const nature = NATURE[rawNature];
+      if (!nature) return fail(`natureza inválida "${get('natureza')}" (receita, gasto ou movimentacao).`);
+      if (long('descricao', FINANCE_LIMITS.description) || long('estabelecimento', FINANCE_LIMITS.merchant) || long('segmento', FINANCE_LIMITS.segment) || long('categoria', FINANCE_LIMITS.category)) return;
+      if (!d || amount === undefined || amount === null) return;
+      if (d.slice(0, 7) !== ref) return fail(`a data ${d} não é do mês ${ref}.`);
+      const list = accountMonths.get(ref) ?? [];
+      list.push({ date: d, kind: get('segmento'), description: get('descricao'), merchant: get('estabelecimento') || null, category: get('categoria') || null, nature, amount });
+      accountMonths.set(ref, list);
+      return;
+    }
     if (tipo === 'investimento' || tipo === 'rendimento') {
       const d = date('data', true);
       const start = date('inicio', false);
@@ -168,10 +186,14 @@ export function parseFinanceCsv(text: string): { data: FinanceImport; errors: st
   for (const st of statements.values()) {
     if (st.entries.length > FINANCE_LIMITS.entriesPerStatement) errors.push(`A fatura ${st.ref} tem ${st.entries.length} lançamentos; o limite por fatura é ${FINANCE_LIMITS.entriesPerStatement}.`);
   }
+  for (const [ref, list] of accountMonths) {
+    if (list.length > FINANCE_LIMITS.entriesPerStatement) errors.push(`O mês ${ref} da conta tem ${list.length} movimentos; o limite por mês é ${FINANCE_LIMITS.entriesPerStatement}.`);
+  }
+  const months: AccountMonth[] = [...accountMonths].sort((a, b) => a[0].localeCompare(b[0])).map(([ref, entries]) => ({ ref, entries }));
 
   const checks = [...statements.values()].map((s) => {
     const computed = round2(s.entries.filter((e) => e.kind !== 'payment').reduce((t, e) => t + e.amount, 0) + (s.financed ?? 0));
     return { ref: s.ref, expected: s.total, computed, ok: Math.abs(computed - s.total) < 0.005 };
   });
-  return { data: { statements: [...statements.values()], balances }, errors, checks };
+  return { data: { statements: [...statements.values()], balances, accountMonths: months }, errors, checks };
 }

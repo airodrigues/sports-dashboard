@@ -59,7 +59,9 @@ export const useActivity = (id: number | null) =>
   useQuery({ queryKey: ['activity', id], queryFn: () => request<ActivityDetailDTO>(`/api/activities/${id}`), enabled: id !== null });
 
 export const useBody = () => useQuery({ queryKey: ['body'], queryFn: () => request<BodyDTO[]>('/api/body') });
-export const useFinance = () => useQuery({ queryKey: ['finance'], queryFn: () => request<FinanceDTO>('/api/finance') });
+/** Data cached by an older version (persisted query cache) may lack the newer fields: fill them in. */
+const normalizeFinance = (d: Partial<FinanceDTO>): FinanceDTO => ({ statements: d.statements ?? [], balances: d.balances ?? [], accountMonths: d.accountMonths ?? [], limitTotal: d.limitTotal ?? null });
+export const useFinance = () => useQuery({ queryKey: ['finance'], queryFn: () => request<FinanceDTO>('/api/finance'), select: normalizeFinance });
 export const useRaces = () => useQuery({ queryKey: ['races'], queryFn: () => request<RaceDTO[]>('/api/races') });
 export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: () => request<SettingsDTO>('/api/settings') });
 

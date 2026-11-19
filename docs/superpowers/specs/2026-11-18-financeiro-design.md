@@ -97,3 +97,45 @@ O navegador envia uma fatura por vez, para ficar longe do limite de consultas do
 ## O que fica para quem constrói
 
 Layout dos blocos, cores das categorias (validadas com o script de paleta, no máximo 7 cores e o resto em "Outras"), textos curtos e animações dentro do padrão do app.
+
+## Fase 2: conta corrente, receitas e limite real
+
+Pedido do dono: incluir a conta corrente (gastos por segmento, como no cartão), uma seção de receitas (salário líquido) e o limite real com ajuste manual.
+
+**Decisões do dono:**
+- O salário inclui créditos vindos de outra conta dele.
+- Uma transferência sem origem lembrada conta como receita pontual.
+- Um PIX mensal fixo tem categoria própria.
+- PIX pequenos de ida e volta são rateios: ficam em "Outros", e os recebidos abatem os enviados.
+- O pagamento por PIX de um segundo cartão conta como gasto de cartão, até ele ser detalhado.
+- Limite total: a soma dos limites dos cartões e da conta, editável na tela.
+
+**Decisões de Claude:**
+- **Natureza do movimento.** Cada linha `conta` tem uma `natureza`:
+  - `receita`: salário, rescisão, receita pontual, rendimentos;
+  - `gasto`: saídas por categoria, com os reembolsos negativos;
+  - `movimentacao`: aplicações e resgates, pagamento da fatura já importada, transferências entre contas próprias.
+  - Movimentações nunca entram em receitas nem em gastos, então nada conta duas vezes.
+- **Mês.** As linhas `conta` usam a coluna `fatura` como mês do movimento (AAAA-MM). Reimportar um mês substitui todos os movimentos daquele mês.
+- **Fluxo do mês M:**
+  - receitas de M;
+  - menos as compras da fatura com vencimento em M (compras, estornos e IOF, não o valor a pagar);
+  - menos os gastos da conta em M;
+  - o resultado é a sobra.
+  - Usar as compras, e não o valor a pagar, evita contar duas vezes um saldo financiado ou um pagamento antecipado, que passam pela conta como movimentação.
+  - Sem a fatura ou sem o extrato do mês, a sobra fica em branco ("—"), com o lado que falta indicado.
+  - A aplicação líquida (aplicações − resgates) aparece ao lado. Ela conta as movimentações com categoria "Investimentos" (sem diferenciar maiúsculas, singular ou plural).
+  - A Visão geral abre no último mês já terminado que tenha os dois lados.
+- **Limite.** O limite total fica no banco (tabela `settings`), nunca no git. O uso do limite é calculado sobre ele.
+- **Tela.** O Financeiro ganha três abas: Visão geral (receitas, gastos, sobra, taxa de poupança e fluxo mensal), Cartão (o painel atual) e Conta (gastos por categoria e lançamentos).
+
+**CSV.** Novo tipo `conta` e coluna opcional `natureza` no fim:
+`tipo;fatura;data;descricao;estabelecimento;segmento;categoria;parcela;valor;valor_usd;inicio;natureza`.
+Na linha `conta`, `valor` tem sinal (+ entrada, − saída) e `segmento` é o tipo do lançamento no extrato (PIX ENVIADO, RESGATE…). Arquivos sem a coluna `natureza` continuam válidos para o cartão.
+
+```
+conta;2026-01;2026-01-20;EMPRESA X;Empresa X;PIX RECEBIDO;Salário;;5000.00;;;receita
+conta;2026-01;2026-01-21;FATURA PAGA;Cartão;PAGAMENTO DE FATURA;Cartão de crédito;;-150.00;;;movimentacao
+conta;2026-01;2026-01-22;FULANO;Barbeiro;PIX ENVIADO;Serviços;;-40.00;;;gasto
+```
+

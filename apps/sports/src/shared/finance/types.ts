@@ -54,6 +54,30 @@ export type FinanceStatement = {
 
 export type FinanceBalance = { kind: 'balance' | 'yield'; account: string; date: string; startDate: string | null; amount: number };
 
-export type FinanceImport = { statements: FinanceStatement[]; balances: FinanceBalance[] };
+/** How a checking-account movement counts: income, spending, or money moving between own places (never counted). */
+export type AccountNature = 'income' | 'expense' | 'transfer';
 
-export type FinanceDTO = { statements: (FinanceStatement & { id: number; importedAt: string })[]; balances: FinanceBalance[] };
+export type AccountEntry = {
+  date: string;
+  /** The statement's own type (PIX ENVIADO, RESGATE…). */
+  kind: string;
+  description: string;
+  merchant: string | null;
+  category: string | null;
+  nature: AccountNature;
+  /** Signed: + in, − out. */
+  amount: number;
+};
+
+/** All checking-account movements of one calendar month (YYYY-MM); re-importing a month replaces it. */
+export type AccountMonth = { ref: string; entries: AccountEntry[] };
+
+export type FinanceImport = { statements: FinanceStatement[]; balances: FinanceBalance[]; accountMonths: AccountMonth[] };
+
+export type FinanceDTO = {
+  statements: (FinanceStatement & { id: number; importedAt: string })[];
+  balances: FinanceBalance[];
+  accountMonths: AccountMonth[];
+  /** Total credit limit set by the owner (all cards and the account), or null when not set. */
+  limitTotal: number | null;
+};

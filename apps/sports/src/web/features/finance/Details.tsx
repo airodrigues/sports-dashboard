@@ -1,6 +1,9 @@
 import { Tile } from '@hub/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { useId, useState } from 'react';
+import { request } from '../../api';
 import type { ActiveInstallment, RecurringCharge } from '../../../shared/finance/analysis';
-import { formatBRL, formatBRLShort, shortMonth } from '../../lib/ui-format';
+import { formatBRL, formatBRLShort, parseMoney, shortMonth } from '../../lib/ui-format';
 import { Dot, pct } from './shared';
 
 /** Active installments (biggest remaining first) and what is already committed for each of the next 12 statements. */
@@ -104,20 +107,89 @@ export function TopMerchants({ items, span, colorOf }: { items: { merchant: stri
   );
 }
 
-/** Limit used at each closing, plus international spending and IOF. */
-export function LimitCard({ series, intl }: { series: { ref: string; used: number; total: number; pct: number }[]; intl: { count: number; usd: number; brl: number; iof: number } }) {
+/** Owner's total limit (all cards + account): an inline form that saves it. */
+function LimitEditor({ value, onClose }: { value: number | null; onClose: () => void }) {
+  const id = useId();
+  const qc = useQueryClient();
+  const [text, setText] = useState(value === null ? '' : String(value).replace('.', ','));
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const save = async (limitTotal: number | null) => {
+    setSaving(true);
+    setError(null);
+    try {
+      await request('/api/finance/limit', { method: 'PUT', body: JSON.stringify({ limitTotal }) });
+      await qc.invalidateQueries({ queryKey: ['finance'] });
+      onClose();
+    } catch {
+      setError('Não foi possível salvar agora. Verifique a conexão e tente de novo.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const parsed = parseMoney(text);
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2 rounded-[14px] bg-raised px-4 py-3 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (parsed !== null && parsed > 0) void save(parsed);
+        else setError('Informe o limite em reais, por exemplo 50.000,00.');
+      }}
+    >
+      <label htmlFor={id} className="flex min-w-40 flex-1 flex-col gap-1 text-ink-2">
+        Limite total (R$)
+        <input id={id} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} className="min-h-10 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-ink" />
+      </label>
+      <button type="submit" disabled={saving} className="min-h-10 rounded-[12px] bg-ink px-4 font-semibold text-bg disabled:opacity-50">
+        Salvar
+      </button>
+      {value !== null && (
+        <button type="button" disabled={saving} onClick={() => void save(null)} className="min-h-10 px-2 text-ink-2 hover:text-ink">
+          Usar o limite da fatura
+        </button>
+      )}
+      <button type="button" onClick={onClose} className="min-h-10 px-2 text-ink-3 hover:text-ink">
+        Cancelar
+      </button>
+      {error && (
+        <p role="alert" className="w-full text-warn">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/**
+ * Limit used at each closing, measured against the owner's total limit (all cards and the account) when set,
+ * otherwise against the card's own limit; plus international spending and IOF.
+ */
+export function LimitCard({
+  series: raw,
+  intl,
+  limitTotal,
+}: {
+  series: { ref: string; used: number; total: number; pct: number }[];
+  intl: { count: number; usd: number; brl: number; iof: number };
+  limitTotal: number | null;
+}) {
+  const [editing, setEditing] = useState(false);
+  const series = limitTotal ? raw.map((s) => ({ ...s, total: limitTotal, pct: Math.round((s.used / limitTotal) * 1000) / 1000 })) : raw;
   const W = 520;
   const H = 130;
   const last = series.at(-1);
   const x = (i: number) => 8 + (i * (W - 16)) / Math.max(1, series.length - 1);
-  const y = (p: number) => 10 + (1 - p) * (H - 34);
+  // Above 100% (a total limit lowered below what was used) the axis grows instead of the line leaving the chart.
+  const top = Math.max(1, ...series.map((s) => s.pct));
+  const y = (p: number) => 10 + (1 - p / top) * (H - 34);
   const d = series.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s.pct).toFixed(1)}`).join(' ');
   return (
-    <Tile className="sm:col-span-2 lg:col-span-6" title="Uso do limite" aside={last ? `${pct(last.pct)} no último fechamento` : undefined}>
+    <Tile className="sm:col-span-2 lg:col-span-6" title="Uso do limite" aside={last ? `${pct(last.pct)} no último fechamento` : undefined} role="region" aria-label="Uso do limite">
       {series.length > 0 && (
         <>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ height: 'auto', aspectRatio: `${W} / ${H}` }} role="img" aria-label={`Limite usado: ${series.map((s) => `${shortMonth(s.ref)} ${pct(s.pct)}`).join(', ')}`}>
-            {[0, 0.5, 1].map((p) => (
+            {[0, top / 2, top].map((p) => (
               <g key={p}>
                 <line x1={0} x2={W} y1={y(p)} y2={y(p)} stroke="var(--color-line)" />
                 <text x={W} y={y(p) - 3} textAnchor="end" fontSize="10" fill="var(--color-ink-3)">
@@ -135,9 +207,23 @@ export function LimitCard({ series, intl }: { series: { ref: string; used: numbe
               </g>
             ))}
           </svg>
-          {last && <p className="text-sm text-ink-2">{`Usados ${formatBRL(last.used, true)} de ${formatBRL(last.total, true)}.`}</p>}
         </>
       )}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        {last && (
+          <p className="text-ink-2">
+            {limitTotal
+              ? `Este cartão usava ${formatBRL(last.used, true)} do limite total de ${formatBRL(last.total, true)}.`
+              : `Usados ${formatBRL(last.used, true)} de ${formatBRL(last.total, true)} (limite do cartão).`}
+          </p>
+        )}
+        {!editing && (
+          <button type="button" onClick={() => setEditing(true)} className="text-ink-2 underline-offset-2 hover:text-ink hover:underline">
+            Ajustar limite total
+          </button>
+        )}
+      </div>
+      {editing && <LimitEditor value={limitTotal} onClose={() => setEditing(false)} />}
       <p className="rounded-[14px] bg-raised px-4 py-3 text-sm text-ink-2">
         {intl.count === 0
           ? 'Nenhuma compra internacional no período.'

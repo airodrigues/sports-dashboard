@@ -30,7 +30,17 @@ type Parsed = { name: string; data: FinanceImportData; errors: string[]; checks:
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Drop zone for the monthly "financeiro v1" CSV: preview per statement, then one request per statement. */
-export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]; onDone?: () => void }) {
+/** "1 fatura e 2 saldos" with the participle agreeing with the first item. */
+function summary(parts: { n: number; one: string; many: string; feminine: boolean }[]): { verb: string; text: string } {
+  const shown = parts.filter((x) => x.n > 0);
+  const first = shown[0] ?? { n: 0, feminine: true };
+  const verb = `Importad${first.feminine ? 'a' : 'o'}${first.n === 1 ? '' : 's'}`;
+  const items = shown.map((x) => plural(x.n, x.one, x.many));
+  const text = items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items.at(-1)}` : (items[0] ?? '');
+  return { verb, text };
+}
+
+export function FinanceImport({ existingRefs, existingAccountRefs = [], onDone }: { existingRefs: string[]; existingAccountRefs?: string[]; onDone?: () => void }) {
   const inputId = useId();
   const qc = useQueryClient();
   const [parsed, setParsed] = useState<Parsed | null>(null);
@@ -54,8 +64,9 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
 
   async function save(p: Parsed) {
     setError(null);
-    const { statements, balances } = p.data;
+    const { statements, balances, accountMonths } = p.data;
     let saved = 0;
+    let savedMonths = 0;
     let current = '';
     try {
       for (const s of statements) {
@@ -64,23 +75,37 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
         await request('/api/finance/statements', { method: 'POST', body: JSON.stringify(s) });
         saved++;
       }
+      for (const m of accountMonths) {
+        current = `a conta de ${shortMonth(m.ref)}`;
+        setProgress(`Importando a conta de ${shortMonth(m.ref)} (${savedMonths + 1} de ${accountMonths.length})…`);
+        await request('/api/finance/account', { method: 'POST', body: JSON.stringify(m) });
+        savedMonths++;
+      }
       current = 'os saldos de investimento';
       const per = FINANCE_LIMITS.balancesPerRequest;
       for (let i = 0; i < balances.length; i += per) {
         setProgress('Importando saldos…');
         await request('/api/finance/balances', { method: 'POST', body: JSON.stringify({ balances: balances.slice(i, i + per) }) });
       }
-      const head = saved === 1 ? 'Importada 1 fatura' : `Importadas ${saved} faturas`;
-      setDone(balances.length ? `${head} e ${plural(balances.length, 'saldo', 'saldos')}.` : `${head}.`);
+      const { verb, text } = summary([
+        { n: saved, one: 'fatura', many: 'faturas', feminine: true },
+        { n: savedMonths, one: 'mês da conta', many: 'meses da conta', feminine: false },
+        { n: balances.length, one: 'saldo', many: 'saldos', feminine: false },
+      ]);
+      setDone(`${verb} ${text}.`);
       setParsed(null);
       onDone?.();
     } catch (e) {
-      const head = saved > 0 ? `Parou depois de ${plural(saved, 'fatura importada', 'faturas importadas')}. ` : '';
+      const done = summary([
+        { n: saved, one: 'fatura', many: 'faturas', feminine: true },
+        { n: savedMonths, one: 'mês da conta', many: 'meses da conta', feminine: false },
+      ]);
+      const head = saved + savedMonths > 0 ? `Parou depois de ${done.text} ${done.verb.toLowerCase()}. ` : '';
       setError(
         e instanceof ApiError && e.status === 400
           ? `${head}O servidor recusou ${current}: confira essa parte do CSV e importe de novo.`
-          : saved > 0
-            ? `${head}Verifique a conexão e importe de novo: as que já entraram são substituídas, não duplicadas.`
+          : saved + savedMonths > 0
+            ? `${head}Verifique a conexão e importe de novo: o que já entrou é substituído, não duplicado.`
             : 'Não foi possível importar agora. Verifique a conexão e tente de novo.',
       );
     } finally {
@@ -90,7 +115,12 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
   }
 
   const n = parsed?.data.statements.length ?? 0;
-  const canImport = parsed !== null && parsed.errors.length === 0 && (n > 0 || parsed.data.balances.length > 0) && progress === null;
+  const nm = parsed?.data.accountMonths.length ?? 0;
+  const canImport = parsed !== null && parsed.errors.length === 0 && (n > 0 || nm > 0 || parsed.data.balances.length > 0) && progress === null;
+  const label = summary([
+    { n, one: 'fatura', many: 'faturas', feminine: true },
+    { n: nm, one: 'mês da conta', many: 'meses da conta', feminine: false },
+  ]).text;
 
   return (
     <div className="flex flex-col gap-3">
@@ -110,7 +140,7 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
         <FileUp size={28} className="text-accent" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-ink">Importar CSV do mês</p>
-          <p className="text-sm text-ink-2">Arraste o CSV gerado a partir dos prints da fatura. Uma fatura já importada é substituída, nunca duplicada.</p>
+          <p className="text-sm text-ink-2">Arraste o CSV gerado a partir dos prints da fatura e do extrato. Uma fatura ou um mês já importado é substituído, nunca duplicado.</p>
         </div>
         <label htmlFor={inputId} className="inline-flex min-h-11 cursor-pointer items-center rounded-[var(--radius-control)] bg-ink px-4 text-sm font-semibold text-bg">
           Escolher arquivo CSV
@@ -154,6 +184,23 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
               })}
             </ul>
           )}
+          {nm > 0 && (
+            <ul className="flex flex-col gap-1 text-ink-2">
+              {parsed.data.accountMonths.map((m) => {
+                const inflow = m.entries.filter((e) => e.amount > 0).reduce((t, e) => t + e.amount, 0);
+                const outflow = -m.entries.filter((e) => e.amount < 0).reduce((t, e) => t + e.amount, 0);
+                return (
+                  <li key={m.ref} className="flex flex-wrap gap-x-1.5">
+                    <span className="font-semibold text-ink">{`conta ${shortMonth(m.ref)}`}</span>
+                    <span>
+                      · {plural(m.entries.length, 'movimento', 'movimentos')} · entradas {formatBRL(inflow)} · saídas {formatBRL(outflow)}
+                      {existingAccountRefs.includes(m.ref) && ' · substitui o importado'}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {parsed.data.balances.length > 0 && <p className="text-ink-2">{plural(parsed.data.balances.length, 'saldo de investimento', 'saldos de investimento')}</p>}
           {parsed.errors.length > 0 && (
             <ul className="flex flex-col gap-1 text-warn" aria-label="Erros no arquivo">
@@ -171,7 +218,7 @@ export function FinanceImport({ existingRefs, onDone }: { existingRefs: string[]
               className="inline-flex min-h-10 items-center gap-2 rounded-[12px] bg-ink px-4 font-semibold text-bg disabled:opacity-50"
             >
               {progress !== null && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
-              {n > 0 ? `Importar ${plural(n, 'fatura', 'faturas')}` : 'Importar saldos'}
+              {label ? `Importar ${label}` : 'Importar saldos'}
             </button>
             {progress && <span className="text-ink-2" role="status">{progress}</span>}
           </div>

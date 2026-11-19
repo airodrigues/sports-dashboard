@@ -138,6 +138,8 @@ export const settings = sqliteTable('settings', {
   garminKeyExpiresOn: text('garmin_key_expires_on'),
   garminAuthError: integer('garmin_auth_error', { mode: 'boolean' }).notNull().default(false),
   backfillDailyYears: integer('backfill_daily_years').notNull().default(2),
+  /** Financeiro: total credit limit (all cards + account) set by the owner; null when not set. */
+  financeLimitTotal: real('finance_limit_total'),
 });
 
 export const syncState = sqliteTable('sync_state', {
@@ -209,3 +211,16 @@ export const financeBalances = sqliteTable('finance_balances', {
   startDate: text('start_date'),
   amount: real('amount').notNull(),
 }, (t) => [uniqueIndex('finance_balances_kind_account_date_uq').on(t.kind, t.account, t.date)]);
+
+/** Financeiro (migration 0007): checking-account movements, one calendar month (ref) replaced at a time. */
+export const financeAccountEntries = sqliteTable('finance_account_entries', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  ref: text('ref').notNull(),
+  date: text('date').notNull(),
+  kind: text('kind').notNull(),
+  description: text('description').notNull(),
+  merchant: text('merchant'),
+  category: text('category'),
+  nature: text('nature', { enum: ['income', 'expense', 'transfer'] }).notNull(),
+  amount: real('amount').notNull(),
+}, (t) => [index('finance_account_entries_ref_idx').on(t.ref)]);

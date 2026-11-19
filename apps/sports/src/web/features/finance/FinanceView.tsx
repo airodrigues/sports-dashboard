@@ -70,11 +70,21 @@ export function FinanceView({ data }: { data: FinanceDTO }) {
         <CommitmentKpi s={s} projected12={projection.reduce((t, p) => t + p.amount, 0)} />
         <InvestmentsKpi balances={data.balances} />
         <MonthlyChart series={series} selected={ref} onSelect={setPicked} colorOf={colorOf} />
-        <CategoryRanking key={ref} rows={categoryRanking(statements, ref)} statement={s} colorOf={colorOf} />
+        <CategoryRanking
+          key={ref}
+          rows={categoryRanking(statements, ref)}
+          itemsOf={(c) =>
+            s.entries
+              .filter((e) => e.kind !== 'payment' && (e.category || 'Outros') === c)
+              .sort((a, b) => b.amount - a.amount)
+              .map((e, k) => ({ key: `${e.date}-${k}`, date: e.date, label: e.merchant ?? e.description, tag: e.installmentN !== null ? `${e.installmentN}/${e.installmentTotal}` : undefined, amount: e.amount }))
+          }
+          colorOf={colorOf}
+        />
         <Installments active={activeInstallments(s)} projection={projection} colorOf={colorOf} />
         <FixedCharges items={fixed} colorOf={colorOf} />
         <TopMerchants items={topMerchants(recent, 10)} span={recent.length > 1 ? `${shortMonth(recent[0]!.ref)} a ${shortMonth(ref)}` : shortMonth(ref)} colorOf={colorOf} />
-        <LimitCard series={limits.filter((l) => l.ref <= ref)} intl={intl} />
+        <LimitCard series={limits.filter((l) => l.ref <= ref)} intl={intl} limitTotal={data.limitTotal} />
         <Transactions key={`t-${ref}`} statement={s} colorOf={colorOf} />
       </div>
     </div>

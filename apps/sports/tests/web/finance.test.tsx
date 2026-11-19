@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FinanceDTO, FinanceEntry } from '../../src/shared/finance/types';
 import { FinanceImport } from '../../src/web/features/finance/FinanceImport';
 import { FinanceView } from '../../src/web/features/finance/FinanceView';
+import { AccountView } from '../../src/web/features/finance/AccountView';
+import { FinanceOverview } from '../../src/web/features/finance/FinanceOverview';
 import { formatBRLShort, niceStep } from '../../src/web/lib/ui-format';
 import { FinancePage } from '../../src/web/routes/pages';
 
@@ -110,6 +112,8 @@ const DTO: FinanceDTO = {
     statement('2026-03', [e('Mercado', 600, { merchant: 'Feira' }), e('Restaurantes', 50), e('Eletrônicos', 100, { merchant: 'Loja', installmentN: 2, installmentTotal: 4 })], 3),
   ],
   balances: [{ kind: 'balance', account: 'Fundo', date: '2026-03-01', startDate: null, amount: 1000 }],
+  accountMonths: [],
+  limitTotal: null,
 };
 
 describe('FinanceView', () => {
@@ -138,7 +142,7 @@ describe('FinanceView', () => {
 
   it('shows the 7 biggest categories and reveals the rest on request', () => {
     const cats = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-    wrap(<FinanceView data={{ statements: [statement('2026-01', cats.map((c, i) => e(c, 100 - i)), 1)], balances: [] }} />);
+    wrap(<FinanceView data={{ statements: [statement('2026-01', cats.map((c, i) => e(c, 100 - i)), 1)], balances: [], accountMonths: [], limitTotal: null }} />);
     const ranking = screen.getByRole('region', { name: 'Gastos por categoria' });
     expect(within(ranking).queryByRole('button', { name: /^H/ })).not.toBeInTheDocument();
     fireEvent.click(within(ranking).getByRole('button', { name: 'Ver as outras 2 categorias' }));
@@ -147,7 +151,7 @@ describe('FinanceView', () => {
 
   it('headlines the amount to pay and explains when it differs from the spending', () => {
     const prepaid = { ...statement('2026-03', [e('Mercado', 750)], 3), total: 250, financed: -500 };
-    wrap(<FinanceView data={{ statements: [prepaid], balances: [] }} />);
+    wrap(<FinanceView data={{ statements: [prepaid], balances: [], accountMonths: [], limitTotal: null }} />);
     const kpi = screen.getByTestId('kpi-total');
     expect(kpi).toHaveTextContent(/R\$\s?250,00/);
     expect(kpi).toHaveTextContent(/gastos de R\$\s?750,00/);
@@ -165,7 +169,7 @@ describe('FinanceView', () => {
   });
 
   it('invites the first import when there is nothing yet', () => {
-    wrap(<FinanceView data={{ statements: [], balances: [] }} />);
+    wrap(<FinanceView data={{ statements: [], balances: [], accountMonths: [], limitTotal: null }} />);
     expect(screen.getByText(/Nenhuma fatura importada ainda/)).toBeInTheDocument();
   });
 });
@@ -174,12 +178,12 @@ describe('FinancePage', () => {
   it('keeps the import message on screen when the first import stops halfway', async () => {
     const two = `${CSV}\n${CSV.split('\n').slice(1, 4).join('\n').replace(/2026-01/g, '2026-02')}`.replace(/fatura;2026-02;2026-01-10;Cartão Exemplo;;;;;150.00/, 'fatura;2026-02;2026-02-10;Cartão Exemplo;;;;;40.00');
     let posts = 0;
-    let stored: FinanceDTO = { statements: [], balances: [] };
+    let stored: FinanceDTO = { statements: [], balances: [], accountMonths: [], limitTotal: null };
     vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
       if (init?.method === 'POST') {
         posts++;
         if (posts === 2) return Promise.reject(new TypeError('offline'));
-        stored = { statements: [statement('2026-01', [e('Mercado', 150)], 1)], balances: [] };
+        stored = { statements: [statement('2026-01', [e('Mercado', 150)], 1)], balances: [], accountMonths: [], limitTotal: null };
         return ok({ ref: '2026-01', entries: 1, replaced: false });
       }
       return ok(stored);
@@ -189,8 +193,142 @@ describe('FinancePage', () => {
     choose(two);
     fireEvent.click(await screen.findByRole('button', { name: 'Importar 2 faturas' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Parou depois de 1 fatura importada'));
-    await waitFor(() => expect(screen.getByRole('heading', { name: /Fatura de janeiro de 2026/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Resumo de janeiro de 2026/ })).toBeInTheDocument());
     expect(screen.getByRole('alert')).toHaveTextContent('Parou depois de 1 fatura importada');
+  });
+});
+
+const ACCOUNT_CSV = [
+  'tipo;fatura;data;descricao;estabelecimento;segmento;categoria;parcela;valor;valor_usd;inicio;natureza',
+  'conta;2026-03;2026-03-20;EMPRESA X;Salário X;PIX RECEBIDO;Salário;;5000.00;;;receita',
+  'conta;2026-03;2026-03-21;FATURA PAGA;Fatura;PAGAMENTO DE FATURA;Cartão de crédito;;-750.00;;;movimentacao',
+  'conta;2026-03;2026-03-21;APLICACAO;Aplicação;APLICAÇÃO;Investimentos;;-3000.00;;;movimentacao',
+  'conta;2026-03;2026-03-22;FULANO;Ajuda moradia;PIX ENVIADO;Moradia;;-700.00;;;gasto',
+  'conta;2026-03;2026-03-23;BARBEIRO;Barbeiro;PIX ENVIADO;Serviços;;-40.00;;;gasto',
+].join('\n');
+
+describe('checking account import', () => {
+  it('previews each account month and posts one month per request', async () => {
+    const fetchMock = vi.fn(() => ok({ ref: '2026-03', entries: 5, replaced: false }));
+    vi.stubGlobal('fetch', fetchMock);
+    wrap(<FinanceImport existingRefs={[]} />);
+    choose(ACCOUNT_CSV);
+    const row = (await screen.findByText(/conta mar\/26/)).closest('li')!;
+    expect(row).toHaveTextContent(/5 movimentos · entradas R\$\s?5\.000,00 · saídas R\$\s?4\.490,00/);
+    fireEvent.click(screen.getByRole('button', { name: 'Importar 1 mês da conta' }));
+    expect(await screen.findByText('Importado 1 mês da conta.')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map((c) => (c as unknown as [string])[0])).toEqual(['/api/finance/account']);
+  });
+});
+
+const account = { ref: '2026-03', entries: [
+  { date: '2026-03-20', kind: 'PIX RECEBIDO', description: 'EMPRESA X', merchant: 'Salário X', category: 'Salário', nature: 'income' as const, amount: 5000 },
+  { date: '2026-03-21', kind: 'PAGAMENTO DE FATURA', description: 'FATURA PAGA', merchant: 'Fatura', category: 'Cartão de crédito', nature: 'transfer' as const, amount: -750 },
+  { date: '2026-03-21', kind: 'APLICAÇÃO', description: 'APLICACAO', merchant: 'Aplicação', category: 'Investimentos', nature: 'transfer' as const, amount: -3000 },
+  { date: '2026-03-22', kind: 'PIX ENVIADO', description: 'FULANO', merchant: 'Ajuda moradia', category: 'Moradia', nature: 'expense' as const, amount: -700 },
+  { date: '2026-03-23', kind: 'PIX ENVIADO', description: 'BARBEIRO', merchant: 'Barbeiro', category: 'Serviços', nature: 'expense' as const, amount: -40 },
+] };
+const FULL: FinanceDTO = { ...DTO, accountMonths: [account], limitTotal: 20000 };
+
+describe('FinanceOverview', () => {
+  it('nets the month: income, card bill plus account spending, surplus and savings rate', () => {
+    wrap(<FinanceOverview data={FULL} />);
+    expect(screen.getByRole('heading', { name: /março de 2026/ })).toBeInTheDocument();
+    expect(screen.getByTestId('kpi-income')).toHaveTextContent(/R\$\s?5\.000,00/);
+    expect(screen.getByTestId('kpi-spending')).toHaveTextContent(/R\$\s?1\.490,00/);
+    expect(screen.getByTestId('kpi-spending')).toHaveTextContent(/cartão R\$\s?750,00 · conta R\$\s?740,00/);
+    expect(screen.getByTestId('kpi-surplus')).toHaveTextContent(/R\$\s?3\.510,00/);
+    expect(screen.getByTestId('kpi-surplus')).toHaveTextContent(/70% da receita/);
+    expect(screen.getByTestId('kpi-invested')).toHaveTextContent(/R\$\s?3\.000,00/);
+  });
+});
+
+describe('FinanceOverview default month', () => {
+  afterEach(() => vi.useRealTimers());
+  it('opens on the last complete month when the latest one is still in progress', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-03-10T12:00:00'));
+    const future = statement('2026-04', [e('Mercado', 10)], 9);
+    wrap(<FinanceOverview data={{ ...FULL, accountMonths: [{ ...account, ref: '2026-02', entries: account.entries.map((x) => ({ ...x, date: x.date.replace('2026-03', '2026-02') })) }, account], statements: [...FULL.statements, future] }} />);
+    expect(screen.getByRole('heading', { name: /Resumo de fevereiro de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    expect(screen.getByText(/mês em andamento/)).toBeInTheDocument();
+  });
+});
+
+describe('AccountView', () => {
+  it('ranks account spending by category and lists the movements with their nature', () => {
+    wrap(<AccountView months={[account]} />);
+    const ranking = screen.getByRole('region', { name: 'Gastos da conta por categoria' });
+    expect(within(ranking).getAllByRole('button').map((b) => b.textContent?.split('R$')[0])).toEqual([expect.stringMatching(/^Moradia/), expect.stringMatching(/^Serviços/)]);
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Salário X').closest('tr')).toHaveTextContent('receita');
+    expect(within(table).getByText('Aplicação').closest('tr')).toHaveTextContent('movimentação');
+  });
+});
+
+describe('limit', () => {
+  it('measures usage against the total limit set by the owner and lets it be adjusted', async () => {
+    const fetchMock = vi.fn(() => ok({ limitTotal: 25000 }));
+    vi.stubGlobal('fetch', fetchMock);
+    wrap(<FinanceView data={FULL} />);
+    const tile = screen.getByRole('region', { name: 'Uso do limite' });
+    expect(tile).toHaveTextContent(/Este cartão usava R\$\s?2\.000 do limite total de R\$\s?20\.000/);
+    fireEvent.click(within(tile).getByRole('button', { name: 'Ajustar limite total' }));
+    fireEvent.change(within(tile).getByLabelText('Limite total (R$)'), { target: { value: '25.000,00' } });
+    fireEvent.click(within(tile).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect([url, init.method, JSON.parse(String(init.body))]).toEqual(['/api/finance/limit', 'PUT', { limitTotal: 25000 }]);
+  });
+});
+
+describe('FinancePage tabs', () => {
+  it('opens on the overview and switches to the card and the account', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => ok(FULL)));
+    wrap(<FinancePage />);
+    expect(await screen.findByRole('heading', { name: /Resumo de março de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Cartão' }));
+    expect(screen.getByRole('heading', { name: /Fatura de março de 2026/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Conta' }));
+    expect(screen.getByRole('heading', { name: /Conta corrente de março de 2026/ })).toBeInTheDocument();
+  });
+});
+
+describe('FinancePage with data cached by the previous version', () => {
+  it('renders when the response has no account months or limit yet', async () => {
+    const { accountMonths: _a, limitTotal: _l, ...old } = DTO;
+    vi.stubGlobal('fetch', vi.fn(() => ok(old)));
+    wrap(<FinancePage />);
+    expect(await screen.findByRole('heading', { name: /Resumo de março de 2026/ })).toBeInTheDocument();
+  });
+});
+
+describe('review fixes (phase 2)', () => {
+  it('shows no surplus for a month that lacks the account statement, and says so', () => {
+    wrap(<FinanceOverview data={{ ...DTO, accountMonths: [], limitTotal: null }} />);
+    const kpi = screen.getByTestId('kpi-surplus');
+    expect(kpi).toHaveTextContent('—');
+    expect(kpi).toHaveTextContent('falta o extrato da conta');
+  });
+
+  it('keeps a limit usage above 100% inside the chart', () => {
+    const over = { ...DTO, limitTotal: 1000 };
+    const { container } = wrap(<FinanceView data={over} />);
+    const tile = within(screen.getByRole('region', { name: 'Uso do limite' }));
+    expect(tile.getByText(/200% no último fechamento/)).toBeInTheDocument();
+    const ys = [...container.querySelectorAll('section[aria-label="Uso do limite"] circle')].map((c) => Number(c.getAttribute('cy')));
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('reports account months already saved when an account-only import stops halfway', async () => {
+    const two = `${ACCOUNT_CSV}\n${ACCOUNT_CSV.split('\n').slice(1).map((l) => l.replace(/2026-03/g, '2026-04')).join('\n')}`;
+    let n = 0;
+    vi.stubGlobal('fetch', vi.fn(() => (++n === 2 ? Promise.reject(new TypeError('offline')) : ok({ ref: '2026-03', entries: 5, replaced: false }))));
+    wrap(<FinanceImport existingRefs={[]} />);
+    choose(two);
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 2 meses da conta' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Parou depois de 1 mês da conta importado'));
   });
 });
 

@@ -32,6 +32,7 @@ describe('parseFinanceCsv', () => {
     expect(s.entries[2]).toMatchObject({ date: '2025-10-05', merchant: 'Loja Y', category: 'Vestuário', segment: 'vestuário', installmentN: 3, installmentTotal: 10, amount: 100 });
     expect(s.entries[3]).toMatchObject({ amountUsd: 1.8, segment: 'internacional' });
     expect(s.entries[4]).toMatchObject({ kind: 'iof', amount: 0.3, category: 'Taxas' });
+    expect(data.accountMonths).toEqual([]);
     expect(data.balances).toEqual([
       { kind: 'balance', account: 'Fundo Exemplo', date: '2026-01-05', startDate: null, amount: 1000 },
       { kind: 'yield', account: 'Fundo Exemplo', date: '2026-01-05', startDate: '2025-12-05', amount: 12 },
@@ -86,6 +87,32 @@ describe('parseFinanceCsv', () => {
 
   it('rejects text that was decoded with the wrong encoding', () => {
     expect(() => parseFinanceCsv(SAMPLE.replace('Cartão', 'Cart�o'))).toThrow(/codificação/);
+  });
+
+  it('reads checking-account rows by month, with their nature and signed value', () => {
+    const H = `${HEADER};natureza`;
+    const csv = [
+      H,
+      'conta;2026-01;2026-01-20;EMPRESA X;Empresa X;PIX RECEBIDO;Salário;;5000.00;;;receita',
+      'conta;2026-01;2026-01-21;FATURA PAGA;Cartão;PAGAMENTO DE FATURA;Cartão de crédito;;-150.00;;;movimentacao',
+      'conta;2026-02;2026-02-02;FULANO;Barbeiro;PIX ENVIADO;Serviços;;-40.00;;;gasto',
+    ].join('\n');
+    const { data, errors } = parseFinanceCsv(csv);
+    expect(errors).toEqual([]);
+    expect(data.statements).toEqual([]);
+    expect(data.accountMonths.map((m) => [m.ref, m.entries.length])).toEqual([['2026-01', 2], ['2026-02', 1]]);
+    expect(data.accountMonths[0]!.entries[1]).toEqual({ date: '2026-01-21', kind: 'PAGAMENTO DE FATURA', description: 'FATURA PAGA', merchant: 'Cartão', category: 'Cartão de crédito', nature: 'transfer', amount: -150 });
+    expect(data.accountMonths[1]!.entries[0]).toMatchObject({ nature: 'expense', amount: -40 });
+  });
+
+  it('checks the nature and the month of account rows', () => {
+    const H = `${HEADER};natureza`;
+    const csv = [H, 'conta;2026-01;2026-01-20;X;X;PIX;Outros;;-1.00;;;', 'conta;2026-01;2026-01-20;X;X;PIX;Outros;;-1.00;;;talvez', 'conta;2026-01;2026-02-01;X;X;PIX;Outros;;-1.00;;;gasto'].join('\n');
+    expect(parseFinanceCsv(csv).errors).toEqual([
+      'Linha 2: falta a natureza (receita, gasto ou movimentacao).',
+      'Linha 3: natureza inválida "talvez" (receita, gasto ou movimentacao).',
+      'Linha 4: a data 2026-02-01 não é do mês 2026-01.',
+    ]);
   });
 
   it('rejects a file without the financeiro columns', () => {
