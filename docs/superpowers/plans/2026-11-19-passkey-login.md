@@ -43,8 +43,8 @@ the post-login offer and a Configurações tile.
   `readChallenge(secret, purpose, token, nowMs): Promise<string | null>`; `CHALLENGE_COOKIE = 'sports_wa'`,
   `CHALLENGE_TTL_S = 300`.
 
-- [ ] Test: round-trip returns the challenge; wrong purpose, expired, tampered and other secret return null.
-- [ ] Implement, schema + migration, test passes.
+- [x] Test: round-trip returns the challenge; wrong purpose, expired, tampered and other secret return null.
+- [x] Implement, schema + migration, test passes.
 
 ### Task 2: Passkey routes
 
@@ -54,12 +54,12 @@ by both logins); synthetic authenticator `tests/worker/fake-authenticator.ts`; t
 
 **Produces (HTTP):** as in the spec, under `/api/auth/passkey/*` and `/api/auth/passkeys`.
 
-- [ ] Fake authenticator: P-256 key via WebCrypto, builds `RegistrationResponseJSON` (CBOR `none` attestation,
+- [x] Fake authenticator: P-256 key via WebCrypto, builds `RegistrationResponseJSON` (CBOR `none` attestation,
   COSE EC2 key) and `AuthenticationResponseJSON` (DER signature) for a given origin, rpId and challenge, with UV flag.
-- [ ] Tests: register then login → 204 + session cookie; list shows the device; delete → later login 401
+- [x] Tests: register then login → 204 + session cookie; list shows the device; delete → later login 401
   `unknown_credential`; wrong origin → 400; no challenge cookie → 400; reg cookie used for login → 400; login without
   secrets → 401; register/list/delete without session → 401; 5 failed logins then 429; counter and `lastUsedAt` update.
-- [ ] Implement, tests pass.
+- [x] Implement, tests pass.
 
 ### Task 3: Web client and login screen
 
@@ -71,20 +71,20 @@ by both logins); synthetic authenticator `tests/worker/fake-authenticator.ts`; t
   `registerPasskey(): Promise<{ ok: true } | { ok: false; message: string }>`,
   `loginWithPasskey(): Promise<LoginResult | { ok: false; cancelled: true }>`,
   `listPasskeys()`, `removePasskey(id)`.
-- [ ] Tests (mock `@simplewebauthn/browser` and fetch): button shown only with a local key; tap → success enters;
+- [x] Tests (mock `@simplewebauthn/browser` and fetch): button shown only with a local key; tap → success enters;
   `unknown_credential` clears the key and shows the message; cancel shows nothing; after password success the offer
   appears when `canOfferPasskey`, "Agora não" stores the decline and enters, "Ativar" registers and enters.
-- [ ] Implement, tests pass.
+- [x] Implement, tests pass.
 
 ### Task 4: Configurações tile
 
 **Files:** Create `src/web/auth/PasskeySettings.tsx`; add to `SettingsPage` in `src/web/routes/pages.tsx`; tests in
 `tests/web/auth.test.tsx`.
 
-- [ ] Tests: lists devices with "este aparelho"; Remover asks to confirm, then calls DELETE and drops the row (and the
+- [x] Tests: lists devices with "este aparelho"; Remover asks to confirm, then calls DELETE and drops the row (and the
   local key when it was this device); "Ativar neste aparelho" shown only when supported and not enrolled.
-- [ ] Implement, tests pass.
+- [x] Implement, tests pass.
 
 ### Task 5: Verify
 
-- [ ] `pnpm test` and `pnpm typecheck` in `apps/sports`; check the login, offer and Configurações in the preview.
+- [x] `pnpm test` and `pnpm typecheck` in `apps/sports`; check the login, offer and Configurações in the preview.
