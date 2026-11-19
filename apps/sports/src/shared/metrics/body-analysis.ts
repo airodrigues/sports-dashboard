@@ -64,13 +64,18 @@ export function segmentsByGap<T extends { t: string }>(pts: T[], gapDays = 60): 
   return out;
 }
 
-/** "Dos X kg que saíram, Y% foram gordura." — only for |Δweight| ≥ 1 kg with fat data at both ends. */
+/** "Dos X kg que saíram, Y% foram gordura." (both changes when Y is outside 0–100) — only for |Δweight| ≥ 1 kg with fat data at both ends. */
 export function fatShareSentence(first: BodyDTO, last: BodyDTO): string | null {
   const dw = last.weightKg - first.weightKg;
   const f0 = fatMass(first);
   const f1 = fatMass(last);
   if (Math.abs(dw) < 1 || f0 === null || f1 === null) return null;
   const share = Math.round(((f1 - f0) / dw) * 100);
+  // A share outside 0–100% reads as nonsense ("150% foram gordura"): say both changes instead.
+  if (share < 0 || share > 100) {
+    const verb = (d: number) => (d < 0 ? 'caiu' : 'subiu');
+    return `O peso ${verb(dw)} ${nf1.format(Math.abs(dw))} kg e a massa gorda ${verb(f1 - f0)} ${nf1.format(Math.abs(f1 - f0))} kg.`;
+  }
   return `Dos ${nf1.format(Math.abs(dw))} kg que ${dw < 0 ? 'saíram' : 'entraram'}, ${share}% foram gordura.`;
 }
 

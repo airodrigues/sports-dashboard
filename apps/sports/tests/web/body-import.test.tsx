@@ -16,6 +16,11 @@ describe('previewImport', () => {
     const p = previewImport([imp('2026-11-01T07:00'), imp('2026-11-06T07:17'), imp('2026-11-13T08:10')], existing);
     expect(p).toEqual({ fresh: 1, enrich: 1, skip: 1, from: '2026-11-01T07:00', to: '2026-11-13T08:10' });
   });
+
+  it('skips an imported minute even with a manual row 20 min away', () => {
+    const existing = [dto('2026-11-13T08:00', 'fitdays'), dto('2026-11-13T08:20', 'manual')];
+    expect(previewImport([imp('2026-11-13T08:00')], existing)).toMatchObject({ fresh: 0, enrich: 0, skip: 1 });
+  });
 });
 
 describe('FitdaysImport', () => {
@@ -48,6 +53,26 @@ describe('FitdaysImport', () => {
     choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
     expect(await screen.findByText(/0 novas · 0 completadas · 1 já registradas/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Importar 0 medições' })).toBeDisabled();
+  });
+
+  it('tells a refused file apart from a connection failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{"error":"invalid"}', { status: 400 }))));
+    wrap();
+    choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medições' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('O servidor recusou os dados deste arquivo'));
+  });
+
+  it('clears an old error after a successful import', async () => {
+    const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValue(new Response(JSON.stringify({ inserted: 1, enriched: 0, skipped: 0 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    wrap();
+    choose(makeXls([FITDAYS_HEADER, fullRow('08:10 13/11/2026')]), 'Fitdays.csv');
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar 1 medições' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Verifique a conexão'));
+    fireEvent.click(screen.getByRole('button', { name: 'Importar 1 medições' }));
+    expect(await screen.findByText('Importadas 1 medições.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('shows the format error for a PDF and posts nothing', async () => {

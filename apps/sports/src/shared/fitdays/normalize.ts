@@ -41,6 +41,12 @@ const PARTS: Record<string, SegmentPart> = {
 
 export const normHeader = (h: string) => h.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
 
+/** Bounds shared with POST /api/body/import. */
+export const WEIGHT_MIN = 20;
+export const WEIGHT_MAX = 300;
+export const NUM_MIN = -1000;
+export const NUM_MAX = 100_000;
+
 const MISSING = /^\s*(-\s*)*-?\s*$/;
 
 /** Leading number of a cell ("71.0(56.0-75.7)kg" → 71; "82,9kg" → 82.9); null when missing. */
@@ -114,7 +120,9 @@ export function normalizeGrid(grid: string[][]): { rows: ImportRow[]; invalid: n
       if (key === 'índice de coração') return void (extras.heartIndex = cellNumber(cell));
       const field = FIELD_BY_HEADER[key];
       if (field) {
-        out[field] = cellNumber(cell);
+        const n = cellNumber(cell);
+        // Same bounds the server enforces: an absurd value becomes empty instead of failing the whole file.
+        out[field] = n !== null && n >= NUM_MIN && n <= NUM_MAX ? n : null;
         const r = cellRange(cell);
         if (r) extras.ranges[field] = r;
         return;
@@ -133,7 +141,8 @@ export function normalizeGrid(grid: string[][]): { rows: ImportRow[]; invalid: n
         if (z) (extras.impedance ??= {})[part] = z;
       }
     });
-    if (!measuredAt || typeof out.weightKg !== 'number') {
+    const w = out.weightKg;
+    if (!measuredAt || typeof w !== 'number' || w < WEIGHT_MIN || w > WEIGHT_MAX) {
       invalid++;
       continue;
     }

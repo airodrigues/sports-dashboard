@@ -2,35 +2,15 @@ import { FileUp, LoaderCircle } from 'lucide-react';
 import { useId, useState, type DragEvent } from 'react';
 import type { BodyDTO, ImportRow } from '../../../shared/api-types';
 import { FitdaysFormatError, readFitdaysFile } from '../../../shared/fitdays';
-import { useImportBody } from '../../api';
+import { planImport } from '../../../shared/fitdays/plan';
+import { ApiError, useImportBody } from '../../api';
 
-const ENRICH_WINDOW_MIN = 30;
-const minutes = (s: string) => Date.parse(`${s.slice(0, 16)}:00Z`) / 60_000;
-
-/** Mirrors the server rule: same minute → skip; manual row within ±30 min → enrich; otherwise new. */
+/** What the import will do, from the same rule the server applies (`planImport`). */
 export function previewImport(rows: ImportRow[], existing: BodyDTO[]): { fresh: number; enrich: number; skip: number; from: string; to: string } {
-  const byMinute = new Set(existing.map((e) => e.measuredAt.slice(0, 16)));
-  const manual = existing.filter((e) => e.source === 'manual');
-  const claimed = new Set<number>();
-  let fresh = 0;
-  let enrich = 0;
-  let skip = 0;
-  const seen = new Set<string>();
-  for (const r of rows) {
-    if (seen.has(r.measuredAt)) continue;
-    seen.add(r.measuredAt);
-    const at = minutes(r.measuredAt);
-    const match = manual
-      .filter((m) => !claimed.has(m.id) && Math.abs(minutes(m.measuredAt) - at) <= ENRICH_WINDOW_MIN)
-      .sort((a, b) => Math.abs(minutes(a.measuredAt) - at) - Math.abs(minutes(b.measuredAt) - at))[0];
-    if (match) {
-      claimed.add(match.id);
-      enrich++;
-    } else if (byMinute.has(r.measuredAt)) skip++;
-    else fresh++;
-  }
+  const plan = planImport(rows, existing);
+  const n = (k: 'insert' | 'enrich' | 'skip') => plan.filter((a) => a.kind === k).length;
   const sorted = rows.map((r) => r.measuredAt).sort();
-  return { fresh, enrich, skip, from: sorted[0] ?? '', to: sorted.at(-1) ?? '' };
+  return { fresh: n('insert'), enrich: n('enrich'), skip: n('skip'), from: sorted[0] ?? '', to: sorted.at(-1) ?? '' };
 }
 
 const short = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}` : '—');
@@ -125,10 +105,16 @@ export function FitdaysImport({ existing }: { existing: BodyDTO[] }) {
             onClick={() =>
               mutation.mutate(parsed.rows, {
                 onSuccess: (r) => {
+                  setError(null);
                   setDone(`Importadas ${r.inserted + r.enriched} medições.`);
                   setParsed(null);
                 },
-                onError: () => setError('Não foi possível importar agora. Verifique a conexão e tente de novo.'),
+                onError: (e) =>
+                  setError(
+                    e instanceof ApiError && e.status === 400
+                      ? 'O servidor recusou os dados deste arquivo. Exporte de novo no Fitdays e tente outra vez.'
+                      : 'Não foi possível importar agora. Verifique a conexão e tente de novo.',
+                  ),
               })
             }
             className="inline-flex min-h-10 items-center gap-2 rounded-[12px] bg-ink px-4 font-semibold text-bg disabled:opacity-50"

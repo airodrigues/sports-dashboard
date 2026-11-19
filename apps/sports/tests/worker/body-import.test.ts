@@ -44,7 +44,28 @@ describe('body import', () => {
     expect(await r.json()).toEqual({ inserted: 0, enriched: 1, skipped: 0 });
     const all = (await (await call('/api/body')).json()) as BodyDTO[];
     expect(all).toHaveLength(1);
-    expect(all[0]).toMatchObject({ measuredAt: '2026-11-13T08:00', weightKg: 70.9, fatPct: 8.8, bodyScore: 85, source: 'fitdays' });
+    expect(all[0]).toMatchObject({ measuredAt: '2026-11-13T08:10', weightKg: 70.9, fatPct: 8.8, bodyScore: 85, source: 'fitdays' });
+  });
+
+  it('re-importing after an enrich changes nothing (no duplicate weigh-in)', async () => {
+    await send('/api/body', { measuredAt: '2026-11-13T08:00', weightKg: 70.9 });
+    const file = [row('2026-11-13T08:10', { fatPct: 8.8 })];
+    await send('/api/body/import', { rows: file });
+    expect(await (await send('/api/body/import', { rows: file })).json()).toEqual({ inserted: 0, enriched: 0, skipped: 1 });
+    expect(await getDb(env.DB).select().from(bodyComposition)).toHaveLength(1);
+  });
+
+  it('re-importing skips an already imported minute before looking for a nearby manual row', async () => {
+    await send('/api/body/import', { rows: [row('2026-11-13T08:00')] });
+    await send('/api/body', { measuredAt: '2026-11-13T08:20', weightKg: 70.5 });
+    expect(await (await send('/api/body/import', { rows: [row('2026-11-13T08:00')] })).json()).toEqual({ inserted: 0, enriched: 0, skipped: 1 });
+    const manual = (await getDb(env.DB).select().from(bodyComposition)).find((r) => r.measuredAt === '2026-11-13T08:20');
+    expect(manual).toMatchObject({ source: 'manual', fatPct: null });
+  });
+
+  it('enriches a manual row typed at the exact same minute', async () => {
+    await send('/api/body', { measuredAt: '2026-11-13T08:10', weightKg: 70.9 });
+    expect(await (await send('/api/body/import', { rows: [row('2026-11-13T08:10', { fatPct: 8.8 })] })).json()).toEqual({ inserted: 0, enriched: 1, skipped: 0 });
   });
 
   it('does not enrich a manual row more than 30 min away', async () => {

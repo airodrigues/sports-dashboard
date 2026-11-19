@@ -106,6 +106,14 @@ describe('Segments', () => {
     render(<Segments rows={[b('2026-11-13T08:10', { extras })]} />);
     expect(screen.getAllByText('equilíbrio D/E 100%')).toHaveLength(2);
   });
+  it('colours each segment by the label the scale gave it', () => {
+    const m = { rightArm: seg(3.8), leftArm: { kg: 3.8, pct: 120, label: 'Padrão' }, trunk: { kg: 28.2, pct: 113.6, label: 'Alto' }, rightLeg: { kg: 10, pct: 95, label: 'Baixo' }, leftLeg: seg(10.6) };
+    const { container } = render(<Segments rows={[b('2026-11-13T08:10', { extras: { ranges: {}, muscleSegments: m } })]} />);
+    const fill = (part: string) => container.querySelector(`[data-part="${part}"]`)?.getAttribute('fill');
+    expect(fill('trunk')).toBe('var(--color-z3)');
+    expect(fill('leftArm')).toBe('var(--color-z2)');
+    expect(fill('rightLeg')).toBe('var(--color-warn)');
+  });
 });
 
 describe('YearByYear', () => {

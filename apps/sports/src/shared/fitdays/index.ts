@@ -13,6 +13,15 @@ export class FitdaysFormatError extends Error {
 
 const NOT_FITDAYS = 'Este arquivo não parece ser uma exportação do Fitdays. No app, use Exportar dados e escolha o arquivo gerado.';
 
+/** UTF-8 when the bytes are valid UTF-8; otherwise Windows-1252 (what Excel on Windows saves as CSV). */
+function decodeText(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 /** A CSV is text: no NUL bytes and at least one separator in the first line. */
 function looksLikeCsv(text: string): boolean {
   const first = text.replace(/^﻿/, '').split(/\r?\n/, 1)[0] ?? '';
@@ -34,7 +43,7 @@ export function readFitdaysFile(bytes: Uint8Array): { rows: ImportRow[]; invalid
       throw new FitdaysFormatError('Não foi possível ler a planilha. O arquivo pode estar corrompido; exporte de novo no Fitdays.');
     }
   } else {
-    const text = new TextDecoder('utf-8').decode(bytes);
+    const text = decodeText(bytes);
     if (!bytes.length || !looksLikeCsv(text)) throw new FitdaysFormatError(NOT_FITDAYS);
     grid = parseCsv(text);
   }

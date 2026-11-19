@@ -6,6 +6,8 @@ import { addDays, localDate } from '../../shared/dates';
 import { targetFromPace } from '../../shared/format';
 import { RACE } from '../../shared/metrics-config';
 import { matchRaceResult } from '../../shared/metrics/race';
+import { NUM_MAX, NUM_MIN, WEIGHT_MAX, WEIGHT_MIN } from '../../shared/fitdays/normalize';
+import { planImport } from '../../shared/fitdays/plan';
 import { getDb } from '../db/client';
 import { bodyComposition, races, settings, type BodyRow } from '../db/schema';
 import type { Env } from '../env';
@@ -34,10 +36,10 @@ const BodyInput = z.object({
   note: z.string().max(500).nullish(),
 });
 
-const nullableNum = z.number().finite().min(-1000).max(100_000).nullable();
+const nullableNum = z.number().finite().min(NUM_MIN).max(NUM_MAX).nullable();
 const ImportRowSchema = z.object({
   measuredAt: localDateTime.transform(toMinute),
-  weightKg: z.number().min(20).max(300),
+  weightKg: z.number().min(WEIGHT_MIN).max(WEIGHT_MAX),
   ...Object.fromEntries([...FORM_FIELDS.filter((f) => f !== 'weightKg'), ...IMPORT_ONLY_FIELDS].map((f) => [f, nullableNum])),
   extras: z.object({ ranges: z.record(z.string(), z.tuple([z.number(), z.number()])) }).passthrough(),
 });
@@ -45,11 +47,8 @@ const ImportInput = z.object({ rows: z.array(ImportRowSchema).min(1).max(2000) }
 type ImportRowIn = z.infer<typeof ImportRowSchema> & Record<string, unknown>;
 
 const NUM_FIELDS = [...FORM_FIELDS, ...IMPORT_ONLY_FIELDS];
-const ENRICH_WINDOW_MIN = 30;
 /** D1 allows 100 bound parameters per statement. */
 const MAX_PARAMS = 100;
-
-const minutes = (s: string) => Date.parse(`${s}:00Z`) / 60_000;
 
 export function toBodyDTO(r: BodyRow): BodyDTO {
   let extras: BodyDTO['extras'] = null;
@@ -135,34 +134,26 @@ export const crudRoutes = new Hono<{ Bindings: Env }>()
     if (!data) return c.json({ error: 'invalid' }, 400);
     const db = getDb(c.env.DB);
     const existing = await db.select().from(bodyComposition);
-    const byMinute = new Map(existing.map((r) => [r.measuredAt, r]));
-    const manual = existing.filter((r) => r.source === 'manual');
-    const claimed = new Set<number>();
+    const byId = new Map(existing.map((r) => [r.id, r]));
     const toInsert: (typeof bodyComposition.$inferInsert)[] = [];
     const updates: ReturnType<typeof db.update>[] = [];
     let skipped = 0;
     let enriched = 0;
-    const seen = new Set<string>();
 
-    for (const r of data.rows as ImportRowIn[]) {
-      if (seen.has(r.measuredAt)) continue;
-      seen.add(r.measuredAt);
-      const at = minutes(r.measuredAt);
-      // Closest manual row within ±30 min (same weigh-in typed by hand) gets enriched.
-      const match = manual
-        .filter((m) => !claimed.has(m.id) && Math.abs(minutes(m.measuredAt) - at) <= ENRICH_WINDOW_MIN)
-        .sort((a, b) => Math.abs(minutes(a.measuredAt) - at) - Math.abs(minutes(b.measuredAt) - at))[0];
-      if (match) {
-        claimed.add(match.id);
-        const fill: Record<string, unknown> = { source: 'fitdays' };
+    for (const a of planImport(data.rows as ImportRowIn[], existing)) {
+      const r = a.row;
+      if (a.kind === 'skip') {
+        skipped++;
+        continue;
+      }
+      if (a.kind === 'enrich') {
+        const match = byId.get(a.target.id)!;
+        // The scale's minute becomes the row's time, so the next import of the same file finds it and skips.
+        const fill: Record<string, unknown> = { source: 'fitdays', measuredAt: r.measuredAt };
         for (const f of NUM_FIELDS) if (match[f] === null && r[f] !== null && r[f] !== undefined) fill[f] = r[f];
         if (!match.extras) fill.extras = JSON.stringify(r.extras);
         updates.push(db.update(bodyComposition).set(fill).where(eq(bodyComposition.id, match.id)) as never);
         enriched++;
-        continue;
-      }
-      if (byMinute.has(r.measuredAt)) {
-        skipped++;
         continue;
       }
       toInsert.push({

@@ -36,6 +36,14 @@ describe('readFitdaysFile', () => {
     expect(parsed.rows[2]!.extras.ranges.weightKg).toEqual([56, 75.7]);
   });
 
+  it('reads a CSV saved by Excel in Windows-1252 (no BOM): accented headers still match', () => {
+    const text = toCsv(sample(), ';').replace(/^﻿/, '');
+    const cp1252 = Uint8Array.from([...text].map((c) => c.charCodeAt(0)));
+    const last = readFitdaysFile(cp1252).rows[2]!;
+    expect(last).toMatchObject({ weightKg: 71, subcutaneousFatPct: 6.3, skeletalMuscleKg: 36.9, bodyScore: 85 });
+    expect(last.extras.muscleSegments?.trunk).toEqual({ kg: 28.2, pct: 113.6, label: 'Alto' });
+  });
+
   it('reads a comma CSV too', () => {
     expect(readFitdaysFile(new TextEncoder().encode(toCsv(sample(), ','))).rows).toHaveLength(3);
   });
@@ -47,6 +55,15 @@ describe('readFitdaysFile', () => {
     expect(parsed.invalid).toBe(2);
   });
 
+  it('treats a weight outside 20–300 kg as an invalid row and drops absurd numbers to empty', () => {
+    const glitch = oldRow('07:00 02/01/2021', '5.0', '15.0');
+    const absurd = oldRow('07:00 03/01/2021', '80.0', '999999');
+    const parsed = readFitdaysFile(makeXls([...sample(), glitch, absurd]));
+    expect(parsed.invalid).toBe(1);
+    expect(parsed.rows).toHaveLength(4);
+    expect(parsed.rows[3]).toMatchObject({ weightKg: 80, fatPct: null });
+  });
+
   it('rejects a file that is neither OLE2 nor CSV', () => {
     expect(() => readFitdaysFile(new TextEncoder().encode('%PDF-1.4\n%âãÏÓ\n1 0 obj'))).toThrow(FitdaysFormatError);
     expect(() => readFitdaysFile(new TextEncoder().encode('%PDF-1.4\n'))).toThrow(/não parece ser uma exportação do Fitdays/);
@@ -55,6 +72,13 @@ describe('readFitdaysFile', () => {
 
   it('rejects a spreadsheet without Data/Peso columns', () => {
     expect(() => readFitdaysFile(makeXls([['Nome', 'Idade'], ['Ana', '30']]))).toThrow(FitdaysFormatError);
+  });
+
+  it('reads a small workbook stored in the mini stream', () => {
+    const bytes = makeXls([['Data', 'Peso', 'Gordura corporal'], ['08:10 13/11/2026', '71.0(56.0-75.7)kg', '8.8%']], { mini: true });
+    const { rows } = readFitdaysFile(bytes);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ measuredAt: '2026-11-13T08:10', weightKg: 71, fatPct: 8.8 });
   });
 
   it('reads a single-measurement export', () => {

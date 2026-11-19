@@ -48,7 +48,11 @@ function sstRecords(strings: string[], total: number): number[] {
   return records.flat();
 }
 
-export function makeXls(rows: string[][]): Uint8Array {
+/**
+ * `mini: true` keeps a small workbook (< 4096 bytes) in the mini stream, as Excel writers do for tiny files:
+ * 64-byte mini sectors inside the root entry's chain, indexed by the mini FAT.
+ */
+export function makeXls(rows: string[][], { mini = false }: { mini?: boolean } = {}): Uint8Array {
   const strings: string[] = [];
   const index = new Map<string, number>();
   let total = 0;
@@ -63,26 +67,41 @@ export function makeXls(rows: string[][]): Uint8Array {
   const bof = (dt: number) => record(0x0809, new Bytes().u16(0x0600).u16(dt).u16(0).u16(0).u32(0).u32(0).parts);
   const eof = record(0x000a, []);
   const wb = new Bytes().bytes([...bof(0x0005), ...sstRecords(strings, total), ...eof, ...bof(0x0010), ...cells, ...eof]);
-  while (wb.length < 4096) wb.u8(0); // stay above the mini-stream cutoff: regular sectors only
+  if (mini && wb.length >= 4096) throw new Error('workbook too large for the mini stream');
+  if (!mini) while (wb.length < 4096) wb.u8(0); // stay above the mini-stream cutoff: regular sectors only
   const stream = wb.out();
 
-  const wbSectors = Math.ceil(stream.length / 512);
+  // Regular-sector payload: the workbook itself, or (mini) the root container holding 64-byte mini sectors.
+  const miniSectors = mini ? Math.ceil(stream.length / 64) : 0;
+  // Mini sectors are stored in reverse order, so only a reader that follows the mini FAT gets the bytes right.
+  const payload = new Bytes();
+  if (mini) for (let slot = 0; slot < miniSectors; slot++) {
+    const chunk = Array.from(stream.subarray((miniSectors - 1 - slot) * 64, (miniSectors - slot) * 64));
+    payload.bytes(chunk).bytes(new Array(64 - chunk.length).fill(0));
+  }
+  else payload.bytes(stream);
+  const payloadLength = payload.length;
+  while (payload.length % 512) payload.u8(0);
+  const dataSectors = payload.length / 512;
+  const miniFatSectors = mini ? Math.ceil(miniSectors / 128) : 0;
+  const miniFat = new Bytes();
+  for (let s = 0; s < miniFatSectors * 128; s++) miniFat.i32(s < miniSectors ? (s === 0 ? ENDOFCHAIN : s - 1) : FREESECT);
+
+  const used = dataSectors + miniFatSectors + 1;
   let fatSectors = 1;
-  while (fatSectors * 128 < wbSectors + 1 + fatSectors) fatSectors++;
-  const dirSector = wbSectors;
-  const firstFat = wbSectors + 1;
-  const totalSectors = wbSectors + 1 + fatSectors;
+  while (fatSectors * 128 < used + fatSectors) fatSectors++;
+  const firstMiniFat = mini ? dataSectors : ENDOFCHAIN;
+  const dirSector = dataSectors + miniFatSectors;
+  const firstFat = dirSector + 1;
+  const totalSectors = firstFat + fatSectors;
 
   const header = new Bytes()
     .bytes([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
     .bytes(new Array(16).fill(0))
     .u16(0x3e).u16(3).u16(0xfffe).u16(9).u16(6)
     .bytes(new Array(6).fill(0))
-    .u32(0).u32(fatSectors).i32(dirSector).u32(0).u32(4096).i32(ENDOFCHAIN).u32(0).i32(ENDOFCHAIN).u32(0);
+    .u32(0).u32(fatSectors).i32(dirSector).u32(0).u32(4096).i32(firstMiniFat).u32(miniFatSectors).i32(ENDOFCHAIN).u32(0);
   for (let i = 0; i < 109; i++) header.i32(i < fatSectors ? firstFat + i : FREESECT);
-
-  const body = new Bytes().bytes(stream);
-  while (body.length % 512) body.u8(0);
 
   const entry = (name: string, type: number, child: number, start: number, size: number) => {
     const e = new Bytes();
@@ -91,17 +110,20 @@ export function makeXls(rows: string[][]): Uint8Array {
     e.bytes(new Array(16).fill(0)).u32(0).bytes(new Array(16).fill(0)).i32(start).u32(size).u32(0);
     return e.parts;
   };
-  const dir = new Bytes().bytes(entry('Root Entry', 5, 1, ENDOFCHAIN, 0)).bytes(entry('Workbook', 2, -1, 0, stream.length));
+  const dir = new Bytes()
+    .bytes(mini ? entry('Root Entry', 5, 1, 0, payloadLength) : entry('Root Entry', 5, 1, ENDOFCHAIN, 0))
+    .bytes(entry('Workbook', 2, -1, mini ? miniSectors - 1 : 0, stream.length));
   while (dir.length < 512) dir.bytes(entry('', 0, -1, FREESECT, 0));
 
   const fat = new Bytes();
   for (let s = 0; s < fatSectors * 128; s++) {
-    if (s < wbSectors) fat.i32(s === wbSectors - 1 ? ENDOFCHAIN : s + 1);
+    if (s < dataSectors) fat.i32(s === dataSectors - 1 ? ENDOFCHAIN : s + 1);
+    else if (s < dirSector) fat.i32(s === dirSector - 1 ? ENDOFCHAIN : s + 1);
     else if (s === dirSector) fat.i32(ENDOFCHAIN);
     else if (s < totalSectors) fat.i32(FATSECT);
     else fat.i32(FREESECT);
   }
-  return new Bytes().bytes(header.parts).bytes(body.parts).bytes(dir.parts).bytes(fat.parts).out();
+  return new Bytes().bytes(header.parts).bytes(payload.parts).bytes(miniFat.parts).bytes(dir.parts).bytes(fat.parts).out();
 }
 
 /** Header row of the Fitdays export (43 columns, original spelling, including the double space). */

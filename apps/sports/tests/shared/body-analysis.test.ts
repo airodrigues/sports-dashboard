@@ -63,6 +63,11 @@ describe('fatShareSentence', () => {
     expect(fatShareSentence(first, last)).toBe('Dos 11,9 kg que saíram, 80% foram gordura.');
     expect(fatShareSentence(last, first)).toMatch(/^Dos 11,9 kg que entraram, \d+% foram gordura\.$/);
   });
+  it('states both changes when the fat share would fall outside 0–100%', () => {
+    const at = (d: string, weightKg: number, fatMassKg: number) => b(d, { weightKg, fatPct: 10, fatMassKg });
+    expect(fatShareSentence(at('2026-01-01T07:00', 74, 10), at('2026-06-01T07:00', 72, 7))).toBe('O peso caiu 2,0 kg e a massa gorda caiu 3,0 kg.');
+    expect(fatShareSentence(at('2026-01-01T07:00', 74, 7), at('2026-06-01T07:00', 72, 7.5))).toBe('O peso caiu 2,0 kg e a massa gorda subiu 0,5 kg.');
+  });
   it('stays silent for changes under 1 kg or without fat data', () => {
     expect(fatShareSentence(b('2026-01-01T07:00', { weightKg: 71, fatPct: 9 }), b('2026-02-01T07:00', { weightKg: 71.5, fatPct: 9 }))).toBeNull();
     expect(fatShareSentence(b('2026-01-01T07:00', { weightKg: 75 }), b('2026-02-01T07:00', { weightKg: 71, fatPct: 9 }))).toBeNull();

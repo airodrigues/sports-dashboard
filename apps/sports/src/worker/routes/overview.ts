@@ -38,7 +38,19 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
       .where(and(eq(races.status, 'active'), gte(races.date, today)))
       .orderBy(asc(races.date))
       .limit(1),
-    db.select().from(bodyComposition),
+    // Only the two latest weigh-ins and the five card fields: never the stored raw rows.
+    db
+      .select({
+        measuredAt: bodyComposition.measuredAt,
+        weightKg: bodyComposition.weightKg,
+        fatPct: bodyComposition.fatPct,
+        subcutaneousFatPct: bodyComposition.subcutaneousFatPct,
+        muscleKg: bodyComposition.muscleKg,
+        bodyScore: bodyComposition.bodyScore,
+      })
+      .from(bodyComposition)
+      .orderBy(desc(bodyComposition.measuredAt))
+      .limit(2),
     db.select().from(dailyMetrics).where(gte(dailyMetrics.date, addDays(today, -21))).orderBy(asc(dailyMetrics.date)),
     db.select({ date: dailyMetrics.date, value: dailyMetrics.vo2max }).from(dailyMetrics).where(isNotNull(dailyMetrics.vo2max)).orderBy(desc(dailyMetrics.date)).limit(1),
     db
@@ -50,8 +62,8 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
     syncStatus(env, now),
   ]);
 
-  const bodyRows = [...measurements].sort((a, b) => a.measuredAt.localeCompare(b.measuredAt));
-  const latestBody = bodyRows.at(-1)?.measuredAt ?? null;
+  const [latestRow, previousRow] = measurements;
+  const latestBody = latestRow?.measuredAt ?? null;
 
   const last14 = recent.filter((r) => r.date >= addDays(today, -13));
   const series = (pick: (r: (typeof recent)[number]) => number | null) =>
@@ -80,8 +92,8 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
     body: {
       latestAt: latestBody,
       daysSince: latestBody ? daysBetween(latestBody, today) : null,
-      latest: snapshot(bodyRows.at(-1)),
-      previous: snapshot(bodyRows.at(-2)),
+      latest: snapshot(latestRow),
+      previous: snapshot(previousRow),
     },
     vitals: {
       bodyBattery: { latest: bbRow?.bbLatest ?? null, at: bbRow?.bbLatestAt ?? null, todayMax: bbRow?.bbMax ?? null, max7dAvg: avg(max7d) },

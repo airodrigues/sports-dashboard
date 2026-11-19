@@ -4,19 +4,29 @@ import { segmentBalance } from '../../../shared/metrics/body-analysis';
 import { formatNumber } from '../../lib/ui-format';
 import { shortDay } from './shared';
 
-/** Colour by % of the scale's standard: above (green), standard (blue), below (amber). Labels carry it too. */
-const tone = (pct: number | null | undefined) => (pct === null || pct === undefined ? 'var(--color-raised)' : pct >= 115 ? 'var(--color-z3)' : pct >= 90 ? 'var(--color-z2)' : 'var(--color-warn)');
+const ABOVE = 'var(--color-z3)';
+const STANDARD = 'var(--color-z2)';
+const BELOW = 'var(--color-warn)';
+const BY_LABEL: Record<string, string> = { alto: ABOVE, high: ABOVE, padrão: STANDARD, normal: STANDARD, standard: STANDARD, baixo: BELOW, low: BELOW };
+
+/** Colour by the scale's own label (Alto / Padrão / Baixo); % of its standard only when there is no label. */
+const tone = (s?: BodySegment) => {
+  const byLabel = s?.label ? BY_LABEL[s.label.trim().toLowerCase()] : undefined;
+  if (byLabel) return byLabel;
+  const pct = s?.pct;
+  return pct === null || pct === undefined ? 'var(--color-raised)' : pct >= 115 ? ABOVE : pct >= 90 ? STANDARD : BELOW;
+};
 const kg = (s?: BodySegment) => (s?.kg === null || s?.kg === undefined ? '—' : `${formatNumber(s.kg, 1)} kg`);
 
 function Figure({ m }: { m: Partial<Record<SegmentPart, BodySegment>> }) {
   return (
     <svg viewBox="0 0 160 260" width="140" height="228" role="img" aria-label="Massa muscular por segmento" className="shrink-0">
       <circle cx="80" cy="24" r="16" fill="var(--color-raised)" />
-      <rect x="52" y="46" width="56" height="88" rx="16" fill={tone(m.trunk?.pct)} opacity="0.85" />
-      <rect x="22" y="50" width="24" height="84" rx="12" fill={tone(m.rightArm?.pct)} opacity="0.85" />
-      <rect x="114" y="50" width="24" height="84" rx="12" fill={tone(m.leftArm?.pct)} opacity="0.85" />
-      <rect x="54" y="140" width="24" height="110" rx="12" fill={tone(m.rightLeg?.pct)} opacity="0.85" />
-      <rect x="82" y="140" width="24" height="110" rx="12" fill={tone(m.leftLeg?.pct)} opacity="0.85" />
+      <rect data-part="trunk" x="52" y="46" width="56" height="88" rx="16" fill={tone(m.trunk)} opacity="0.85" />
+      <rect data-part="rightArm" x="22" y="50" width="24" height="84" rx="12" fill={tone(m.rightArm)} opacity="0.85" />
+      <rect data-part="leftArm" x="114" y="50" width="24" height="84" rx="12" fill={tone(m.leftArm)} opacity="0.85" />
+      <rect data-part="rightLeg" x="54" y="140" width="24" height="110" rx="12" fill={tone(m.rightLeg)} opacity="0.85" />
+      <rect data-part="leftLeg" x="82" y="140" width="24" height="110" rx="12" fill={tone(m.leftLeg)} opacity="0.85" />
       <text x="34" y="150" textAnchor="middle" fontSize="11" fill="var(--color-ink-3)">D</text>
       <text x="126" y="150" textAnchor="middle" fontSize="11" fill="var(--color-ink-3)">E</text>
     </svg>

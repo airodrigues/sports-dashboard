@@ -82,6 +82,14 @@ describe('api', () => {
     expect(o.body.latestAt).toBe('2026-11-13T08:10');
   });
 
+  it('overview body picks the two latest by date, whatever the insert order', async () => {
+    await post('/api/body', { measuredAt: '2026-11-13T08:10', weightKg: 71 });
+    await post('/api/body', { measuredAt: '2025-01-01T07:00', weightKg: 80 });
+    await post('/api/body', { measuredAt: '2026-11-06T07:17', weightKg: 71.6 });
+    const o = (await (await call('/api/overview')).json()) as OverviewDTO;
+    expect([o.body.latest?.weightKg, o.body.previous?.weightKg]).toEqual([71, 71.6]);
+  });
+
   it('POST /api/body without weightKg → 400; with only weightKg → 201', async () => {
     expect((await post('/api/body', { fatPct: 18 })).status).toBe(400);
     const ok = await post('/api/body', { weightKg: 74.2, measuredAt: '2026-11-15T07:00:00' });
