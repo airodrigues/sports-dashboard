@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from '../../src/worker/db/client';
 import { activities, dailyMetrics, garminToken, settings, syncState } from '../../src/worker/db/schema';
+import { syncStatus } from '../../src/worker/routes/sync';
 import { runOneUnit, syncAllRecent } from '../../src/worker/sync/runner';
 import activitiesFixture from '../fixtures/garmin/activities.json';
 import dailyFixture from '../fixtures/garmin/daily-summaries.json';
@@ -203,5 +204,33 @@ describe('sync routes', () => {
     expect(body.streams.map((s) => s.stream)).toEqual(['activities', 'daily', 'sleep', 'hrv', 'body_battery', 'vo2max']);
     expect(body.streams.every((s) => s.progressPct >= 0 && s.progressPct <= 100)).toBe(true);
     expect(typeof body.authError).toBe('boolean');
+  });
+});
+
+describe('syncStatus: activities history progress', () => {
+  const db = getDb(env.DB);
+  const act = (id: number, startLocal: string) => ({ id, typeKey: 'running', startLocal, startUtc: `${startLocal}Z`, durationS: 1800 });
+  const pct = async () => (await syncStatus(env, now)).streams.find((s) => s.stream === 'activities')!.progressPct;
+  beforeEach(async () => {
+    await db.delete(activities);
+    await db.delete(syncState);
+    await db.update(settings).set({ backfillDailyYears: 2 }).where(eq(settings.id, 1));
+  });
+
+  it('grows with how far back the oldest stored activity goes, over the 2-year window', async () => {
+    await db.insert(syncState).values({ stream: 'activities', backfillCursor: '60', backfillDone: false });
+    await db.insert(activities).values([act(1, '2026-11-17T07:00:00'), act(2, '2025-11-18T07:00:00')]);
+    expect(await pct()).toBe(50);
+    await db.insert(activities).values(act(3, '2025-05-22T07:00:00'));
+    expect(await pct()).toBe(75);
+  });
+
+  it('stays at 99 past the window until the walk ends, and is 0 with nothing stored', async () => {
+    await db.insert(syncState).values({ stream: 'activities', backfillCursor: '0', backfillDone: false });
+    expect(await pct()).toBe(0);
+    await db.insert(activities).values(act(1, '2019-01-01T07:00:00'));
+    expect(await pct()).toBe(99);
+    await db.update(syncState).set({ backfillDone: true }).where(eq(syncState.stream, 'activities'));
+    expect(await pct()).toBe(100);
   });
 });
