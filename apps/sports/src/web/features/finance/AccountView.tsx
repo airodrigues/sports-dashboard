@@ -8,6 +8,7 @@ import { formatBRL, monthLabel, shortDayBR, shortMonth } from '../../lib/ui-form
 import { CategoryRanking } from './CategoryRanking';
 import { MonthNav } from './MonthNav';
 import { colorsFor, Dot, pickRef, type MonthProps } from './shared';
+import { isInvestmentMovement, type FinanceVisibility } from './visibility';
 
 const NATURE: Record<AccountNature, { label: string; className: string }> = {
   income: { label: 'receita', className: 'bg-good/15 text-good' },
@@ -16,7 +17,7 @@ const NATURE: Record<AccountNature, { label: string; className: string }> = {
 };
 
 /** The checking account month by month: spending by category, income, and every movement with its nature. */
-export function AccountView({ months, colorOf: shared, month, onMonth }: { months: AccountMonth[]; colorOf?: (c: string) => string } & MonthProps) {
+export function AccountView({ months, colorOf: shared, month, onMonth, hideIncome = false, hideInvestments = false }: { months: AccountMonth[]; colorOf?: (c: string) => string } & MonthProps & Partial<FinanceVisibility>) {
   const sorted = useMemo(() => [...months].sort((a, b) => a.ref.localeCompare(b.ref)), [months]);
   const [local, setLocal] = useState<string | null>(null);
   const picked = month !== undefined ? month : local;
@@ -36,9 +37,12 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
 
   const ref = pickRef(sorted.map((m) => m.ref), picked, sorted.at(-1)!.ref);
   const m = sorted.find((x) => x.ref === ref)!;
-  const inflow = m.entries.filter((e) => e.amount > 0).reduce((t, e) => t + e.amount, 0);
-  const outflow = -m.entries.filter((e) => e.amount < 0).reduce((t, e) => t + e.amount, 0);
-  const income = incomeBreakdown(m);
+  const entries = m.entries.filter((e) => !(hideIncome && e.nature === 'income') && !(hideInvestments && isInvestmentMovement(e)));
+  const inflow = entries.filter((e) => e.amount > 0).reduce((t, e) => t + e.amount, 0);
+  const outflow = -entries.filter((e) => e.amount < 0).reduce((t, e) => t + e.amount, 0);
+  const income = incomeBreakdown({ ...m, entries });
+  const visible = entries.length < m.entries.length ? ' exibidas' : '';
+  const spendingWidth = hideIncome ? 'sm:col-span-2 lg:col-span-12' : 'sm:col-span-2 lg:col-span-7';
   const rows = accountRanking(sorted, ref);
   const remove = async () => {
     if (!confirm(`Excluir os ${m.entries.length} movimentos da conta de ${shortMonth(ref)}? Para trazê-los de volta, importe o CSV de novo.`)) return;
@@ -58,7 +62,7 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
         current={ref}
         onChange={setPicked}
         title={`Conta corrente de ${monthLabel(ref)}`}
-        subtitle={`${m.entries.length} movimentos · entradas ${formatBRL(inflow)} · saídas ${formatBRL(outflow)}`}
+        subtitle={`${entries.length} movimentos · entradas${visible} ${formatBRL(inflow)} · saídas${visible} ${formatBRL(outflow)}`}
       />
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {rows.length > 0 ? (
@@ -66,7 +70,7 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
             key={ref}
             title="Gastos da conta por categoria"
             aside="vs média dos meses anteriores"
-            className="sm:col-span-2 lg:col-span-7"
+            className={spendingWidth}
             rows={rows}
             colorOf={colorOf}
             itemsOf={(c) =>
@@ -76,25 +80,27 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
             }
           />
         ) : (
-          <Tile className="sm:col-span-2 lg:col-span-7" title="Gastos da conta por categoria">
+          <Tile className={spendingWidth} title="Gastos da conta por categoria">
             <p className="text-sm text-ink-2">Nenhum gasto na conta neste mês.</p>
           </Tile>
         )}
-        <Tile className="sm:col-span-2 lg:col-span-5" title="Receitas do mês" aside={formatBRL(income.reduce((t, x) => t + x.amount, 0))}>
-          {income.length === 0 ? (
-            <p className="text-sm text-ink-2">Nenhuma receita registrada neste mês.</p>
-          ) : (
-            <ul className="flex flex-col">
-              {income.map((x) => (
-                <li key={x.category} className="flex justify-between gap-3 border-t border-line py-2 text-sm first:border-t-0">
-                  <span className="text-ink">{x.category}</span>
-                  <span className="numeral font-semibold">{formatBRL(x.amount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Tile>
-        <Tile className="sm:col-span-2 lg:col-span-12" title="Movimentos da conta" aside={`${m.entries.length} movimentos`}>
+        {!hideIncome && (
+          <Tile className="sm:col-span-2 lg:col-span-5" title="Receitas do mês" aside={formatBRL(income.reduce((t, x) => t + x.amount, 0))}>
+            {income.length === 0 ? (
+              <p className="text-sm text-ink-2">{hideInvestments ? 'Nenhuma receita para exibir neste mês.' : 'Nenhuma receita registrada neste mês.'}</p>
+            ) : (
+              <ul className="flex flex-col">
+                {income.map((x) => (
+                  <li key={x.category} className="flex justify-between gap-3 border-t border-line py-2 text-sm first:border-t-0">
+                    <span className="text-ink">{x.category}</span>
+                    <span className="numeral font-semibold">{formatBRL(x.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Tile>
+        )}
+        <Tile className="sm:col-span-2 lg:col-span-12" title="Movimentos da conta" aside={`${entries.length} movimentos`}>
           <div className="-mx-1 overflow-x-auto">
             <table className="w-full min-w-[620px] text-sm">
               <thead className="text-xs text-ink-3">
@@ -107,7 +113,8 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
                 </tr>
               </thead>
               <tbody>
-                {[...m.entries].sort((a, b) => b.date.localeCompare(a.date)).map((e, k) => (
+                {entries.length === 0 && <tr><td colSpan={5} className="py-2 text-ink-2">Nenhum movimento para exibir.</td></tr>}
+                {entries.sort((a, b) => b.date.localeCompare(a.date)).map((e, k) => (
                   <tr key={`${e.date}-${k}`} className="border-t border-line">
                     <td className="numeral px-1 py-2 text-ink-2">{shortDayBR(e.date)}</td>
                     <td className="px-1 py-2">
@@ -131,7 +138,7 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
           </div>
           <div className="flex justify-end">
             <button type="button" onClick={() => void remove()} className="text-xs text-ink-3 underline-offset-2 hover:text-bad hover:underline">
-              {`Excluir os movimentos de ${shortMonth(ref)}`}
+              {`Excluir ${visible ? 'todos ' : ''}os movimentos de ${shortMonth(ref)}`}
             </button>
           </div>
           {deleteError && (

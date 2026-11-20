@@ -4,9 +4,9 @@ import { recurringCharges } from '../../../shared/finance/analysis';
 import { panorama } from '../../../shared/finance/panorama';
 import type { FinanceBalance, FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortDayBR, shortMonth } from '../../lib/ui-format';
-import { colorsFor, Dot, pct } from './shared';
+import { colorsFor, Dot, pct, summaryTileWidth } from './shared';
+import type { FinanceVisibility } from './visibility';
 
-const KPI = 'sm:col-span-1 lg:col-span-3';
 const BIG = 'numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]';
 const thisMonth = () => {
   const d = new Date();
@@ -71,7 +71,7 @@ function SurplusChart({ points }: { points: { ref: string; surplus: number; cumu
 }
 
 /** Everything imported so far, as one picture: totals, monthly averages, evolution and highlights. */
-export function FinancePanorama({ data, currentRef = thisMonth() }: { data: FinanceDTO; currentRef?: string }) {
+export function FinancePanorama({ data, currentRef = thisMonth(), hideIncome = false, hideInvestments = false }: { data: FinanceDTO; currentRef?: string } & Partial<FinanceVisibility>) {
   const p = useMemo(() => panorama(data, currentRef), [data, currentRef]);
   const balance = latestBalance(data.balances);
   const fixed = useMemo(() => recurringCharges(data.statements).reduce((t, r) => t + r.average, 0), [data.statements]);
@@ -80,6 +80,7 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
   const maxCat = Math.max(1, ...p.categories.map((c) => c.total));
   const colorOf = useMemo(() => colorsFor(data), [data]);
   const incomeTotal = p.income.reduce((t, x) => t + x.amount, 0);
+  const kpi = summaryTileWidth(hideIncome, hideInvestments);
 
   return (
     <div className="flex flex-col gap-5">
@@ -92,52 +93,62 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
       </div>
       {n > 0 && (
         <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
-          <Tile className={KPI} title="Receitas" data-testid="pano-income">
-            <p className={BIG}>{formatBRL(p.totals.income)}</p>
-            <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.income)} por mês`}</p>
-          </Tile>
-          <Tile className={KPI} title="Gastos" data-testid="pano-spending">
+          {!hideIncome && (
+            <Tile className={kpi} title="Receitas" data-testid="pano-income">
+              <p className={BIG}>{formatBRL(p.totals.income)}</p>
+              <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.income)} por mês`}</p>
+            </Tile>
+          )}
+          <Tile className={kpi} title="Gastos" data-testid="pano-spending">
             <p className={BIG}>{formatBRL(p.totals.spending)}</p>
             <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.spending)} por mês`}</p>
             <p className="text-sm text-ink-3">{`cartão ${pct(p.totals.spending ? p.totals.card / p.totals.spending : 0)} · conta ${pct(p.totals.spending ? p.totals.account / p.totals.spending : 0)}`}</p>
           </Tile>
-          <Tile className={KPI} title="Sobrou" data-testid="pano-surplus">
-            <p className={`${BIG} ${p.totals.surplus < 0 ? 'text-warn' : ''}`}>{formatBRL(p.totals.surplus)}</p>
-            <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.surplus)} por mês`}</p>
-            {p.savingsRate !== null && <p className="text-sm text-ink-3">{`${pct(p.savingsRate)} da receita`}</p>}
-          </Tile>
-          <Tile className={KPI} title="Investimentos" data-testid="pano-invested">
-            <p className={BIG}>{balance === null ? '—' : formatBRL(balance, true)}</p>
-            <p className="text-sm text-ink-3">{`aplicados no período ${formatBRL(p.totals.invested)}`}</p>
-            <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.invested)} por mês`}</p>
-          </Tile>
+          {!hideIncome && (
+            <Tile className={kpi} title="Sobrou" data-testid="pano-surplus">
+              <p className={`${BIG} ${p.totals.surplus < 0 ? 'text-warn' : ''}`}>{formatBRL(p.totals.surplus)}</p>
+              <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.surplus)} por mês`}</p>
+              {p.savingsRate !== null && <p className="text-sm text-ink-3">{`${pct(p.savingsRate)} da receita`}</p>}
+            </Tile>
+          )}
+          {!hideInvestments && (
+            <Tile className={kpi} title="Investimentos" data-testid="pano-invested">
+              <p className={BIG}>{balance === null ? '—' : formatBRL(balance, true)}</p>
+              <p className="text-sm text-ink-3">{`aplicados no período ${formatBRL(p.totals.invested)}`}</p>
+              <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.invested)} por mês`}</p>
+            </Tile>
+          )}
 
-          <Tile className="sm:col-span-2 lg:col-span-7" title="Sobra mês a mês" aside="barras: sobra do mês · linha: acumulado">
-            <SurplusChart points={p.cumulative} />
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-3" aria-label="Quanto da receita sobrou em cada mês">
-              {p.months.map((m) => (
-                <li key={m.ref}>
-                  <span className="text-ink-2">{shortMonth(m.ref)}</span> {m.savingsRate === null ? '—' : pct(m.savingsRate)}
-                </li>
-              ))}
-            </ul>
-          </Tile>
+          {!hideIncome && (
+            <>
+              <Tile className="sm:col-span-2 lg:col-span-7" title="Sobra mês a mês" aside="barras: sobra do mês · linha: acumulado">
+                <SurplusChart points={p.cumulative} />
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-3" aria-label="Quanto da receita sobrou em cada mês">
+                  {p.months.map((m) => (
+                    <li key={m.ref}>
+                      <span className="text-ink-2">{shortMonth(m.ref)}</span> {m.savingsRate === null ? '—' : pct(m.savingsRate)}
+                    </li>
+                  ))}
+                </ul>
+              </Tile>
 
-          <Tile className="sm:col-span-2 lg:col-span-5" title="Receitas no período" aside={formatBRL(incomeTotal, true)}>
-            <ul className="flex flex-col gap-2.5">
-              {p.income.map((x) => (
-                <li key={x.category} className="flex flex-col gap-1 text-sm">
-                  <span className="flex justify-between gap-3">
-                    <span className="text-ink">{x.category}</span>
-                    <span className="numeral font-semibold">{formatBRL(x.amount, x.amount >= 100)}</span>
-                  </span>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-                    <span className="anim-grow-x block h-full rounded-full bg-good" style={{ width: `${incomeTotal ? (Math.max(0, x.amount) / incomeTotal) * 100 : 0}%` }} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Tile>
+              <Tile className="sm:col-span-2 lg:col-span-5" title="Receitas no período" aside={formatBRL(incomeTotal, true)}>
+                <ul className="flex flex-col gap-2.5">
+                  {p.income.map((x) => (
+                    <li key={x.category} className="flex flex-col gap-1 text-sm">
+                      <span className="flex justify-between gap-3">
+                        <span className="text-ink">{x.category}</span>
+                        <span className="numeral font-semibold">{formatBRL(x.amount, x.amount >= 100)}</span>
+                      </span>
+                      <span className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden>
+                        <span className="anim-grow-x block h-full rounded-full bg-good" style={{ width: `${incomeTotal ? (Math.max(0, x.amount) / incomeTotal) * 100 : 0}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Tile>
+            </>
+          )}
 
           <Tile className="sm:col-span-2 lg:col-span-7" title="Gastos por categoria no período" aside="total · média por mês" role="region" aria-label="Gastos por categoria no período">
             <ul className="flex flex-col gap-2.5">
@@ -170,7 +181,7 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
                   </dd>
                 </div>
               )}
-              {p.highlights.bestMonth && (
+              {!hideIncome && p.highlights.bestMonth && (
                 <div className="flex justify-between gap-3 border-t border-line py-2.5">
                   <dt className="text-ink-2">Maior sobra</dt>
                   <dd className="text-right">
@@ -192,7 +203,7 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
                 <dt className="text-ink-2">Gastos que se repetem</dt>
                 <dd className="text-right">
                   <span className="numeral font-semibold">{`${formatBRL(fixed, true)}/mês`}</span>
-                  {p.averages.income > 0 && <span className="block text-xs text-ink-3">{`${pct(fixed / p.averages.income)} da receita média`}</span>}
+                  {!hideIncome && p.averages.income > 0 && <span className="block text-xs text-ink-3">{`${pct(fixed / p.averages.income)} da receita média`}</span>}
                 </dd>
               </div>
               {p.highlights.committed !== null && (

@@ -25,12 +25,14 @@ import { SinceCard } from '../features/body/SinceCard';
 import { shortDay } from '../features/body/shared';
 import { TrainingEvolution } from '../features/evolution/TrainingEvolution';
 import { FinanceImport } from '../features/finance/FinanceImport';
+import { FinanceVisibilitySettings } from '../features/settings/FinanceVisibilitySettings';
 import { ThemeChoice } from '../features/settings/ThemeChoice';
 import { FinanceView } from '../features/finance/FinanceView';
 import { AccountView } from '../features/finance/AccountView';
 import { FinanceOverview } from '../features/finance/FinanceOverview';
 import { FinancePanorama } from '../features/finance/FinancePanorama';
 import { colorsFor } from '../features/finance/shared';
+import { useFinanceVisibility, withoutInvestmentIncome } from '../features/finance/visibility';
 import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
@@ -190,6 +192,10 @@ function RaceRow({ r, onEdit }: { r: RaceDTO; onEdit: (r: RaceDTO) => void }) {
 
 export function FinancePage() {
   const finance = useFinance();
+  const [visibility] = useFinanceVisibility();
+  const { hideIncome, hideInvestments } = visibility;
+  const data = finance.data;
+  const summary = useMemo(() => data && hideInvestments && !hideIncome ? withoutInvestmentIncome(data) : data, [data, hideInvestments, hideIncome]);
   const animate = usePageFirstLoad('finance', finance.data !== undefined);
   const [importOpen, setImportOpen] = useState(false);
   const [tab, setTab] = useState<'overview' | 'card' | 'account' | 'panorama'>('overview');
@@ -241,10 +247,13 @@ export function FinancePage() {
               ]}
             />
           )}
-          {tab === 'overview' && <FinanceOverview data={finance.data} month={month} onMonth={setMonth} />}
+          {summary !== data && (tab === 'overview' || tab === 'panorama') && (
+            <p className="text-sm text-ink-2">Os totais de receitas e de sobra excluem os rendimentos de investimentos.</p>
+          )}
+          {tab === 'overview' && <FinanceOverview data={summary ?? finance.data} month={month} onMonth={setMonth} {...visibility} />}
           {tab === 'card' && <FinanceView data={finance.data} month={month} onMonth={setMonth} />}
-          {tab === 'account' && <AccountView months={finance.data.accountMonths} colorOf={colorsFor(finance.data)} month={month} onMonth={setMonth} />}
-          {tab === 'panorama' && <FinancePanorama data={finance.data} />}
+          {tab === 'account' && <AccountView months={finance.data.accountMonths} colorOf={colorsFor(finance.data)} month={month} onMonth={setMonth} {...visibility} />}
+          {tab === 'panorama' && <FinancePanorama data={summary ?? finance.data} {...visibility} />}
           {inline && (
             <Tile title="Importar">
               <FinanceImport existingRefs={refs} existingAccountRefs={accountRefs} />
@@ -332,6 +341,9 @@ export function SettingsPage() {
       <Tile className="lg:col-span-6" title="Aparência">
         <p className="text-sm text-ink-2">Escolha o tema deste aparelho. Gelo é o tema claro, em cinza suave.</p>
         <ThemeChoice />
+      </Tile>
+      <Tile className="lg:col-span-6" title="Financeiro">
+        <FinanceVisibilitySettings />
       </Tile>
       <Tile className="lg:col-span-6" title="Sessão">
         <p className="text-sm text-ink-2">Sair encerra a sessão neste aparelho e apaga os dados guardados nele. Para trocar a senha, rode `pnpm set-password` no computador.</p>

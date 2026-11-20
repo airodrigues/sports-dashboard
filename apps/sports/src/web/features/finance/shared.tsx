@@ -30,6 +30,13 @@ export function SpendDelta({ value, children }: { value: number | null; children
 
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
 
+const SUMMARY_TILE_WIDTHS = ['sm:col-span-2 lg:col-span-12', 'lg:col-span-6', 'lg:col-span-4', 'lg:col-span-3'] as const;
+
+export function summaryTileWidth(hideIncome: boolean, hideInvestments: boolean) {
+  // Spending is always visible. Income and surplus are shown together.
+  return SUMMARY_TILE_WIDTHS[2 * Number(!hideIncome) + Number(!hideInvestments)];
+}
+
 /** The month a tab shows: the one picked in any tab if it has it, else its closest earlier month, else its default. */
 export function pickRef(refs: string[], wanted: string | null | undefined, fallback: string): string {
   if (!wanted) return fallback;
