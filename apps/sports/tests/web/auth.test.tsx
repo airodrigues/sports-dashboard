@@ -42,6 +42,14 @@ describe('LoginScreen', () => {
     expect(JSON.parse(String(init.body))).toEqual({ password: 'zonas' });
   });
 
+  it('draws the card and the button with the system tokens', () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(401, { error: 'wrong_password' })));
+    const { container } = render(<LoginScreen onSuccess={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Entrar' })).toHaveClass('min-h-12', 'bg-ink', 'text-on-ink');
+    expect(container.querySelector('form')).toHaveClass('shadow-glow');
+    expect(container.innerHTML).not.toMatch(/rounded-\[(22|14|10)px\]|shadow-\[0_30px/);
+  });
+
   it('helps password managers: hidden username and current-password autocomplete', () => {
     render(<LoginScreen onSuccess={() => {}} />);
     expect(screen.getByLabelText('Senha')).toHaveAttribute('autocomplete', 'current-password');

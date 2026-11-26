@@ -18,6 +18,7 @@ import { ringFraction } from '../../src/web/features/race/RaceRing';
 import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
 import { loadMarker, SleepCard, Vitals } from '../../src/web/features/vitals/Vitals';
+import { RacesPage, SettingsPage } from '../../src/web/routes/pages';
 import { StepsCard } from '../../src/web/features/vitals/StepsCard';
 import { BADGE, TodayTile } from '../../src/web/features/weather/Weather';
 import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
@@ -466,5 +467,31 @@ describe('KeyBanner', () => {
   it('renders nothing when all is fine', () => {
     const { container } = render(<KeyBanner authError={false} keyExpiresOn="2027-11-28" today="2026-11-18" />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('page headers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const pending = (ui: React.ReactNode) => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    return render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+  };
+
+  it('Provas has a page title and a line of support, like the other pages', () => {
+    pending(<RacesPage />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Provas' })).toHaveClass('page-title');
+    expect(screen.getByText('Cadastre a próxima prova e acompanhe as anteriores.')).toBeInTheDocument();
+  });
+
+  it('Configurações has them too, even while the settings load', () => {
+    pending(<SettingsPage />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Configurações' })).toHaveClass('page-title');
+    expect(screen.getByText('Clima, chave da Garmin, aparência e sessão deste aparelho.')).toBeInTheDocument();
+  });
+
+  it('keeps every tile of Provas neutral', () => {
+    const { container } = pending(<RacesPage />);
+    expect(container.querySelectorAll('.tile').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.tile-tone, .tile-hero')).toHaveLength(0);
   });
 });

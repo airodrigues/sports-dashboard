@@ -17,9 +17,9 @@ function storedBpm(): number {
 }
 
 const CARD =
-  'w-full max-w-sm rounded-[22px] border border-line bg-surface/55 p-5 shadow-[0_30px_80px_-30px_rgb(224_69_123/0.45)] backdrop-blur-xl';
+  'w-full max-w-sm rounded-[var(--radius-tile)] border border-line bg-surface/55 p-5 shadow-glow backdrop-blur-xl';
 const PRIMARY =
-  'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-ink text-base font-bold text-bg transition-opacity disabled:opacity-70';
+  'mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-ink text-base font-bold text-on-ink transition-colors hover:bg-ink-hover disabled:opacity-70';
 
 /** Waits for the exit animation, but never longer than `capMs`. */
 function within<T>(p: Promise<T> | undefined, capMs: number): Promise<void> {
@@ -112,7 +112,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
                 void enter();
               }}
               disabled={busy === 'passkey' || leaving}
-              className="mt-2 min-h-12 w-full rounded-[14px] text-base font-semibold text-ink-2 hover:text-ink"
+              className="mt-2 min-h-12 w-full rounded-[var(--radius-control)] text-base font-semibold text-ink-2 hover:text-ink"
             >
               Agora não
             </button>
@@ -137,7 +137,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
             <label htmlFor="password" className="mb-2 block text-sm font-semibold text-ink">
               Senha
             </label>
-            <div className="flex items-center gap-2 rounded-[14px] border border-line-strong bg-bg/70 pr-1 focus-within:border-accent">
+            <div className="flex items-center gap-2 rounded-[var(--radius-control)] border border-line-strong bg-bg/70 pr-1 focus-within:border-focus">
               <input
                 id="password"
                 name="password"
@@ -155,7 +155,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
                 type="button"
                 onClick={() => setShow((v) => !v)}
                 aria-label={show ? 'Esconder senha' : 'Mostrar senha'}
-                className="grid size-10 shrink-0 place-items-center rounded-[10px] text-ink-2 hover:text-ink"
+                className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-chip)] text-ink-2 hover:text-ink"
               >
                 {show ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
               </button>

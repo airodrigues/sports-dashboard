@@ -277,7 +277,12 @@ export function RacesPage() {
   const active = races.data?.filter((r) => r.status === 'active') ?? [];
   const done = races.data?.filter((r) => r.status === 'done') ?? [];
   return (
-    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+      <header>
+        <h1 className="page-title">Provas</h1>
+        <p className="mt-2 text-sm text-ink-2">Cadastre a próxima prova e acompanhe as anteriores.</p>
+      </header>
+      <div className="stagger grid gap-[18px] lg:grid-cols-12">
       <Tile className="lg:col-span-7" title={editing ? `Editar ${editing.name}` : 'Nova prova'} aside={editing ? <button className="min-h-11" onClick={() => setEditing(null)}>Cancelar</button> : undefined}>
         <RaceForm
           key={editing?.id ?? 'new'}
@@ -298,6 +303,7 @@ export function RacesPage() {
       <Tile className="lg:col-span-12" title="Provas anteriores">
         {done.length ? <ul>{done.map((r) => <RaceRow key={r.id} r={r} onEdit={setEditing} />)}</ul> : <p className="text-sm text-ink-2">As provas passadas aparecem aqui com o resultado comparado ao alvo.</p>}
       </Tile>
+      </div>
     </div>
   );
 }
@@ -310,10 +316,24 @@ export function SettingsPage() {
   const [q, setQ] = useState('');
   const geo = useGeocode(q);
   const [expires, setExpires] = useState<string | null>(null);
-  if (!s.data) return <Skeleton className="h-64" />;
+  const header = (
+    <header>
+      <h1 className="page-title">Configurações</h1>
+      <p className="mt-2 text-sm text-ink-2">Clima, chave da Garmin, aparência e sessão deste aparelho.</p>
+    </header>
+  );
+  if (!s.data)
+    return (
+      <div className="flex flex-col gap-5">
+        {header}
+        <Skeleton className="h-64" />
+      </div>
+    );
   const current = s.data;
   return (
-    <div className="stagger grid gap-[18px] lg:grid-cols-12" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+      {header}
+      <div className="stagger grid gap-[18px] lg:grid-cols-12">
       <Tile className="lg:col-span-6" title="Cidade do clima" aside={current.cityName}>
         <Field label="Buscar cidade" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: Campinas" />
         <ul>
@@ -360,6 +380,7 @@ export function SettingsPage() {
           ))}
         </ul>
       </Tile>
+      </div>
     </div>
   );
 }
