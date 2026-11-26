@@ -529,3 +529,18 @@ describe('Zonas 2 in Financeiro', () => {
   });
 
 });
+
+describe('KPI numbers fit their tile', () => {
+  it('makes every KPI tile a size container, so the number can shrink with it', () => {
+    wrap(<FinanceOverview data={FULL} />);
+    for (const id of ['kpi-income', 'kpi-spending', 'kpi-surplus', 'kpi-invested']) expect(screen.getByTestId(id)).toHaveClass('@container');
+  });
+
+  it('does the same on the card tab and the panorama', () => {
+    const card = wrap(<FinanceView data={DTO} />);
+    expect(screen.getByTestId('kpi-total')).toHaveClass('@container');
+    card.unmount();
+    wrap(<FinancePanorama data={FULL} currentRef="2026-11" />);
+    for (const id of ['pano-income', 'pano-spending', 'pano-surplus', 'pano-invested']) expect(screen.getByTestId(id)).toHaveClass('@container');
+  });
+});

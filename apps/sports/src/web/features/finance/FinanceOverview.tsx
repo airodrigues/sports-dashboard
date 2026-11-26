@@ -7,7 +7,7 @@ import { InvestmentsKpi } from './Kpis';
 import { MonthNav } from './MonthNav';
 import { colorsFor, Dot, pct, pickRef, type MonthProps } from './shared';
 
-const KPI = 'sm:col-span-1 lg:col-span-3';
+const KPI = '@container sm:col-span-1 lg:col-span-3';
 /** Sources are not categories: neutral tones, so a category colour never means "card" or "account". */
 const CARD = 'var(--color-ink-2)';
 const ACCOUNT = 'var(--color-ink-3)';

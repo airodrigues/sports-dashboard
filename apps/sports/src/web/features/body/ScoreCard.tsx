@@ -22,7 +22,7 @@ export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean
   const since = scored[0]!.measuredAt.slice(0, 7).split('-').reverse().join('/');
   return (
     <Tile hero className="sm:col-span-2 lg:col-span-4" title="Pontuação corporal" aside={`desde ${since}`}>
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-5">
         <div role="img" aria-label={`Pontuação corporal ${formatNumber(score, 0)} de 100`} className="relative size-[160px] shrink-0">
           <svg width="160" height="160" viewBox="0 0 160 160" className="-rotate-90" aria-hidden>
             <circle cx="80" cy="80" r={R} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth="12" />

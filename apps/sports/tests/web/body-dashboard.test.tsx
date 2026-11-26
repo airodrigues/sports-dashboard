@@ -57,6 +57,8 @@ describe('ScoreCard as the hero of Composição', () => {
     expect(ring.querySelector('linearGradient')).toBeNull();
     expect([...ring.querySelectorAll('circle')].map((c) => c.getAttribute('stroke'))).toEqual(['currentColor', 'currentColor']);
     expect(screen.getByText('85').parentElement).toHaveClass('num-hero');
+    // narrow tile: the facts go under the ring instead of being squeezed beside it
+    expect(ring.parentElement).toHaveClass('flex-wrap');
   });
 
   it('still shows the one-year change, with its sign', () => {

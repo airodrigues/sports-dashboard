@@ -202,8 +202,24 @@ describe('StepsCard', () => {
   it('draws each bar in proportion to the best day of the week', () => {
     render(<StepsCard steps={steps} />);
     const bars = screen.getAllByTestId('steps-bar');
-    expect(bars[2]).toHaveStyle({ height: '100%' });
-    expect(bars[1]).toHaveStyle({ height: `${(5210 / 11380) * 100}%` });
+    expect(bars[2]).toHaveStyle({ height: '40px' });
+    expect(bars[1]).toHaveStyle({ height: `${(5210 / 11380) * 40}px` });
+  });
+
+  it('writes the rounded value over each bar and the exact one on hover', () => {
+    render(<StepsCard steps={steps} />);
+    for (const label of ['7,0k', '5,2k', '11,4k', '7,6k', '8,7k', '7,5k', '8,4k']) expect(screen.getByText(label)).toBeInTheDocument();
+    const bars = screen.getAllByTestId('steps-bar');
+    expect(bars[0]!.closest('[title]')).toHaveAttribute('title', 'qui, 19/11: 6.990 passos');
+    expect(bars[6]!.closest('[title]')).toHaveAttribute('title', 'hoje, 25/11: 8.412 passos');
+  });
+
+  it('writes small counts in full and a dash for a day without a reading', () => {
+    render(<StepsCard steps={{ ...steps, series7d: steps.series7d.map((p, i) => (i === 0 ? { ...p, value: 850 } : i === 1 ? { ...p, value: null } : p)) }} />);
+    expect(screen.getByText('850')).toBeInTheDocument();
+    const bars = screen.getAllByTestId('steps-bar');
+    expect(bars[1]!.closest('[title]')).toHaveAttribute('title', 'sex, 20/11: sem leitura');
+    expect(bars[1]).toHaveStyle({ height: '2px' });
   });
 
   it('labels the days with the weekday and the last one with hoje', () => {
@@ -214,7 +230,8 @@ describe('StepsCard', () => {
 
   it('says there is no reading today and still draws the week', () => {
     render(<StepsCard steps={{ ...steps, today: null, series7d: steps.series7d.map((p, i) => (i === 6 ? { ...p, value: null } : p)) }} />);
-    expect(screen.getByText('—')).toBeInTheDocument();
+    // the big number and the label over today's bar
+    expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.getByText('Sem leitura de hoje.')).toBeInTheDocument();
     expect(screen.getAllByTestId('steps-bar')).toHaveLength(7);
   });
@@ -436,7 +453,8 @@ describe('TodayTile', () => {
     const tile = screen.getByRole('heading', { name: 'Hoje para treinar ao ar livre' }).closest('.tile')!;
     expect(tile).toHaveClass('tile-tone', 'tone-calm');
     expect(screen.getByText('24°')).toHaveClass('num-tone');
-    expect(screen.getByText('Ótimo para treinar agora')).toBeInTheDocument();
+    // The tint over the tile's wash would drop the verdict below 4.5:1 on the dark theme: no tint here.
+    expect(screen.getByText('Ótimo para treinar agora')).toHaveClass('bg-transparent');
     expect(tile.innerHTML).not.toMatch(/text-ink-3/);
   });
 });

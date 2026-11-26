@@ -96,7 +96,8 @@ describe('Zonas theme tokens', () => {
     const desktop = css.slice(css.indexOf('@media (width >= 64rem)'));
     expect(desktop).toMatch(/\.num-hero\s*\{\s*font-size: 72px/);
     expect(desktop).toMatch(/\.num-tone\s*\{\s*font-size: 60px/);
-    expect(desktop).toMatch(/\.num-kpi\s*\{\s*font-size: 44px/);
+    // A KPI number never outgrows its tile: 44 px at most, less in a narrow tile (15% of the tile's width).
+    expect(desktop).toMatch(/\.num-kpi\s*\{\s*font-size: min\(44px, 15cqi\)/);
     expect(desktop).toMatch(/\.page-title\s*\{\s*font-size: 64px/);
   });
 

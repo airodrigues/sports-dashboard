@@ -176,7 +176,7 @@ export function TodayTile({ wide }: { wide: boolean }) {
                 {weatherLabel(w.current.code)}, sensação {Math.round(w.current.apparentC)} °C
               </div>
             </div>
-            <Badge tone={BADGE[w.badge].tone} className="ml-auto px-3 py-1 font-semibold">{BADGE[w.badge].label} agora</Badge>
+            <Badge tone={BADGE[w.badge].tone} className="ml-auto bg-transparent px-0 py-1 font-semibold">{BADGE[w.badge].label} agora</Badge>
           </div>
           <dl className="grid grid-cols-4 gap-2 text-sm">
             {[

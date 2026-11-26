@@ -5,7 +5,7 @@ import { formatBRL, monthName, shortDayBR } from '../../lib/ui-format';
 import { SpendDelta } from './shared';
 
 /** The card tab has three KPIs per row. */
-const KPI = 'sm:col-span-1 lg:col-span-4';
+const KPI = '@container sm:col-span-1 lg:col-span-4';
 
 /**
  * The amount the bank asks for (headline) and the month's spending, which is what the comparisons use.
@@ -83,7 +83,7 @@ export function CommitmentKpi({ s, projected12 }: { s: FinanceStatement; project
 }
 
 /** Latest balance per account, the yield the bank reported and, when given, the month's net amount applied. */
-export function InvestmentsKpi({ balances, invested, className = 'sm:col-span-1 lg:col-span-3' }: { balances: FinanceBalance[]; invested?: number; className?: string }) {
+export function InvestmentsKpi({ balances, invested, className = '@container sm:col-span-1 lg:col-span-3' }: { balances: FinanceBalance[]; invested?: number; className?: string }) {
   const latest = new Map<string, FinanceBalance>();
   for (const b of balances.filter((x) => x.kind === 'balance')) if (!latest.has(b.account) || latest.get(b.account)!.date < b.date) latest.set(b.account, b);
   const total = [...latest.values()].reduce((t, b) => t + b.amount, 0);

@@ -201,8 +201,10 @@ body {
   .num-tone {
     font-size: 60px;
   }
+  /* A KPI number never outgrows its tile: the tile is a size container (`@container`) and the number
+     takes at most 15% of its width, which keeps "R$ 123.456,78" inside a three-column tile. */
   .num-kpi {
-    font-size: 44px;
+    font-size: min(44px, 15cqi);
   }
   .page-title {
     font-size: 64px;

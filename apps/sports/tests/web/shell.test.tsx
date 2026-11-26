@@ -94,6 +94,9 @@ describe('Painel layout', () => {
     const cardsPlaceholder = container.querySelector('.h-80')!;
     expect(cardsPlaceholder).not.toBeNull();
     expect(heading.compareDocumentPosition(cardsPlaceholder) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    // hero, today and the five metric tiles: seven placeholders, so the analysis does not jump when they arrive
+    const placeholders = [...container.querySelectorAll('.animate-pulse')].filter((el) => heading.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+    expect(placeholders).toHaveLength(7);
   });
 });
 

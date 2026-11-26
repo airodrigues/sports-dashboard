@@ -83,6 +83,12 @@ export function DashboardPage() {
           <>
             <Skeleton className="h-80 sm:col-span-2 lg:col-span-7" />
             <Skeleton className="h-80 sm:col-span-2 lg:col-span-5" />
+            {/* The five metric tiles: holding their place keeps the analysis from jumping when they arrive. */}
+            <Skeleton className="h-56 sm:col-span-1 lg:col-span-4" />
+            <Skeleton className="h-56 sm:col-span-1 lg:col-span-4" />
+            <Skeleton className="h-56 sm:col-span-1 lg:col-span-4" />
+            <Skeleton className="h-56 sm:col-span-1 lg:col-span-6" />
+            <Skeleton className="h-56 sm:col-span-2 lg:col-span-6" />
           </>
         )}
         <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />

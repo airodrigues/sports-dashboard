@@ -6,7 +6,7 @@ import type { FinanceBalance, FinanceDTO } from '../../../shared/finance/types';
 import { formatBRL, formatBRLShort, monthLabel, niceStep, shortDayBR, shortMonth } from '../../lib/ui-format';
 import { colorsFor, Dot, pct } from './shared';
 
-const KPI = 'sm:col-span-1 lg:col-span-3';
+const KPI = '@container sm:col-span-1 lg:col-span-3';
 const BIG = 'numeral num-kpi';
 const thisMonth = () => {
   const d = new Date();
