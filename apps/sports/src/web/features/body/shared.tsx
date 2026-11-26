@@ -21,14 +21,17 @@ export function trend(key: MetricKey, d: number | null, digits = 1): 'good' | 'b
 
 const TREND_CLASS = { good: 'text-good-ink', bad: 'text-bad-ink', flat: 'text-ink-2' } as const;
 
-/** A signed change, coloured by whether it is better or worse for that metric (the sign is always shown). */
-export function Delta({ k, from, to, digits = 1, testId }: { k: MetricKey; from: BodyDTO | null | undefined; to: BodyDTO | null | undefined; digits?: number; testId?: string }) {
+/**
+ * A signed change, coloured by whether it is better or worse for that metric (the sign is always shown).
+ * `plain` drops the colour, for a hero, where every text takes the hero ink.
+ */
+export function Delta({ k, from, to, digits = 1, testId, plain = false }: { k: MetricKey; from: BodyDTO | null | undefined; to: BodyDTO | null | undefined; digits?: number; testId?: string; plain?: boolean }) {
   const a = metric(from, k);
   const b = metric(to, k);
   const d = a !== null && b !== null ? b - a : null;
   const t = trend(k, d, digits);
   return (
-    <span data-testid={testId} data-trend={t} className={`numeral font-bold ${TREND_CLASS[t]}`}>
+    <span data-testid={testId} data-trend={t} className={plain ? 'numeral font-bold' : `numeral font-bold ${TREND_CLASS[t]}`}>
       {formatDelta(d, digits)}
     </span>
   );

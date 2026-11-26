@@ -1,18 +1,19 @@
 import { Tile } from '@hub/ui';
-import { ZoneStops } from '../charts';
-import { useId, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { BodyDTO } from '../../../shared/api-types';
 import { baseline } from '../../../shared/metrics/body-analysis';
 import { CountUp } from '../../lib/motion';
 import { formatNumber } from '../../lib/ui-format';
 import { Delta } from './shared';
 
-const R = 52;
+const R = 68;
 const C = 2 * Math.PI * R;
 
-/** Body score ring (only measurements that have a score), with body age, visceral fat and BMR. */
+/**
+ * Body score ring (only measurements that have a score), with body age, visceral fat and BMR.
+ * The hero of Composição: everything inside is drawn in the hero ink, with no text color class.
+ */
 export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean }) {
-  const gid = `score-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const scored = rows.filter((r) => r.bodyScore !== null);
   const last = scored.at(-1);
   if (!last) return null;
@@ -20,23 +21,18 @@ export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean
   const year = baseline(scored, 365);
   const since = scored[0]!.measuredAt.slice(0, 7).split('-').reverse().join('/');
   return (
-    <Tile className="sm:col-span-2 lg:col-span-4" title="Pontuação corporal" aside={`desde ${since}`}>
+    <Tile hero className="sm:col-span-2 lg:col-span-4" title="Pontuação corporal" aside={`desde ${since}`}>
       <div className="flex items-center gap-5">
-        <div role="img" aria-label={`Pontuação corporal ${formatNumber(score, 0)} de 100`} className="relative size-[130px] shrink-0">
-          <svg width="130" height="130" viewBox="0 0 130 130" className="-rotate-90" aria-hidden>
-            <defs>
-              <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                <ZoneStops />
-              </linearGradient>
-            </defs>
-            <circle cx="65" cy="65" r={R} fill="none" stroke="var(--color-track)" strokeWidth="11" />
+        <div role="img" aria-label={`Pontuação corporal ${formatNumber(score, 0)} de 100`} className="relative size-[160px] shrink-0">
+          <svg width="160" height="160" viewBox="0 0 160 160" className="-rotate-90" aria-hidden>
+            <circle cx="80" cy="80" r={R} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth="12" />
             <circle
-              cx="65"
-              cy="65"
+              cx="80"
+              cy="80"
               r={R}
               fill="none"
-              stroke={`url(#${gid})`}
-              strokeWidth="11"
+              stroke="currentColor"
+              strokeWidth="12"
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={C * (1 - Math.min(100, Math.max(0, score)) / 100)}
@@ -45,15 +41,15 @@ export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean
             />
           </svg>
           <div className="absolute inset-0 grid place-content-center text-center" aria-hidden>
-            <span className="numeral text-[44px] leading-none">
+            <span className="numeral num-hero">
               <CountUp value={Math.round(score)} animate={animate} />
             </span>
-            <span className="text-xs text-ink-2">de 100</span>
+            <span className="mt-1 text-xs font-semibold">de 100</span>
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-1.5 text-sm text-ink-2">
+        <div className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           <span>
-            1 ano: <Delta k="bodyScore" from={year} to={last} digits={0} />
+            1 ano: <Delta k="bodyScore" from={year} to={last} digits={0} plain />
           </span>
           <span>Idade corporal {formatNumber(last.bodyAge, 0)}</span>
           <span>Gordura visceral {formatNumber(last.visceralFat, 0)}</span>

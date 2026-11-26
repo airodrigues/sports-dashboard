@@ -1,15 +1,16 @@
-import { Tile } from '@hub/ui';
+import { Tile, type Tone } from '@hub/ui';
 import type { BodyDTO } from '../../../shared/api-types';
 import { baseline } from '../../../shared/metrics/body-analysis';
 import { formatNumber } from '../../lib/ui-format';
 import { Sparkline } from '../Sparkline';
 import { Delta, metric, type MetricKey } from './shared';
 
-const KPIS: { k: MetricKey; label: string; unit: string; color: string }[] = [
-  { k: 'weightKg', label: 'Peso', unit: 'kg', color: 'var(--color-ink)' },
-  { k: 'fatPct', label: 'Gordura corporal', unit: '%', color: 'var(--color-accent)' },
-  { k: 'subcutaneousFatPct', label: 'Gordura subcutânea', unit: '%', color: 'var(--color-z4)' },
-  { k: 'muscleKg', label: 'Massa muscular', unit: 'kg', color: 'var(--color-z2)' },
+/** Each headline metric is a colored tile; the tone follows the color the metric always had (weight, once neutral, takes calm). */
+const KPIS: { k: MetricKey; label: string; unit: string; tone: Tone }[] = [
+  { k: 'weightKg', label: 'Peso', unit: 'kg', tone: 'calm' },
+  { k: 'fatPct', label: 'Gordura corporal', unit: '%', tone: 'pink' },
+  { k: 'subcutaneousFatPct', label: 'Gordura subcutânea', unit: '%', tone: 'amber' },
+  { k: 'muscleKg', label: 'Massa muscular', unit: 'kg', tone: 'blue' },
 ];
 
 const DAY = 864e5;
@@ -25,10 +26,10 @@ export function BodyKpis({ rows }: { rows: BodyDTO[] }) {
   const lastYear = rows.filter((r) => Date.parse(`${r.measuredAt}:00Z`) >= since);
   return (
     <>
-      {KPIS.map(({ k, label, unit, color }) => (
-        <Tile key={k} role="group" aria-label={label} className="sm:col-span-1 lg:col-span-3" title={label}>
+      {KPIS.map(({ k, label, unit, tone }) => (
+        <Tile key={k} tone={tone} role="group" aria-label={label} className="sm:col-span-1 lg:col-span-3" title={label}>
           <div className="flex items-baseline gap-1.5">
-            <span className="numeral text-[40px] leading-none">{formatNumber(metric(last, k), 1)}</span>
+            <span className="numeral num-tone">{formatNumber(metric(last, k), 1)}</span>
             {metric(last, k) !== null && <span className="text-sm text-ink-2">{unit}</span>}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
@@ -42,7 +43,7 @@ export function BodyKpis({ rows }: { rows: BodyDTO[] }) {
               1 ano <Delta k={k} from={y1} to={last} testId="delta-1y" />
             </span>
           </div>
-          <Sparkline points={lastYear.map((r) => metric(r, k)).filter((v): v is number => v !== null)} color={color} area />
+          <Sparkline points={lastYear.map((r) => metric(r, k)).filter((v): v is number => v !== null)} color="var(--color-ink)" area />
         </Tile>
       ))}
     </>

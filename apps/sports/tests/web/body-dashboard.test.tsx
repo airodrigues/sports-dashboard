@@ -43,6 +43,58 @@ describe('ScoreCard', () => {
   });
 });
 
+describe('ScoreCard as the hero of Composição', () => {
+  it('paints the body score as the hero, in one ink', () => {
+    render(<ScoreCard rows={history} animate={false} />);
+    const hero = screen.getByRole('heading', { name: 'Pontuação corporal' }).closest('.tile')!;
+    expect(hero).toHaveClass('tile-hero');
+    expect(hero.innerHTML).not.toMatch(/text-(ink|accent|good|warn|bad|calm)/);
+  });
+
+  it('draws the ring in the hero ink, with no gradient of its own', () => {
+    render(<ScoreCard rows={history} animate={false} />);
+    const ring = screen.getByRole('img', { name: 'Pontuação corporal 85 de 100' });
+    expect(ring.querySelector('linearGradient')).toBeNull();
+    expect([...ring.querySelectorAll('circle')].map((c) => c.getAttribute('stroke'))).toEqual(['currentColor', 'currentColor']);
+    expect(screen.getByText('85').parentElement).toHaveClass('num-hero');
+  });
+
+  it('still shows the one-year change, with its sign', () => {
+    const rows = [b('2025-11-01T07:00', { bodyScore: 80 }), ...history];
+    render(<ScoreCard rows={rows} animate={false} />);
+    expect(screen.getByText('+5')).toBeInTheDocument();
+  });
+});
+
+describe('BodyKpis as colored tiles', () => {
+  it('colors the four headline metrics, each with its tone', () => {
+    const { container } = render(<BodyKpis rows={history} />);
+    for (const [label, tone] of [
+      ['Peso', 'calm'],
+      ['Gordura corporal', 'pink'],
+      ['Gordura subcutânea', 'amber'],
+      ['Massa muscular', 'blue'],
+    ] as const)
+      expect(screen.getByRole('group', { name: label })).toHaveClass('tile-tone', `tone-${tone}`);
+    expect(container.querySelectorAll('.tile-tone')).toHaveLength(4);
+    expect(container.innerHTML).not.toMatch(/text-ink-3/);
+  });
+
+  it('writes the number big and draws the trend line in ink', () => {
+    const { container } = render(<BodyKpis rows={history} />);
+    expect(within(screen.getByRole('group', { name: 'Peso' })).getByText('71,0')).toHaveClass('num-tone');
+    for (const line of container.querySelectorAll('polyline')) expect(line).toHaveAttribute('stroke', 'var(--color-ink)');
+  });
+
+  it('keeps the better/worse colors of the deltas inside the colored tiles', () => {
+    render(<BodyKpis rows={history} />);
+    const fat = screen.getByRole('group', { name: 'Gordura corporal' });
+    expect(within(fat).getByTestId('delta-prev')).toHaveClass('text-good-ink');
+    const muscle = screen.getByRole('group', { name: 'Massa muscular' });
+    expect(within(muscle).getByTestId('delta-prev')).toHaveClass('text-bad-ink');
+  });
+});
+
 describe('SinceCard', () => {
   it('shows first → last weight and the fat-share sentence', () => {
     render(<SinceCard rows={history} />);
