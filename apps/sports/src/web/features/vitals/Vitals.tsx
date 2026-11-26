@@ -1,4 +1,4 @@
-import { Tile } from '@hub/ui';
+import { Tile, type Tone } from '@hub/ui';
 import { BatteryMedium, HeartPulse, Moon, Wind } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { OverviewDTO } from '../../../shared/api-types';
@@ -20,7 +20,7 @@ export function loadMarker(ratio: number | null): number | null {
 export function Chip({ children, beat }: { children: ReactNode; beat?: number | null }) {
   return (
     <span
-      className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-accent/15 text-accent ${beat ? 'anim-beat' : ''}`}
+      className={`grid size-[34px] shrink-0 place-items-center rounded-[var(--radius-chip)] bg-[color-mix(in_srgb,var(--tone)_40%,transparent)] text-ink ${beat ? 'anim-beat' : ''}`}
       style={beat ? ({ '--beat': `${beat}s` } as CSSProperties) : undefined}
     >
       {children}
@@ -28,10 +28,12 @@ export function Chip({ children, beat }: { children: ReactNode; beat?: number | 
   );
 }
 
-function Metric({ icon, title, aside, value, unit, children }: { icon: ReactNode; title: string; aside?: ReactNode; value: ReactNode; unit?: string; children?: ReactNode }) {
+/** A colored tile for one metric: icon chip, title, the number, and a line that says what it means today. */
+function Metric({ icon, title, aside, value, unit, tone, className, children }: { icon: ReactNode; title: string; aside?: ReactNode; value: ReactNode; unit?: string; tone: Tone; className: string; children?: ReactNode }) {
   return (
     <Tile
-      className="sm:col-span-1 lg:col-span-3"
+      tone={tone}
+      className={className}
       title={
         <span className="inline-flex items-center gap-2.5">
           {icon}
@@ -41,13 +43,17 @@ function Metric({ icon, title, aside, value, unit, children }: { icon: ReactNode
       aside={aside}
     >
       <div className="flex items-baseline gap-1.5">
-        <span className="numeral text-[46px] leading-none">{value}</span>
+        <span className="numeral num-tone">{value}</span>
         {unit && value !== '—' && <span className="text-sm text-ink-2">{unit}</span>}
       </div>
       {children}
     </Tile>
   );
 }
+
+/** Five metric tiles on the Painel: three across, then two (StepsCard takes the first third). */
+const THIRD = 'sm:col-span-1 lg:col-span-4';
+const HALF = 'sm:col-span-1 lg:col-span-6';
 
 const STAGE_COLORS = { deep: 'var(--color-sleep-deep)', light: 'var(--color-sleep-light)', rem: 'var(--color-sleep-rem)', awake: 'var(--color-sleep-awake)' };
 
@@ -59,7 +65,7 @@ export function SleepCard({ sleep }: { sleep: VitalsData['sleep'] }) {
     { key: 'awake', label: 'Acordado', s: sleep.awakeS, color: STAGE_COLORS.awake },
   ];
   return (
-    <Metric icon={<Chip><Moon size={15} aria-hidden /></Chip>} title="Sono" aside={sleep.score === null ? undefined : `score ${sleep.score}`} value={hm(sleep.totalS)}>
+    <Metric tone="violet" className={THIRD} icon={<Chip><Moon size={15} aria-hidden /></Chip>} title="Sono" aside={sleep.score === null ? undefined : `score ${sleep.score}`} value={hm(sleep.totalS)}>
       {sleep.totalS !== null && (
         <>
           <div className="anim-grow-x flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Fases do sono">
@@ -101,41 +107,43 @@ export function Vitals({ vitals, load }: { vitals: VitalsData; load: OverviewDTO
   const count = (v: number | null) => (v === null ? '—' : <CountUp value={Math.round(v)} animate={animate} />);
   return (
     <>
-      <Metric icon={<Chip><BatteryMedium size={15} aria-hidden /></Chip>} title="Body Battery" value={count(bb.latest)}>
+      <Metric tone="amber" className={THIRD} icon={<Chip><BatteryMedium size={15} aria-hidden /></Chip>} title="Body Battery" value={count(bb.latest)}>
         {bb.latest !== null && (
-          <div className="h-2.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-            <div className="anim-grow-x h-full rounded-full bg-[linear-gradient(90deg,var(--color-battery-from),var(--color-battery-to))]" style={{ width: `${Math.min(100, Math.max(0, bb.latest))}%` }} />
+          <div className="h-3 overflow-hidden rounded-full bg-track" aria-hidden>
+            <div className="anim-grow-x h-full rounded-full bg-ink" style={{ width: `${Math.min(100, Math.max(0, bb.latest))}%` }} />
           </div>
         )}
         <p className="text-sm text-ink-2">{bodyBatteryText(bb.todayMax, bb.max7dAvg)}</p>
       </Metric>
       <SleepCard sleep={vitals.sleep} />
       <Metric
+        tone="pink"
+        className={HALF}
         icon={<Chip beat={beatSeconds(vitals.restingHr.value)}><HeartPulse size={15} aria-hidden /></Chip>}
         title="FC de repouso e HRV"
         value={count(vitals.restingHr.value)}
         unit="bpm"
       >
-        <Sparkline points={vitals.restingHr.series14d.map((p) => p.value)} color="var(--color-accent)" area />
+        <Sparkline points={vitals.restingHr.series14d.map((p) => p.value)} color="var(--color-ink)" area />
         <p className="text-sm text-ink-2">
           HRV <span className="numeral text-ink">{int(vitals.hrv.value)} ms</span>
           {vitals.hrv.weeklyAvg !== null && `, média de 7 dias ${vitals.hrv.weeklyAvg} ms`}
           {vitals.hrv.status && `, ${HRV_STATUS[vitals.hrv.status] ?? vitals.hrv.status.toLowerCase()}`}
         </p>
-        <Sparkline points={vitals.hrv.series14d.map((p) => p.value)} color="var(--color-other)" area />
+        <Sparkline points={vitals.hrv.series14d.map((p) => p.value)} color="var(--color-ink-2)" area />
       </Metric>
-      <Metric icon={<Chip><Wind size={15} aria-hidden /></Chip>} title="VO2 máx. e carga" value={count(vitals.vo2max.value)} unit="ml/kg/min">
+      <Metric tone="green" className={`${HALF} sm:col-span-2`} icon={<Chip><Wind size={15} aria-hidden /></Chip>} title="VO2 máx. e carga" value={count(vitals.vo2max.value)} unit="ml/kg/min">
         {marker !== null && (
           <div className="relative h-4" aria-hidden>
             <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full opacity-85" style={{ background: 'var(--gradient-zones)' }} />
-            <div className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-surface bg-ink" style={{ left: `${marker * 100}%` }} />
+            <div className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-bg bg-ink" style={{ left: `${marker * 100}%` }} />
           </div>
         )}
         <p className="text-sm text-ink-2">
           Carga: <span className={`font-semibold ${LOAD_TEXT[load.label] ?? 'text-ink'}`}>{LOAD_LABEL[load.label]}</span>
           {load.ratio !== null && <span className="numeral"> (razão {formatNumber(load.ratio, 2)})</span>}
         </p>
-        <p className="text-xs text-ink-3">Estimativa: carga dos últimos 7 dias comparada com a média de 28 dias.</p>
+        <p className="text-xs text-ink-2">Estimativa: carga dos últimos 7 dias comparada com a média de 28 dias.</p>
       </Metric>
     </>
   );

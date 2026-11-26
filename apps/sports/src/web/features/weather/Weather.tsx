@@ -161,7 +161,7 @@ export function TodayTile({ wide }: { wide: boolean }) {
   const q = useWeather();
   const w = q.data;
   return (
-    <Tile className={wide ? 'sm:col-span-2 lg:col-span-12' : 'sm:col-span-2 lg:col-span-5'} title="Hoje para treinar ao ar livre" aside={w?.city}>
+    <Tile tone="calm" className={wide ? 'sm:col-span-2 lg:col-span-12' : 'sm:col-span-2 lg:col-span-5'} title="Hoje para treinar ao ar livre" aside={w?.city}>
       {q.isError ? (
         <p className="text-sm text-ink-2">Previsão indisponível no momento.</p>
       ) : !w ? (
@@ -171,7 +171,7 @@ export function TodayTile({ wide }: { wide: boolean }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <LiveWeatherIcon code={w.current.code} />
             <div>
-              <div className="numeral text-[52px] leading-[0.9]">{Math.round(w.current.tempC)}°</div>
+              <div className="numeral num-tone">{Math.round(w.current.tempC)}°</div>
               <div className="text-sm text-ink-2">
                 {weatherLabel(w.current.code)}, sensação {Math.round(w.current.apparentC)} °C
               </div>
@@ -186,12 +186,12 @@ export function TodayTile({ wide }: { wide: boolean }) {
               ['UV', formatNumber(w.current.uv, 0)],
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl bg-raised p-2.5">
-                <dt className="text-xs text-ink-3">{label}</dt>
+                <dt className="text-xs text-ink-2">{label}</dt>
                 <dd className="numeral text-base">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className={`rounded-xl border px-3.5 py-2.5 text-sm ${w.window ? 'border-good/30 bg-good/10 text-good-soft' : 'border-line text-ink-2'}`}>
+          <p className={`rounded-xl border px-3.5 py-2.5 text-sm ${w.window ? 'border-good/30 bg-good-tint text-good-soft' : 'border-line text-ink-2'}`}>
             {w.window ? w.window.summary : 'Nenhuma janela boa nas próximas 24 horas.'}
           </p>
         </div>

@@ -81,7 +81,7 @@ describe('Painel layout', () => {
   beforeEach(() => vi.stubGlobal('fetch', () => new Promise(() => {})));
   afterEach(() => vi.unstubAllGlobals());
 
-  it('opens with the training analysis, above the race, weather and body cards', async () => {
+  it('opens with the race and today cards, above the training analysis', async () => {
     const root = createRootRoute({ component: () => <Outlet /> });
     const home = createRoute({ getParentRoute: () => root, path: '/', component: DashboardPage, validateSearch: validateDashboardSearch });
     const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
@@ -93,7 +93,7 @@ describe('Painel layout', () => {
     const heading = await screen.findByRole('heading', { name: 'Análise dos treinos' });
     const cardsPlaceholder = container.querySelector('.h-80')!;
     expect(cardsPlaceholder).not.toBeNull();
-    expect(heading.compareDocumentPosition(cardsPlaceholder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(heading.compareDocumentPosition(cardsPlaceholder) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 });
 

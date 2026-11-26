@@ -35,6 +35,7 @@ import { RaceCard } from '../features/race/RaceCard';
 import { RaceInvite } from '../features/race/RaceInvite';
 import { RaceForm } from '../features/races/RaceForm';
 import { TopBar } from '../features/topbar/TopBar';
+import { StepsCard } from '../features/vitals/StepsCard';
 import { Vitals } from '../features/vitals/Vitals';
 import { TodayTile, WeatherSection } from '../features/weather/Weather';
 import { PasskeySettings } from '../auth/PasskeySettings';
@@ -70,20 +71,26 @@ export function DashboardPage() {
       <TopBar overview={o} />
       {q.isError && !o && <p className="text-sm text-ink-2">{(q.error as Error).message}</p>}
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
-        <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
-        <Analysis period={search.period} sport={search.sport} />
+        {/* The hero and today first, then the five metric tiles; the analysis and the rest follow. */}
         {o ? (
           <>
             {o.race ? <RaceCard race={o.race} /> : <RaceInvite />}
             <TodayTile wide={false} />
-            <TrainingEvolution training={o.training} />
-            <BodySummaryCard body={o.body} />
+            <StepsCard steps={o.vitals.steps} />
             <Vitals vitals={o.vitals} load={o.training.load} />
           </>
         ) : (
           <>
             <Skeleton className="h-80 sm:col-span-2 lg:col-span-7" />
             <Skeleton className="h-80 sm:col-span-2 lg:col-span-5" />
+          </>
+        )}
+        <AnalysisFilters period={search.period} sport={search.sport} onPeriod={(period) => set({ period })} onSport={(sport) => set({ sport })} />
+        <Analysis period={search.period} sport={search.sport} />
+        {o && (
+          <>
+            <TrainingEvolution training={o.training} />
+            <BodySummaryCard body={o.body} />
           </>
         )}
         <WeatherSection />

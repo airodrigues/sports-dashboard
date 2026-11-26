@@ -7,7 +7,7 @@ import { filterNavigation } from '../../src/web/search';
 import { ZoneGradientDefs } from '../../src/web/features/charts';
 import { RaceEstimateGradient } from '../../src/web/features/race/RaceChart';
 import { efDot } from '../../src/web/features/evolution/TrainingEvolution';
-import type { ActivityListItem, OverviewDTO, RaceCardDTO } from '../../src/shared/api-types';
+import type { ActivityListItem, OverviewDTO, RaceCardDTO, WeatherDTO } from '../../src/shared/api-types';
 import { ActivityRows } from '../../src/web/features/activities/ActivityRows';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { BodySummaryCard } from '../../src/web/features/body/BodySummaryCard';
@@ -19,7 +19,7 @@ import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
 import { loadMarker, SleepCard, Vitals } from '../../src/web/features/vitals/Vitals';
 import { StepsCard } from '../../src/web/features/vitals/StepsCard';
-import { BADGE } from '../../src/web/features/weather/Weather';
+import { BADGE, TodayTile } from '../../src/web/features/weather/Weather';
 import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
 
 const race: RaceCardDTO = {
@@ -61,6 +61,25 @@ describe('RaceCard', () => {
       </svg>,
     );
     expect(container.querySelector('linearGradient#g')).toHaveAttribute('gradientUnits', 'userSpaceOnUse');
+  });
+
+  it('puts the ring, the name and the numbers in a hero band and keeps the chart outside it', () => {
+    const { container } = render(<RaceCard race={race} />);
+    const band = container.querySelector<HTMLElement>('.hero-band')!;
+    expect(band).not.toBeNull();
+    expect(within(band).getByRole('img', { name: 'Faltam 47 dias para a prova' })).toBeInTheDocument();
+    expect(within(band).getByRole('heading', { name: 'Meia de SP' })).toBeInTheDocument();
+    expect(within(band).getByText('1:50:00 · 5:13/km')).toBeInTheDocument();
+    expect(band.innerHTML).not.toMatch(/text-(ink|accent|good|warn|bad|calm)|text-zones/);
+    expect(band.querySelector('figure')).toBeNull();
+    expect(container.querySelector('figure')).not.toBeNull();
+  });
+
+  it('draws the hero ring in one ink, with no gradient of its own', () => {
+    const { container } = render(<RaceCard race={race} />);
+    const ring = within(container.querySelector<HTMLElement>('.hero-band')!).getByRole('img', { name: 'Faltam 47 dias para a prova' });
+    expect(ring.querySelector('linearGradient')).toBeNull();
+    expect([...ring.querySelectorAll('circle')].map((c) => c.getAttribute('stroke'))).toEqual(['currentColor', 'currentColor']);
   });
 
   it('says the race is today on race day', () => {
@@ -124,6 +143,24 @@ describe('Vitals', () => {
     steps: { today: null, avg7d: null, series7d: [] },
   };
   const load = { acute: 1582, chronicWeekly: 1175, ratio: 1.35, label: 'overload' } as OverviewDTO['training']['load'];
+
+  it('gives each metric its tone and no tertiary text', () => {
+    const { container } = render(<Vitals vitals={vitals} load={load} />);
+    for (const [title, tone] of [
+      ['Body Battery', 'amber'],
+      ['Sono', 'violet'],
+      ['FC de repouso e HRV', 'pink'],
+      ['VO2 máx. e carga', 'green'],
+    ] as const)
+      expect(screen.getByRole('heading', { name: title }).closest('.tile')).toHaveClass('tile-tone', `tone-${tone}`);
+    expect(container.innerHTML).not.toMatch(/text-ink-3/);
+  });
+
+  it('draws bars and lines inside the colored tiles in ink, not in a data color', () => {
+    const { container } = render(<Vitals vitals={{ ...vitals, restingHr: { value: 61, series14d: [{ date: '2026-11-17', value: 60 }, { date: '2026-11-18', value: 61 }] } }} load={load} />);
+    expect(container.innerHTML).not.toMatch(/color-battery|var\(--color-accent\)|var\(--color-other\)/);
+    expect(container.querySelector('polyline')).toHaveAttribute('stroke', 'var(--color-ink)');
+  });
 
   it('places the load marker on a 0–1.6 scale', () => {
     expect(loadMarker(1.35)).toBe(0.84375);
@@ -372,6 +409,34 @@ describe('efficiency chart', () => {
   it('shows a dot when there is a single week, so the chart is not blank', () => {
     expect(efDot(1)).not.toBe(false);
     expect(efDot(5)).toBe(false);
+  });
+});
+
+describe('TodayTile', () => {
+  // Synthetic reading; only the fields the tile draws.
+  const weather = {
+    city: 'Cidade Teste',
+    current: { time: '2026-11-18T18:00', code: 1, tempC: 24, apparentC: 26, humidity: 58, windKmh: 9, rainProb: 10, uv: 3, score: 80 },
+    hourly24: [],
+    daily7: [],
+    window: null,
+    badge: 'great',
+    fetchedAt: '2026-11-18T21:00:00Z',
+  } as unknown as WeatherDTO;
+
+  it('is a calm colored tile with no tertiary text', () => {
+    const client = new QueryClient();
+    client.setQueryData(['weather'], weather);
+    render(
+      <QueryClientProvider client={client}>
+        <TodayTile wide={false} />
+      </QueryClientProvider>,
+    );
+    const tile = screen.getByRole('heading', { name: 'Hoje para treinar ao ar livre' }).closest('.tile')!;
+    expect(tile).toHaveClass('tile-tone', 'tone-calm');
+    expect(screen.getByText('24°')).toHaveClass('num-tone');
+    expect(screen.getByText('Ótimo para treinar agora')).toBeInTheDocument();
+    expect(tile.innerHTML).not.toMatch(/text-ink-3/);
   });
 });
 
