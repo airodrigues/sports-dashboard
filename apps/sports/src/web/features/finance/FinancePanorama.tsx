@@ -7,7 +7,7 @@ import { formatBRL, formatBRLShort, monthLabel, niceStep, shortDayBR, shortMonth
 import { colorsFor, Dot, pct } from './shared';
 
 const KPI = 'sm:col-span-1 lg:col-span-3';
-const BIG = 'numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]';
+const BIG = 'numeral num-kpi';
 const thisMonth = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -101,10 +101,11 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
             <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.spending)} por mês`}</p>
             <p className="text-sm text-ink-3">{`cartão ${pct(p.totals.spending ? p.totals.card / p.totals.spending : 0)} · conta ${pct(p.totals.spending ? p.totals.account / p.totals.spending : 0)}`}</p>
           </Tile>
-          <Tile className={KPI} title="Sobrou" data-testid="pano-surplus">
-            <p className={`${BIG} ${p.totals.surplus < 0 ? 'text-warn-ink' : ''}`}>{formatBRL(p.totals.surplus)}</p>
-            <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.surplus)} por mês`}</p>
-            {p.savingsRate !== null && <p className="text-sm text-ink-3">{`${pct(p.savingsRate)} da receita`}</p>}
+          {/* The hero of this tab, compact and in one ink. */}
+          <Tile hero className={KPI} title="Sobrou" data-testid="pano-surplus">
+            <p className={BIG}>{formatBRL(p.totals.surplus)}</p>
+            <p className="text-sm font-medium">{`média ${formatBRL(p.averages.surplus)} por mês`}</p>
+            {p.savingsRate !== null && <p className="text-sm font-medium">{`${pct(p.savingsRate)} da receita`}</p>}
           </Tile>
           <Tile className={KPI} title="Investimentos" data-testid="pano-invested">
             <p className={BIG}>{balance === null ? '—' : formatBRL(balance, true)}</p>

@@ -468,3 +468,64 @@ describe('chart axis', () => {
     expect(formatBRLShort(20000)).toBe('R$ 20 mil');
   });
 });
+
+describe('Zonas 2 in Financeiro', () => {
+  const noTextColor = /text-(ink|accent|good|warn|bad|calm)/;
+
+  it('overview: the surplus is the one hero, compact, in one ink, and no tile is colored', () => {
+    wrap(<FinanceOverview data={FULL} />);
+    const hero = screen.getByTestId('kpi-surplus');
+    expect(hero).toHaveClass('tile-hero');
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(1);
+    expect(document.querySelectorAll('.tile-tone')).toHaveLength(0);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
+    // compact: it keeps the grid span of the other KPIs
+    expect(hero).toHaveClass('lg:col-span-3');
+    expect(screen.getByTestId('kpi-income')).toHaveClass('lg:col-span-3');
+  });
+
+  it('overview: every KPI number uses the KPI size', () => {
+    wrap(<FinanceOverview data={FULL} />);
+    expect(within(screen.getByTestId('kpi-income')).getByText(/R\$\s?5\.000,00/)).toHaveClass('num-kpi');
+    expect(within(screen.getByTestId('kpi-spending')).getByText(/^R\$\s?1\.490,00$/)).toHaveClass('num-kpi');
+    expect(within(screen.getByTestId('kpi-surplus')).getByText(/R\$\s?3\.510,00/)).toHaveClass('num-kpi');
+    expect(within(screen.getByTestId('kpi-invested')).getByText(/^R\$\s?1\.000$/)).toHaveClass('num-kpi');
+  });
+
+  it('overview: a negative surplus is told by its sign inside the hero, with no status color', () => {
+    // Synthetic month with spending above income.
+    const poor = { ...account, entries: account.entries.map((x) => (x.nature === 'income' ? { ...x, amount: 1000 } : x)) };
+    wrap(<FinanceOverview data={{ ...FULL, accountMonths: [poor] }} />);
+    const hero = screen.getByTestId('kpi-surplus');
+    expect(hero.textContent).toMatch(/[−-]\s?R\$\s?490,00/);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
+  });
+
+  it('card tab: the bill total is the one hero, in one ink, and no tile is colored', () => {
+    wrap(<FinanceView data={DTO} />);
+    const hero = screen.getByTestId('kpi-total');
+    expect(hero).toHaveClass('tile-hero');
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(1);
+    expect(document.querySelectorAll('.tile-tone')).toHaveLength(0);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
+    expect(hero).toHaveTextContent(/−6% vs fevereiro/);
+    expect(within(hero).getByText(/R\$\s?750,00/)).toHaveClass('num-kpi');
+  });
+
+  it('panorama: the surplus of the period is the one hero and no tile is colored', () => {
+    wrap(<FinancePanorama data={FULL} currentRef="2026-11" />);
+    const hero = screen.getByTestId('pano-surplus');
+    expect(hero).toHaveClass('tile-hero');
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(1);
+    expect(document.querySelectorAll('.tile-tone')).toHaveLength(0);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
+    expect(within(screen.getByTestId('pano-income')).getByText(/^R\$\s?5\.000,00$/)).toHaveClass('num-kpi');
+  });
+
+  it('account tab: no hero and no colored tile', () => {
+    wrap(<AccountView months={[account]} colorOf={() => 'var(--color-cat1)'} />);
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(0);
+    expect(document.querySelectorAll('.tile-tone')).toHaveLength(0);
+  });
+
+});

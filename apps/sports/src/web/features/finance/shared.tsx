@@ -21,8 +21,12 @@ export function Dot({ color, category }: { color: string; category?: string }) {
   return <span className="inline-block size-2.5 shrink-0 rounded-[3px]" data-cat={category} style={{ background: color }} aria-hidden />;
 }
 
-/** Spending going up is the warning direction; going down is good. Text carries the sign, color only reinforces. */
-export function SpendDelta({ value, children }: { value: number | null; children: ReactNode }) {
+/**
+ * Spending going up is the warning direction; going down is good. Text carries the sign, color only reinforces.
+ * `plain` drops the color, for a hero, where every text takes the hero ink.
+ */
+export function SpendDelta({ value, children, plain = false }: { value: number | null; children: ReactNode; plain?: boolean }) {
+  if (plain) return <span>{children}</span>;
   if (value === null) return <span className="text-ink-3">{children}</span>;
   const tone = value > 0.5 ? 'text-warn-ink' : value < -0.5 ? 'text-good-ink' : 'text-ink-2';
   return <span className={tone}>{children}</span>;

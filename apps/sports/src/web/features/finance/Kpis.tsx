@@ -17,20 +17,20 @@ export function TotalKpi({ m, s, prevRef, months }: { m: MonthSummary; s: Financ
   const differs = Math.abs(s.total - m.total) >= 0.01;
   const financed = s.financed ?? 0;
   return (
-    <Tile className={KPI} title="Total da fatura" data-testid="kpi-total">
-      <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(s.total)}</p>
-      <div className="flex flex-col gap-0.5 text-sm">
+    <Tile hero className={KPI} title="Total da fatura" data-testid="kpi-total">
+      <p className="numeral num-kpi">{formatBRL(s.total)}</p>
+      <div className="flex flex-col gap-0.5 text-sm font-medium">
         {differs && (
-          <span className="text-ink-2">
+          <span>
             {`gastos de ${formatBRL(m.total)}`}
             {financed > 0 && ` + ${formatBRL(financed)} financiados da fatura anterior`}
             {financed < 0 && ` − pagamento antecipado de ${formatBRL(-financed)}`}
           </span>
         )}
         {change !== null && prevRef && (
-          <SpendDelta value={m.total - m.previous!}>{`gastos ${sign}${Math.abs(Math.round(change * 100))}% vs ${monthName(prevRef)}`}</SpendDelta>
+          <SpendDelta plain value={m.total - m.previous!}>{`gastos ${sign}${Math.abs(Math.round(change * 100))}% vs ${monthName(prevRef)}`}</SpendDelta>
         )}
-        {m.average !== null && <span className="text-ink-3">{`média ${formatBRL(m.average)} de gastos (${months} ${months === 1 ? 'fatura' : 'faturas'} antes)`}</span>}
+        {m.average !== null && <span>{`média ${formatBRL(m.average)} de gastos (${months} ${months === 1 ? 'fatura' : 'faturas'} antes)`}</span>}
       </div>
     </Tile>
   );
@@ -75,7 +75,7 @@ export function CommitmentKpi({ s, projected12 }: { s: FinanceStatement; project
   const all = next !== null && s.otherInstallments !== null ? next + s.otherInstallments : null;
   return (
     <Tile className={KPI} title="Parcelas já contratadas">
-      <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(next ?? projected12, true)}</p>
+      <p className="numeral num-kpi">{formatBRL(next ?? projected12, true)}</p>
       <p className="text-sm text-ink-2">{next !== null ? 'na próxima fatura' : 'nos próximos 12 meses'}</p>
       {all !== null && <p className="text-sm text-ink-3">{`${formatBRL(all)} no total, em todas as próximas faturas`}</p>}
     </Tile>
@@ -96,7 +96,7 @@ export function InvestmentsKpi({ balances, invested, className = 'sm:col-span-1 
         <p className="text-sm text-ink-2">Nenhum saldo importado. Inclua linhas "investimento" no CSV.</p>
       ) : (
         <>
-          <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(total, true)}</p>
+          <p className="numeral num-kpi">{formatBRL(total, true)}</p>
           {y && (
             <p className="text-sm">
               <span className="text-good-ink">{`+${formatBRL(y.amount)}`}</span>

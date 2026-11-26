@@ -102,16 +102,17 @@ export function FinanceOverview({ data, month: shared, onMonth }: { data: Financ
       <MonthNav refs={flow.map((x) => x.ref)} current={ref} onChange={setPicked} title={`Resumo de ${monthLabel(ref)}`} subtitle={notes || undefined} />
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         <Tile className={KPI} title="Receitas" data-testid="kpi-income">
-          <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(m.income)}</p>
+          <p className="numeral num-kpi">{formatBRL(m.income)}</p>
           <p className="text-sm text-ink-3">{income.length ? income.map((x) => `${x.category.toLowerCase()} ${formatBRL(x.amount, x.amount >= 100)}`).join(' · ') : 'nenhuma receita no mês'}</p>
         </Tile>
         <Tile className={KPI} title="Gastos" data-testid="kpi-spending">
-          <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(m.spending)}</p>
+          <p className="numeral num-kpi">{formatBRL(m.spending)}</p>
           <p className="text-sm text-ink-3">{`cartão ${formatBRL(m.cardBill)} · conta ${formatBRL(m.accountSpending)}`}</p>
         </Tile>
-        <Tile className={KPI} title="Sobrou" data-testid="kpi-surplus">
-          <p className={`numeral text-[34px] leading-none font-extrabold tracking-[-0.02em] ${m.surplus !== null && m.surplus < 0 ? 'text-warn-ink' : ''}`}>{m.surplus === null ? '—' : formatBRL(m.surplus)}</p>
-          <p className="text-sm text-ink-3">
+        {/* The hero of this tab, compact: same size as the other KPIs, one ink. A negative surplus is told by its sign. */}
+        <Tile hero className={KPI} title="Sobrou" data-testid="kpi-surplus">
+          <p className="numeral num-kpi">{m.surplus === null ? '—' : formatBRL(m.surplus)}</p>
+          <p className="text-sm font-medium">
             {m.missing === 'account' ? 'falta o extrato da conta deste mês' : m.missing === 'card' ? 'falta a fatura do cartão deste mês' : m.savingsRate === null ? 'sem receita no mês' : `${pct(m.savingsRate)} da receita`}
           </p>
         </Tile>
