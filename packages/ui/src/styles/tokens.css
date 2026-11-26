@@ -1,7 +1,8 @@
 /*
- * Hub design tokens — "Zonas": plum graphite surfaces, color drawn from heart-rate zones.
- * Zone and series colors were validated (dataviz validator) and stay as data colors;
- * --gradient-zones is decoration only and never the sole carrier of meaning.
+ * Hub design tokens — "Zonas 2": plum graphite surfaces, color drawn from heart-rate zones.
+ * Zone and series colors were validated (dataviz validator) on the dark theme and stay as data colors;
+ * the zone gradient is decoration only and never the sole carrier of meaning.
+ * Status has three tokens each: the mark (dots, bars), the ink (text) and the tint (background behind the ink).
  */
 @theme {
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
@@ -9,12 +10,19 @@
   --color-bg: #18131f;
   --color-surface: #221c2c;
   --color-raised: #2a2336;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-line: #ffffff14;
+  --color-line-strong: #ffffff24;
+  --color-track: #ffffff12;
   --color-ink: #fbf8ff;
   --color-ink-2: #c2b8cf;
-  --color-ink-3: #8a7f99;
+  --color-ink-3: #978ca6;
+  /* Primary button: hover fill and the text on it */
+  --color-ink-hover: #ffffff;
+  --color-on-ink: var(--color-bg);
   --color-accent: #ff6a8d;
+  --color-accent-tint: #ff6a8d1f;
+  --color-on-accent: #18131f;
+  --color-focus: #4c8df6;
 
   /* Heart-rate zones (spec: Z1 gray, Z2 blue, Z3 green, Z4 orange, Z5 red) */
   --color-z1: #8e8e9a;
@@ -22,23 +30,39 @@
   --color-z3: #2ead6b;
   --color-z4: #cc7a2b;
   --color-z5: #e0457b;
+  /* Third stop of the zone gradient (decoration only) and the ink drawn on the gradient */
+  --color-zone-amber: #e6a23c;
+  --color-on-zones: #18131f;
 
   /* Series: sport groups */
   --color-run: #4c8df6;
   --color-ride: #b8802b;
   --color-other: #8f6ff0;
 
-  /* Status (load, outdoor badge) — always shipped with an icon + label */
+  /* Status marks (dots, bars) — always shipped with an icon + label; never used as text */
   --color-good: #2ead6b;
   --color-warn: #d9a23a;
   --color-bad: #e5484d;
   --color-calm: #6f9ff5;
 
-  /* Theme-aware text for gains/losses and messages, and the empty track of rings and bars */
+  /* Status inks (text) and tints (the background behind an ink) */
   --color-good-ink: #5fd393;
+  --color-warn-ink: #d9a23a;
   --color-bad-ink: #fb7185;
+  --color-calm-ink: #6f9ff5;
   --color-good-soft: #a7f3d0;
-  --color-track: rgb(255 255 255 / 0.07);
+  --color-good-tint: #2ead6b1f;
+  --color-warn-tint: #d9a23a1f;
+  --color-bad-tint: #e5484d1f;
+  --color-calm-tint: #6f9ff51f;
+
+  /* Sleep stages and the Body Battery bar */
+  --color-sleep-deep: #3b5bdb;
+  --color-sleep-light: var(--color-calm);
+  --color-sleep-rem: var(--color-other);
+  --color-sleep-awake: var(--color-z1);
+  --color-battery-from: #f59e0b;
+  --color-battery-to: #fbbf24;
 
   /* Spending categories (Financeiro): reference categorical palette, dark steps, validated on --color-surface
      (lightness band, CVD ΔE ≥ 8 adjacent, normal-vision ≥ 15, contrast ≥ 3:1), all 8 slots. cat-other is the neutral. */
@@ -52,33 +76,44 @@
   --color-cat8: #e66767;
   --color-cat-other: #8e8e9a;
 
-  --radius-tile: 20px;
+  --radius-dot: 4px;
+  --radius-chip: 8px;
   --radius-control: 12px;
+  --radius-tile: 20px;
+  --radius-pill: 999px;
+
+  /* What floats over the page (tooltip, sheet) and the glow under the login card. Tiles carry no shadow. */
+  --shadow-overlay: 0 18px 40px -12px #000000a6;
+  --shadow-glow: 0 30px 80px -30px #e0457b73;
 }
 
-:root {
-  color-scheme: dark;
-  --gradient-zones: linear-gradient(90deg, #4c8df6, #2ead6b 35%, #e6a23c 68%, #e0457b);
-  --gradient-brand: linear-gradient(135deg, #7c3aed, #2563eb);
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* "Gelo": the light theme. Soft cool grays instead of pure white. */
+/* "Gelo": the light theme. Soft cool grays, one step darker than v1 so it is easier on the eyes. */
 [data-theme='light'] {
   color-scheme: light;
-  --color-bg: #e3e8ed;
-  --color-surface: #f3f5f7;
-  --color-raised: #eaeef2;
-  --color-line: rgb(24 32 43 / 0.09);
-  --color-line-strong: rgb(24 32 43 / 0.17);
+  --color-bg: #d2d8df;
+  --color-surface: #e4e8ec;
+  --color-raised: #dbe0e6;
+  --color-line: #18202b17;
+  --color-line-strong: #18202b2b;
+  --color-track: #18202b14;
   --color-ink: #18202b;
   --color-ink-2: #475262;
-  --color-ink-3: #5f6a79;
-  --color-accent: #c92f63;
-  --color-good-ink: #15784a;
-  --color-bad-ink: #bf2d4b;
-  --color-good-soft: #116a40;
-  --color-track: rgb(24 32 43 / 0.08);
+  --color-ink-3: #4f5a69;
+  --color-ink-hover: #2b3645;
+  --color-accent: #a31c4e;
+  --color-accent-tint: #a31c4e14;
+  --color-on-accent: #ffffff;
+  --color-focus: #1f5fd0;
+  --color-good-ink: #0d5c36;
+  --color-warn-ink: #6b4600;
+  --color-bad-ink: #9a1c35;
+  --color-calm-ink: #1d49a8;
+  --color-good-soft: #0d5c36;
+  --color-warn-tint: #d9a23a29;
+  --color-bad-tint: #e5484d17;
+  --color-calm-tint: #6f9ff524;
+  --color-battery-from: #a86000;
+  --color-battery-to: #b96d00;
   --color-cat1: #2a78d6;
   --color-cat2: #eb6834;
   --color-cat3: #1baf7a;
@@ -87,6 +122,19 @@
   --color-cat6: #008300;
   --color-cat7: #6250d6;
   --color-cat8: #e34948;
+  --shadow-overlay: 0 18px 40px -14px #18202b3d;
+}
+
+:root {
+  color-scheme: dark;
+  /* The one zone gradient: every ring, bar, band and mark reads these stops. */
+  --zone-stops: var(--color-z2), var(--color-z3) 35%, var(--color-zone-amber) 68%, var(--color-z5);
+  --gradient-zones: linear-gradient(90deg, var(--zone-stops));
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-enter: 0.7s;
+  --dur-fill: 1.2s;
+  --dur-draw: 1.4s;
+  --stagger: 60ms;
 }
 
 html,
@@ -103,16 +151,16 @@ body {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background:
-    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.16), transparent 60%),
-    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.18), transparent 60%),
+    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.3), transparent 60%),
+    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.32), transparent 60%),
     var(--color-bg);
   background-attachment: fixed;
 }
 
 [data-theme='light'] body {
   background:
-    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.08), transparent 60%),
-    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.1), transparent 60%),
+    radial-gradient(1100px 600px at 105% -5%, rgb(224 69 123 / 0.18), transparent 60%),
+    radial-gradient(900px 700px at -10% 20%, rgb(76 141 246 / 0.2), transparent 60%),
     var(--color-bg);
   background-attachment: fixed;
 }
@@ -125,6 +173,43 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Big numbers and the page title: phone size first, desktop below. */
+.num-hero {
+  font-size: 52px;
+  line-height: 0.85;
+}
+.num-tone {
+  font-size: 44px;
+  line-height: 0.9;
+}
+.num-kpi {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.page-title {
+  font-size: 40px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+@media (width >= 64rem) {
+  .num-hero {
+    font-size: 72px;
+  }
+  .num-tone {
+    font-size: 60px;
+  }
+  .num-kpi {
+    font-size: 44px;
+  }
+  .page-title {
+    font-size: 64px;
+  }
+}
+
+/* Three kinds of tile: neutral (this rule alone), colored (.tile-tone + .tone-*) and hero (.tile-hero). */
 .tile {
   position: relative;
   overflow: hidden;
@@ -133,15 +218,42 @@ body {
   border-radius: var(--radius-tile);
 }
 
-/* Signature: a thin heart-rate-zone line across the top of every tile. */
-.tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: var(--gradient-zones);
-  opacity: 0.85;
-  pointer-events: none;
+/* Colored tile: a wash of the metric's color over the surface. The color is decoration; title and icon name the metric. */
+.tile-tone {
+  --tone-mix: 18%;
+  background: color-mix(in srgb, var(--tone) var(--tone-mix), var(--color-surface));
+  border-color: color-mix(in srgb, var(--tone) 36%, transparent);
+}
+.tone-blue {
+  --tone: var(--color-z2);
+}
+.tone-green {
+  --tone: var(--color-z3);
+}
+/* Amber is lighter on the dark theme so status text keeps 4.5:1 on it. */
+.tone-amber {
+  --tone: var(--color-battery-from);
+  --tone-mix: 15%;
+}
+.tone-violet {
+  --tone: var(--color-other);
+}
+.tone-pink {
+  --tone: var(--color-accent);
+}
+.tone-calm {
+  --tone: var(--color-calm);
+}
+[data-theme='light'] .tone-amber {
+  --tone-mix: 18%;
+}
+
+/* Hero: the zone gradient with one dark ink. At most one per screen. */
+.tile-hero,
+.hero-band {
+  background: linear-gradient(120deg, var(--zone-stops));
+  color: var(--color-on-zones);
+  border: 0;
 }
 
 .text-zones {
@@ -152,7 +264,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-z2);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -229,7 +341,7 @@ body {
 
 /* Entry animations: only on a page's first load ([data-animate='on'] on an ancestor). */
 [data-animate='on'] .anim-rise {
-  animation: rise 0.7s var(--ease-out) both;
+  animation: rise var(--dur-enter) var(--ease-out) both;
 }
 [data-animate='on'] .anim-grow-y {
   transform-box: fill-box;
@@ -238,11 +350,11 @@ body {
 }
 [data-animate='on'] .anim-grow-x {
   transform-origin: left;
-  animation: grow-x 1.2s 0.4s var(--ease-out) both;
+  animation: grow-x var(--dur-fill) 0.4s var(--ease-out) both;
 }
 [data-animate='on'] .anim-draw {
   stroke-dasharray: 1;
-  animation: draw 1.4s 0.4s ease-out both;
+  animation: draw var(--dur-draw) 0.4s ease-out both;
 }
 [data-animate='on'] .anim-ring {
   animation: ring-fill 1.6s 0.3s var(--ease-out) both;
@@ -251,7 +363,7 @@ body {
 /* Cards of a page grid enter one after another (60 ms apart, capped at 600 ms). */
 [data-animate='on'] .stagger > *,
 [data-animate='on'].stagger > * {
-  animation: rise 0.7s var(--ease-out) both;
+  animation: rise var(--dur-enter) var(--ease-out) both;
 }
 .stagger > :nth-child(2) {
   animation-delay: 60ms;

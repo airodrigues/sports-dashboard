@@ -83,8 +83,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="mx-auto min-h-dvh max-w-[1480px] lg:grid lg:grid-cols-[228px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-7 border-r border-line bg-bg/60 px-4 py-6 backdrop-blur lg:flex">
         <div className="flex items-center gap-2.5 text-lg font-extrabold">
-          <span className="grid size-[34px] place-items-center rounded-[10px]" style={{ background: 'var(--gradient-brand)' }} aria-hidden>
-            <HeartPulse size={18} color="#fff" />
+          <span
+            data-brand-mark
+            className="grid size-[34px] place-items-center rounded-[var(--radius-chip)] text-on-zones"
+            style={{ background: 'linear-gradient(135deg, var(--zone-stops))' }}
+            aria-hidden
+          >
+            <HeartPulse size={18} />
           </span>
           Sports
           <ThemeToggle className="ml-auto" />
