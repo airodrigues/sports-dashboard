@@ -4,7 +4,7 @@ import type { AccountMonth, FinanceStatement } from './types';
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const HISTORY = 6;
 /** Transfers into or out of investments: category "Investimentos" (any case, singular or plural). */
-const isInvestment = (c: string | null) => /^investimentos?$/i.test((c ?? '').trim());
+export const isInvestmentCategory = (c: string | null) => /^investimentos?$/i.test((c ?? '').trim());
 const catOf = (c: string | null) => c || 'Outros';
 
 export type CashflowMonth = {
@@ -44,7 +44,7 @@ export function cashflow(statements: FinanceStatement[], months: AccountMonth[])
     const spending = r2(cardBill + accountSpending);
     const missing = !s ? 'card' : !m ? 'account' : null;
     const surplus = missing ? null : r2(income - spending);
-    const invested = r2(-entries.filter((e) => e.nature === 'transfer' && isInvestment(e.category)).reduce((t, e) => t + e.amount, 0));
+    const invested = r2(-entries.filter((e) => e.nature === 'transfer' && isInvestmentCategory(e.category)).reduce((t, e) => t + e.amount, 0));
     const savingsRate = surplus !== null && income > 0 ? Math.round((surplus / income) * 1000) / 1000 : null;
     return { ref, income, cardBill, accountSpending, spending, surplus, savingsRate, invested, missing };
   });

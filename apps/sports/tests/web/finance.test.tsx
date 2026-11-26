@@ -9,7 +9,7 @@ import { AccountView } from '../../src/web/features/finance/AccountView';
 import { FinanceOverview } from '../../src/web/features/finance/FinanceOverview';
 import { FinancePanorama } from '../../src/web/features/finance/FinancePanorama';
 import { formatBRLShort, niceStep } from '../../src/web/lib/ui-format';
-import { FinancePage } from '../../src/web/routes/pages';
+import { FinancePage, SettingsPage } from '../../src/web/routes/pages';
 
 /** Synthetic data only. */
 const CSV = [
@@ -230,6 +230,89 @@ const account = { ref: '2026-03', entries: [
   { date: '2026-03-23', kind: 'PIX ENVIADO', description: 'BARBEIRO', merchant: 'Barbeiro', category: 'Serviços', nature: 'expense' as const, amount: -40 },
 ] };
 const FULL: FinanceDTO = { ...DTO, accountMonths: [account], limitTotal: 20000 };
+
+describe('Financeiro visibility', () => {
+  const data: FinanceDTO = {
+    ...FULL,
+    accountMonths: [{ ...account, entries: [
+      ...account.entries,
+      { date: '2026-03-24', kind: 'CRÉDITO', description: 'Rendimento X', merchant: null, category: 'Rendimentos', nature: 'income', amount: 50 },
+      { date: '2026-03-25', kind: 'RESGATE', description: 'Resgate X', merchant: null, category: 'investimento', nature: 'transfer', amount: 400 },
+    ] }],
+  };
+
+  function mockFinanceAndSettings() {
+    const saved = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+    });
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url === '/api/settings') return ok({ cityName: 'Cidade Exemplo' });
+      if (url === '/api/overview') return ok({ sync: { streams: [] } });
+      if (url === '/api/auth/passkeys') return ok([]);
+      return ok(data);
+    }));
+  }
+
+  it('starts hidden in the overview, account and panorama, while showing spending', async () => {
+    mockFinanceAndSettings();
+    wrap(<FinancePage />);
+    expect(await screen.findByTestId('kpi-spending')).toHaveTextContent(/1\.490,00/);
+    for (const id of ['kpi-income', 'kpi-surplus', 'kpi-invested']) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Gastos por mês/ })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Receitas e gastos por mês/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Conta' }));
+    const table = screen.getByRole('table');
+    for (const label of ['Salário X', 'Rendimento X', 'Aplicação', 'Resgate X']) expect(within(table).queryByText(label)).not.toBeInTheDocument();
+    expect(within(table).getByText('Ajuda moradia')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Receitas do mês' })).not.toBeInTheDocument();
+    expect(screen.getByText(/3 movimentos · entradas exibidas/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Panorama' }));
+    expect(screen.getByTestId('pano-spending')).toBeInTheDocument();
+    for (const id of ['pano-income', 'pano-surplus', 'pano-invested']) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sobra mês a mês' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Maior sobra')).not.toBeInTheDocument();
+  });
+
+  it('saves the checkboxes independently and reopens with the saved choice', async () => {
+    mockFinanceAndSettings();
+    const settings = wrap(<SettingsPage />);
+    const hideIncome = await screen.findByRole('checkbox', { name: 'Esconder receitas' });
+    const hideInvestments = screen.getByRole('checkbox', { name: 'Esconder investimentos' });
+    expect(hideIncome).toBeChecked();
+    expect(hideInvestments).toBeChecked();
+    fireEvent.click(hideIncome);
+    settings.unmount();
+
+    const finance = wrap(<FinancePage />);
+    expect(await screen.findByTestId('kpi-income')).toHaveTextContent(/5\.000,00/);
+    expect(screen.getByTestId('kpi-income')).not.toHaveTextContent(/5\.050,00|rendimentos/i);
+    expect(screen.queryByTestId('kpi-invested')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Conta' }));
+    expect(within(screen.getByRole('table')).getByText('Salário X')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByText('Rendimento X')).not.toBeInTheDocument();
+    finance.unmount();
+
+    const reopened = wrap(<SettingsPage />);
+    const savedIncome = await screen.findByRole('checkbox', { name: 'Esconder receitas' });
+    const savedInvestments = screen.getByRole('checkbox', { name: 'Esconder investimentos' });
+    expect(savedIncome).not.toBeChecked();
+    expect(savedInvestments).toBeChecked();
+    fireEvent.click(savedIncome);
+    fireEvent.click(savedInvestments);
+    reopened.unmount();
+
+    wrap(<FinancePage />);
+    expect(await screen.findByTestId('kpi-invested')).toBeInTheDocument();
+    expect(screen.queryByTestId('kpi-income')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Conta' }));
+    expect(within(screen.getByRole('table')).getByText('Resgate X')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByText('Salário X')).not.toBeInTheDocument();
+  });
+});
 
 describe('FinanceOverview', () => {
   it('nets the month: income, card bill plus account spending, surplus and savings rate', () => {
@@ -542,5 +625,34 @@ describe('KPI numbers fit their tile', () => {
     card.unmount();
     wrap(<FinancePanorama data={FULL} currentRef="2026-11" />);
     for (const id of ['pano-income', 'pano-spending', 'pano-surplus', 'pano-invested']) expect(screen.getByTestId(id)).toHaveClass('@container');
+  });
+});
+
+describe('Zonas 2 with income hidden', () => {
+  const noTextColor = /text-(ink|accent|good|warn|bad|calm)/;
+
+  it('overview: spending takes the hero when income and surplus are hidden', () => {
+    wrap(<FinanceOverview data={FULL} hideIncome hideInvestments />);
+    expect(screen.queryByTestId('kpi-surplus')).toBeNull();
+    const hero = screen.getByTestId('kpi-spending');
+    expect(hero).toHaveClass('tile-hero', '@container');
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(1);
+    expect(document.querySelectorAll('.tile-tone')).toHaveLength(0);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
+  });
+
+  it('overview: spending is a plain tile while the surplus is on screen', () => {
+    wrap(<FinanceOverview data={FULL} />);
+    expect(screen.getByTestId('kpi-spending')).not.toHaveClass('tile-hero');
+    expect(screen.getByTestId('kpi-surplus')).toHaveClass('tile-hero');
+  });
+
+  it('panorama: spending takes the hero when income and surplus are hidden', () => {
+    wrap(<FinancePanorama data={FULL} currentRef="2026-11" hideIncome hideInvestments />);
+    expect(screen.queryByTestId('pano-surplus')).toBeNull();
+    const hero = screen.getByTestId('pano-spending');
+    expect(hero).toHaveClass('tile-hero', '@container');
+    expect(document.querySelectorAll('.tile-hero')).toHaveLength(1);
+    expect(hero.innerHTML).not.toMatch(noTextColor);
   });
 });
