@@ -7,7 +7,7 @@ export function KeyBanner({ authError, keyExpiresOn, today }: { authError: boole
     : keyExpiryWarning(keyExpiresOn, today);
   if (!message) return null;
   return (
-    <div role="alert" className="flex items-center gap-3 rounded-[var(--radius-control)] border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-ink">
+    <div role="alert" className="flex items-center gap-3 rounded-[var(--radius-control)] border border-warn/40 bg-warn-tint px-4 py-3 text-sm text-ink">
       <KeyRound size={16} className="shrink-0 text-warn-ink" aria-hidden />
       <span>
         {message} <a href="/config" className="underline underline-offset-2">Ver configurações</a>

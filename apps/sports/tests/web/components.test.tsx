@@ -18,6 +18,7 @@ import { ringFraction } from '../../src/web/features/race/RaceRing';
 import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
 import { loadMarker, SleepCard, Vitals } from '../../src/web/features/vitals/Vitals';
+import { BADGE } from '../../src/web/features/weather/Weather';
 import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
 
 const race: RaceCardDTO = {
@@ -273,6 +274,8 @@ describe('TopBar', () => {
     );
     expect(screen.getByText('quarta-feira, 18 de novembro')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toHaveTextContent('Sincronizar');
+    expect(screen.getByRole('button', { name: 'Sincronizar agora' })).toHaveClass('bg-ink', 'min-h-10');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('page-title');
     // The period and sport filters live with the analysis they filter, not in the header.
     expect(screen.queryByRole('radiogroup', { name: 'Período' })).not.toBeInTheDocument();
   });
@@ -317,6 +320,16 @@ describe('efficiency chart', () => {
   });
 });
 
+describe('weather badge', () => {
+  it('names each outdoor verdict and gives it a status tone', () => {
+    expect(BADGE).toEqual({
+      great: { label: 'Ótimo para treinar', tone: 'good' },
+      good: { label: 'Bom para treinar', tone: 'warn' },
+      poor: { label: 'Ruim para treinar', tone: 'bad' },
+    });
+  });
+});
+
 describe('KeyBanner', () => {
   it('shows expiry banner when key expires in 10 days', () => {
     render(<KeyBanner authError={false} keyExpiresOn="2026-11-28" today="2026-11-18" />);
@@ -325,6 +338,10 @@ describe('KeyBanner', () => {
   it('shows rejected-key banner on auth error', () => {
     render(<KeyBanner authError keyExpiresOn={null} today="2026-11-18" />);
     expect(screen.getByRole('alert')).toHaveTextContent('A Garmin recusou a chave');
+  });
+  it('paints the banner with the warning tint token', () => {
+    render(<KeyBanner authError keyExpiresOn={null} today="2026-11-18" />);
+    expect(screen.getByRole('alert')).toHaveClass('bg-warn-tint');
   });
   it('renders nothing when all is fine', () => {
     const { container } = render(<KeyBanner authError={false} keyExpiresOn="2027-11-28" today="2026-11-18" />);

@@ -1,4 +1,4 @@
-import { Skeleton, Tile } from '@hub/ui';
+import { Badge, type BadgeTone, Skeleton, Tile } from '@hub/ui';
 import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun } from 'lucide-react';
 import type { HeatInsight, WeatherDTO } from '../../../shared/api-types';
 import { useAnalysis, useWeather } from '../../api';
@@ -24,10 +24,10 @@ export function WeatherIcon({ code, size = 18 }: { code: number; size?: number }
   return <Icon size={size} aria-label={weatherLabel(code)} />;
 }
 
-export const BADGE: Record<WeatherDTO['badge'], { label: string; cls: string }> = {
-  great: { label: 'Ótimo para treinar', cls: 'text-good-ink border-good/40 bg-good/10' },
-  good: { label: 'Bom para treinar', cls: 'text-warn-ink border-warn/40 bg-warn/10' },
-  poor: { label: 'Ruim para treinar', cls: 'text-bad-ink border-bad/40 bg-bad/10' },
+export const BADGE: Record<WeatherDTO['badge'], { label: string; tone: BadgeTone }> = {
+  great: { label: 'Ótimo para treinar', tone: 'good' },
+  good: { label: 'Bom para treinar', tone: 'warn' },
+  poor: { label: 'Ruim para treinar', tone: 'bad' },
 };
 
 const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' });
@@ -176,7 +176,7 @@ export function TodayTile({ wide }: { wide: boolean }) {
                 {weatherLabel(w.current.code)}, sensação {Math.round(w.current.apparentC)} °C
               </div>
             </div>
-            <span className={`ml-auto rounded-full border px-3 py-1 text-xs font-semibold ${BADGE[w.badge].cls}`}>{BADGE[w.badge].label} agora</span>
+            <Badge tone={BADGE[w.badge].tone} className="ml-auto px-3 py-1 font-semibold">{BADGE[w.badge].label} agora</Badge>
           </div>
           <dl className="grid grid-cols-4 gap-2 text-sm">
             {[

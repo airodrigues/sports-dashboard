@@ -113,7 +113,7 @@ export function BodyPage() {
     <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto min-w-0">
-          <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.03em] sm:text-[44px]">Composição corporal</h1>
+          <h1 className="page-title">Composição corporal</h1>
           <p className="mt-2 text-sm text-ink-2">
             {last ? `Última medição em ${shortDay(last.measuredAt)} às ${last.measuredAt.slice(11, 16)} · ${rows.length} medições desde ${shortDay(rows[0]!.measuredAt)}` : 'Nenhuma medição ainda.'}
           </p>
@@ -207,7 +207,7 @@ export function FinancePage() {
     <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto min-w-0">
-          <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.03em] sm:text-[44px]">Financeiro</h1>
+          <h1 className="page-title">Financeiro</h1>
           <p className="mt-2 text-sm text-ink-2">
             {finance.data && !empty
               ? `${refs.length} ${refs.length === 1 ? 'fatura' : 'faturas'} do cartão e ${accountRefs.length} ${accountRefs.length === 1 ? 'mês' : 'meses'} da conta, importados do CSV mensal`

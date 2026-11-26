@@ -1,4 +1,4 @@
-import { Segmented } from '@hub/ui';
+import { Button, Segmented } from '@hub/ui';
 import { Moon, Snowflake } from 'lucide-react';
 import { type Theme, useTheme } from '../../lib/theme';
 
@@ -29,14 +29,15 @@ export function ThemeToggle({ className = '', variant = 'icon' }: { className?: 
     );
   }
   return (
-    <button
+    <Button
+      icon
       type="button"
       onClick={() => setTheme(next)}
       aria-label={label}
       title={next === 'light' ? 'Tema claro (Gelo)' : 'Tema escuro'}
-      className={`inline-grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] border border-line bg-surface text-ink-2 hover:bg-raised hover:text-ink ${className}`}
+      className={`border-line bg-surface text-ink-2 hover:text-ink ${className}`}
     >
       <Icon size={16} aria-hidden />
-    </button>
+    </Button>
   );
 }

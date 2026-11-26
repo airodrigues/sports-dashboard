@@ -10,8 +10,8 @@ const NAV = [
   { to: '/composicao', label: 'Composição', Icon: Scale },
   { to: '/provas', label: 'Provas', Icon: Flag },
   { to: '/financeiro', label: 'Financeiro', Icon: Wallet },
-  { to: '/config', label: 'Configurações', Icon: Settings },
-] as const;
+  { to: '/config', label: 'Configurações', short: 'Ajustes', Icon: Settings },
+] as const satisfies readonly { to: string; label: string; short?: string; Icon: typeof Settings }[];
 
 const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 
@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               {...linkProps}
-              className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-control)] px-3 text-sm text-ink-2 hover:text-ink [&.active]:bg-accent/15 [&.active]:font-semibold [&.active]:text-ink [&.active]:shadow-[inset_3px_0_0_var(--color-accent)]"
+              className="flex min-h-11 items-center gap-2.5 rounded-[var(--radius-control)] px-3 text-sm text-ink-2 [&:not(.active)]:hover:text-ink [&.active]:bg-ink [&.active]:font-semibold [&.active]:text-on-ink"
             >
               <Icon size={17} aria-hidden />
               {label}
@@ -118,15 +118,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Seções"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
-        {NAV.map(({ to, label, Icon }) => (
+        {NAV.map((item) => (
           <Link
-            key={to}
-            to={to}
+            key={item.to}
+            to={item.to}
             {...linkProps}
             className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] text-ink-3 [&.active]:text-ink [&.active_svg]:text-accent"
           >
-            <Icon size={20} aria-hidden />
-            {label}
+            <item.Icon size={20} aria-hidden />
+            {/* Six items share a phone's width: the longest label gets a short form here only. */}
+            {'short' in item ? item.short : item.label}
           </Link>
         ))}
         <ThemeToggle variant="bar" />

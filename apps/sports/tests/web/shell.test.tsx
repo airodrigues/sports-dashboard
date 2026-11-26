@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncStatusDTO } from '../../src/shared/api-types';
 import { AppShell, SyncPill } from '../../src/web/shell/AppShell';
@@ -17,7 +17,7 @@ describe('AppShell', () => {
     const root = createRootRoute({ component: () => <AppShell><Outlet /></AppShell> });
     const home = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>home</p> });
     const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
-    render(
+    const { container } = render(
       <QueryClientProvider client={new QueryClient()}>
         <RouterProvider router={router} />
       </QueryClientProvider>,
@@ -26,7 +26,55 @@ describe('AppShell', () => {
     for (const name of ['Painel', 'Composição', 'Provas', 'Configurações']) expect(screen.getAllByRole('link', { name })[0]).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Painel' })[0]).toHaveClass('active');
     // Every screen: in the sidebar (wide screens) and in the bottom bar (phones).
-    expect(screen.getAllByRole('button', { name: /Mudar para o tema/ })).toHaveLength(2);  });
+    expect(screen.getAllByRole('button', { name: /Mudar para o tema/ })).toHaveLength(2);
+    expect(container.querySelector('[data-brand-mark]')).not.toBeNull();
+  });
+
+  it('marks the current section with a solid block in the sidebar, with no side bar and no pink wash', async () => {
+    const root = createRootRoute({ component: () => <AppShell><Outlet /></AppShell> });
+    const home = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>home</p> });
+    const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('home');
+    const [sidebar] = screen.getAllByRole('navigation', { name: 'Seções' });
+    const current = within(sidebar!).getByRole('link', { name: 'Painel' });
+    expect(current.className).toContain('[&.active]:bg-ink');
+    expect(current.className).toContain('[&.active]:text-on-ink');
+    expect(container.innerHTML).not.toMatch(/inset_3px|bg-accent\/15/);
+  });
+
+  it('shortens the settings label on the phone bar only', async () => {
+    const root = createRootRoute({ component: () => <AppShell><Outlet /></AppShell> });
+    const home = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>home</p> });
+    const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('home');
+    const [sidebar, bottom] = screen.getAllByRole('navigation', { name: 'Seções' });
+    expect(within(bottom!).getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/config');
+    expect(within(sidebar!).getByRole('link', { name: 'Configurações' })).toHaveAttribute('href', '/config');
+    expect(screen.getAllByRole('link', { name: 'Configurações' })).toHaveLength(1);
+  });
+
+  it('draws the theme switch of the sidebar as a 40 px icon button', async () => {
+    const root = createRootRoute({ component: () => <AppShell><Outlet /></AppShell> });
+    const home = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>home</p> });
+    const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ['/'] }) });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('home');
+    expect(screen.getAllByRole('button', { name: /Mudar para o tema/ })[0]).toHaveClass('size-10');
+  });
 });
 
 describe('Painel layout', () => {

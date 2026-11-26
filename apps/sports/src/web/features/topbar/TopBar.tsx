@@ -1,3 +1,4 @@
+import { Badge, Button } from '@hub/ui';
 import { RefreshCw } from 'lucide-react';
 import type { OverviewDTO } from '../../../shared/api-types';
 import { useSyncNow, useWeather } from '../../api';
@@ -17,15 +18,10 @@ function syncLine(sync: OverviewDTO['sync']): string {
 function SyncButton() {
   const run = useSyncNow();
   return (
-    <button
-      onClick={() => run.mutate({})}
-      disabled={run.isPending}
-      aria-label="Sincronizar agora"
-      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-raised disabled:opacity-60 md:px-3.5"
-    >
+    <Button variant="primary" size="sm" onClick={() => run.mutate({})} disabled={run.isPending} aria-label="Sincronizar agora" className="shrink-0">
       <RefreshCw size={15} className={run.isPending ? 'animate-spin' : ''} aria-hidden />
       <span className="hidden md:inline">Sincronizar</span>
-    </button>
+    </Button>
   );
 }
 
@@ -39,7 +35,7 @@ export function TopBar({ overview }: TopBarProps) {
     <header className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="order-0 mr-auto min-w-0">
-          <h1 className="text-[40px] leading-none font-extrabold tracking-[-0.03em] lg:text-[44px]">{greeting(hourNow())}</h1>
+          <h1 className="page-title">{greeting(hourNow())}</h1>
           <p className="mt-2 text-sm text-ink-2">{longDate.format(new Date())}</p>
           {/* Below lg the sidebar (and its Garmin status) is hidden: repeat the status here. */}
           {overview && <p className="mt-0.5 text-xs text-ink-3 lg:hidden">{syncLine(overview.sync)}</p>}
@@ -54,7 +50,7 @@ export function TopBar({ overview }: TopBarProps) {
               <div className="numeral text-xl">
                 {Math.round(w.current.tempC)} °C <span className="text-sm font-normal text-ink-2">sensação {Math.round(w.current.apparentC)} °C</span>
               </div>
-              <span className={`inline-block rounded-full border px-2 py-0.5 text-xs ${BADGE[w.badge].cls}`}>{BADGE[w.badge].label}</span>
+              <Badge tone={BADGE[w.badge].tone}>{BADGE[w.badge].label}</Badge>
             </div>
           </div>
         )}
