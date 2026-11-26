@@ -99,7 +99,7 @@ export function InvestmentsKpi({ balances, invested, className = 'sm:col-span-1 
           <p className="numeral text-[34px] leading-none font-extrabold tracking-[-0.02em]">{formatBRL(total, true)}</p>
           {y && (
             <p className="text-sm">
-              <span className="text-good">{`+${formatBRL(y.amount)}`}</span>
+              <span className="text-good-ink">{`+${formatBRL(y.amount)}`}</span>
               <span className="text-ink-3">{` ${base > 0 ? `(${(Math.round((y.amount / base) * 1000) / 10).toLocaleString('pt-BR')}%) ` : ''}desde ${y.startDate ? shortDayBR(y.startDate) : '—'}`}</span>
             </p>
           )}

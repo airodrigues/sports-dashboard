@@ -176,7 +176,7 @@ export function FinanceImport({ existingRefs, existingAccountRefs = [], onDone }
                     <span className="font-semibold text-ink">{shortMonth(s.ref)}</span>
                     <span>
                       · {formatBRL(s.total)} · {plural(count, 'lançamento', 'lançamentos')} ·{' '}
-                      {check.ok ? <span className="text-good">confere com o total</span> : <span className="text-warn">não confere: soma {formatBRL(check.computed)}</span>}
+                      {check.ok ? <span className="text-good-ink">confere com o total</span> : <span className="text-warn-ink">não confere: soma {formatBRL(check.computed)}</span>}
                       {existingRefs.includes(s.ref) && ' · substitui a importada'}
                     </span>
                   </li>
@@ -203,7 +203,7 @@ export function FinanceImport({ existingRefs, existingAccountRefs = [], onDone }
           )}
           {parsed.data.balances.length > 0 && <p className="text-ink-2">{plural(parsed.data.balances.length, 'saldo de investimento', 'saldos de investimento')}</p>}
           {parsed.errors.length > 0 && (
-            <ul className="flex flex-col gap-1 text-warn" aria-label="Erros no arquivo">
+            <ul className="flex flex-col gap-1 text-warn-ink" aria-label="Erros no arquivo">
               {parsed.errors.slice(0, 12).map((e) => (
                 <li key={e}>{e}</li>
               ))}

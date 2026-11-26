@@ -10,8 +10,8 @@ import { MonthNav } from './MonthNav';
 import { colorsFor, Dot, pickRef, type MonthProps } from './shared';
 
 const NATURE: Record<AccountNature, { label: string; className: string }> = {
-  income: { label: 'receita', className: 'bg-good/15 text-good' },
-  expense: { label: 'gasto', className: 'bg-warn/15 text-warn' },
+  income: { label: 'receita', className: 'bg-good/15 text-good-ink' },
+  expense: { label: 'gasto', className: 'bg-warn/15 text-warn-ink' },
   transfer: { label: 'movimentação', className: 'bg-raised text-ink-3' },
 };
 
@@ -123,19 +123,19 @@ export function AccountView({ months, colorOf: shared, month, onMonth }: { month
                     <td className="px-1 py-2">
                       <span className={`rounded-full px-2 py-0.5 text-xs ${NATURE[e.nature].className}`}>{NATURE[e.nature].label}</span>
                     </td>
-                    <td className={`numeral px-1 py-2 text-right ${e.amount > 0 ? 'text-good' : ''}`}>{`${e.amount > 0 ? '+' : '−'}${formatBRL(Math.abs(e.amount))}`}</td>
+                    <td className={`numeral px-1 py-2 text-right ${e.amount > 0 ? 'text-good-ink' : ''}`}>{`${e.amount > 0 ? '+' : '−'}${formatBRL(Math.abs(e.amount))}`}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={() => void remove()} className="text-xs text-ink-3 underline-offset-2 hover:text-bad hover:underline">
+            <button type="button" onClick={() => void remove()} className="text-xs text-ink-3 underline-offset-2 hover:text-bad-ink hover:underline">
               {`Excluir os movimentos de ${shortMonth(ref)}`}
             </button>
           </div>
           {deleteError && (
-            <p role="alert" className="text-sm text-warn">
+            <p role="alert" className="text-sm text-warn-ink">
               Não foi possível excluir agora. Verifique a conexão e tente de novo.
             </p>
           )}

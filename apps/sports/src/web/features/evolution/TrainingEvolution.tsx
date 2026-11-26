@@ -8,10 +8,10 @@ import { VolumeChart } from '../analysis/VolumeChart';
 import { axisProps, ChartTooltip, shortDate } from '../charts';
 
 const LOAD_STYLE: Record<string, { color: string; Icon: typeof Minus }> = {
-  recovery: { color: 'text-calm', Icon: ArrowDownRight },
+  recovery: { color: 'text-calm-ink', Icon: ArrowDownRight },
   maintenance: { color: 'text-ink-2', Icon: Minus },
-  productive: { color: 'text-good', Icon: ArrowUpRight },
-  overload: { color: 'text-bad', Icon: ArrowUpRight },
+  productive: { color: 'text-good-ink', Icon: ArrowUpRight },
+  overload: { color: 'text-bad-ink', Icon: ArrowUpRight },
   insufficient: { color: 'text-ink-3', Icon: Minus },
 };
 

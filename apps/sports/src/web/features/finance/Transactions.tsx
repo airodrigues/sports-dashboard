@@ -81,7 +81,7 @@ export function Transactions({ statement, colorOf }: { statement: FinanceStateme
                   </span>
                 </td>
                 <td className="numeral px-1 py-2 text-right text-ink-3">{e.installmentN !== null ? `${e.installmentN}/${e.installmentTotal}` : ''}</td>
-                <td className={`numeral px-1 py-2 text-right ${e.amount < 0 ? 'text-good' : ''}`}>
+                <td className={`numeral px-1 py-2 text-right ${e.amount < 0 ? 'text-good-ink' : ''}`}>
                   {formatBRL(e.amount)}
                   {e.amountUsd !== null && <span className="block text-xs text-ink-3">{`US$ ${e.amountUsd.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}</span>}
                 </td>
@@ -94,12 +94,12 @@ export function Transactions({ statement, colorOf }: { statement: FinanceStateme
         <p className="text-xs text-ink-3">
           {payments.length > 0 ? `Pagamentos da fatura anterior: ${payments.map((p) => `${formatBRL(p.amount)} em ${shortDayBR(p.date)}`).join(' e ')}.` : ''}
         </p>
-        <button type="button" disabled={deleting} onClick={() => void remove()} className="text-xs text-ink-3 underline-offset-2 hover:text-bad hover:underline disabled:opacity-50">
+        <button type="button" disabled={deleting} onClick={() => void remove()} className="text-xs text-ink-3 underline-offset-2 hover:text-bad-ink hover:underline disabled:opacity-50">
           {`Excluir a fatura de ${shortMonth(statement.ref)}`}
         </button>
       </div>
       {deleteError && (
-        <p role="alert" className="text-sm text-warn">
+        <p role="alert" className="text-sm text-warn-ink">
           Não foi possível excluir agora. Verifique a conexão e tente de novo.
         </p>
       )}

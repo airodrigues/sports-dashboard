@@ -248,8 +248,7 @@ describe('chart styling', () => {
     const g = container.querySelector('linearGradient#t')!;
     const stops = g.querySelectorAll('stop');
     expect(stops).toHaveLength(4);
-    expect(stops[0]).toHaveAttribute('stop-color', '#4c8df6');
-    expect(stops[3]).toHaveAttribute('stop-color', '#e0457b');
+    expect([...stops].map((s) => s.getAttribute('stop-color'))).toEqual(['var(--color-z2)', 'var(--color-z3)', 'var(--color-zone-amber)', 'var(--color-z5)']);
     expect(g).toHaveAttribute('x1', '0');
     expect(g).toHaveAttribute('y1', '1');
     expect(g).toHaveAttribute('x2', '0');

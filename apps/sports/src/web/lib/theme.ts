@@ -4,7 +4,7 @@ export type Theme = 'dark' | 'light';
 
 const KEY = 'sports-theme';
 /** Browser bar color per theme: the page background (--color-bg). */
-const BAR = { dark: '#18131f', light: '#e3e8ed' } as const;
+const BAR = { dark: '#18131f', light: '#d2d8df' } as const;
 
 /** The theme chosen on this device; dark when nothing was chosen or storage is blocked. */
 export function readTheme(): Theme {

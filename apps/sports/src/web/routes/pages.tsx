@@ -145,7 +145,7 @@ export function BodyPage() {
         </div>
       )}
       <Sheet open={formOpen} onOpenChange={setFormOpen} title={editing ? 'Editar medição' : 'Nova medição'} description="Os 11 campos da balança. Medições importadas mantêm os demais dados.">
-        {offline && <p className="mb-3 text-sm text-warn">Sem conexão. Para salvar uma medição é preciso estar online.</p>}
+        {offline && <p className="mb-3 text-sm text-warn-ink">Sem conexão. Para salvar uma medição é preciso estar online.</p>}
         <BodyForm
           key={editing?.id ?? 'new'}
           now={nowLocal()}
@@ -157,7 +157,7 @@ export function BodyPage() {
             else create.mutate({ body: data }, done);
           }}
         />
-        {(create.isError || update.isError) && <p className="mt-3 text-sm text-bad">Não foi possível salvar. Confira os valores (ou se já existe uma medição nesse minuto) e tente de novo.</p>}
+        {(create.isError || update.isError) && <p className="mt-3 text-sm text-bad-ink">Não foi possível salvar. Confira os valores (ou se já existe uma medição nesse minuto) e tente de novo.</p>}
       </Sheet>
     </div>
   );
@@ -221,7 +221,7 @@ export function FinancePage() {
         )}
       </header>
       {finance.isError && !finance.data ? (
-        <p role="alert" className="text-sm text-warn">
+        <p role="alert" className="text-sm text-warn-ink">
           Não foi possível carregar o Financeiro. Verifique a conexão e recarregue.
         </p>
       ) : !finance.data ? (
@@ -283,7 +283,7 @@ export function RacesPage() {
             else create.mutate({ body: data }, done);
           }}
         />
-        {saved && <p className="text-sm text-good">Prova salva. O acompanhamento aparece no topo do painel.</p>}
+        {saved && <p className="text-sm text-good-ink">Prova salva. O acompanhamento aparece no topo do painel.</p>}
       </Tile>
       <Tile className="lg:col-span-5" title="Próximas">
         {active.length ? <ul>{active.map((r) => <RaceRow key={r.id} r={r} onEdit={setEditing} />)}</ul> : <p className="text-sm text-ink-2">Nenhuma prova cadastrada.</p>}
@@ -348,7 +348,7 @@ export function SettingsPage() {
                 <span>{STREAM_LABEL[st.stream] ?? st.stream}</span>
                 <span className="numeral text-ink-2">{st.backfillDone ? 'completo' : st.reachedOn ? `desde ${shortDate(st.reachedOn)}` : 'aguardando'}</span>
               </div>
-              {st.lastError && <div className="mt-1 text-xs text-bad">{st.lastError}</div>}
+              {st.lastError && <div className="mt-1 text-xs text-bad-ink">{st.lastError}</div>}
             </li>
           ))}
         </ul>

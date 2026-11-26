@@ -1,4 +1,5 @@
 import { Tile } from '@hub/ui';
+import { ZoneStops } from '../charts';
 import { useId, type CSSProperties } from 'react';
 import type { BodyDTO } from '../../../shared/api-types';
 import { baseline } from '../../../shared/metrics/body-analysis';
@@ -25,10 +26,7 @@ export function ScoreCard({ rows, animate }: { rows: BodyDTO[]; animate: boolean
           <svg width="130" height="130" viewBox="0 0 130 130" className="-rotate-90" aria-hidden>
             <defs>
               <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#4c8df6" />
-                <stop offset="0.4" stopColor="#2ead6b" />
-                <stop offset="0.7" stopColor="#e6a23c" />
-                <stop offset="1" stopColor="#e0457b" />
+                <ZoneStops />
               </linearGradient>
             </defs>
             <circle cx="65" cy="65" r={R} fill="none" stroke="var(--color-track)" strokeWidth="11" />

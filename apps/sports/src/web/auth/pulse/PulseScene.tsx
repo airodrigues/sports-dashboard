@@ -9,12 +9,23 @@ import type { PulseController } from './types';
  * a plain gradient when WebGL is unavailable.
  */
 
-const ZONES = ['#4c8df6', '#2ead6b', '#e6a23c', '#e0457b'].map((c) => new THREE.Color(c));
+const ZONE_TOKENS = ['--color-z2', '--color-z3', '--color-zone-amber', '--color-z5'];
+let zones: THREE.Color[] | null = null;
+
+/** The four stops of the zone gradient, read once from the page's tokens. */
+function zoneColors(): THREE.Color[] {
+  if (zones === null) {
+    const style = getComputedStyle(document.documentElement);
+    zones = ZONE_TOKENS.map((name) => new THREE.Color(style.getPropertyValue(name).trim() || 'white'));
+  }
+  return zones;
+}
 
 function zoneColor(t: number, out: THREE.Color): THREE.Color {
-  const x = Math.min(0.999, Math.max(0, t)) * (ZONES.length - 1);
+  const z = zoneColors();
+  const x = Math.min(0.999, Math.max(0, t)) * (z.length - 1);
   const i = Math.floor(x);
-  return out.copy(ZONES[i]!).lerp(ZONES[i + 1]!, x - i);
+  return out.copy(z[i]!).lerp(z[i + 1]!, x - i);
 }
 
 /** Implicit 3D heart (z is up): (x²+9/4y²+z²−1)³ − x²z³ − 9/80·y²z³. Negative inside. */

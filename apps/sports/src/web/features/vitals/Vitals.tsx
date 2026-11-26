@@ -49,7 +49,7 @@ function Metric({ icon, title, aside, value, unit, children }: { icon: ReactNode
   );
 }
 
-const STAGE_COLORS = { deep: '#3b5bdb', light: '#6f9ff5', rem: '#8f6ff0', awake: '#8e8e9a' };
+const STAGE_COLORS = { deep: 'var(--color-sleep-deep)', light: 'var(--color-sleep-light)', rem: 'var(--color-sleep-rem)', awake: 'var(--color-sleep-awake)' };
 
 export function SleepCard({ sleep }: { sleep: VitalsData['sleep'] }) {
   const stages = [
@@ -92,7 +92,7 @@ function bodyBatteryText(todayMax: number | null, avg: number | null): string {
   return `Pico de hoje ${todayMax}, ${Math.abs(diff)} ${diff > 0 ? 'acima' : 'abaixo'} da média de 7 dias.`;
 }
 
-const LOAD_TEXT: Record<string, string> = { recovery: 'text-calm', maintenance: 'text-ink', productive: 'text-good', overload: 'text-bad', insufficient: 'text-ink-2' };
+const LOAD_TEXT: Record<string, string> = { recovery: 'text-calm-ink', maintenance: 'text-ink', productive: 'text-good-ink', overload: 'text-bad-ink', insufficient: 'text-ink-2' };
 
 export function Vitals({ vitals, load }: { vitals: VitalsData; load: OverviewDTO['training']['load'] }) {
   const animate = useFirstLoad('dashboard');
@@ -104,7 +104,7 @@ export function Vitals({ vitals, load }: { vitals: VitalsData; load: OverviewDTO
       <Metric icon={<Chip><BatteryMedium size={15} aria-hidden /></Chip>} title="Body Battery" value={count(bb.latest)}>
         {bb.latest !== null && (
           <div className="h-2.5 overflow-hidden rounded-full bg-raised" aria-hidden>
-            <div className="anim-grow-x h-full rounded-full bg-[linear-gradient(90deg,#f59e0b,#fbbf24)]" style={{ width: `${Math.min(100, Math.max(0, bb.latest))}%` }} />
+            <div className="anim-grow-x h-full rounded-full bg-[linear-gradient(90deg,var(--color-battery-from),var(--color-battery-to))]" style={{ width: `${Math.min(100, Math.max(0, bb.latest))}%` }} />
           </div>
         )}
         <p className="text-sm text-ink-2">{bodyBatteryText(bb.todayMax, bb.max7dAvg)}</p>

@@ -110,7 +110,7 @@ export function FinanceOverview({ data, month: shared, onMonth }: { data: Financ
           <p className="text-sm text-ink-3">{`cartão ${formatBRL(m.cardBill)} · conta ${formatBRL(m.accountSpending)}`}</p>
         </Tile>
         <Tile className={KPI} title="Sobrou" data-testid="kpi-surplus">
-          <p className={`numeral text-[34px] leading-none font-extrabold tracking-[-0.02em] ${m.surplus !== null && m.surplus < 0 ? 'text-warn' : ''}`}>{m.surplus === null ? '—' : formatBRL(m.surplus)}</p>
+          <p className={`numeral text-[34px] leading-none font-extrabold tracking-[-0.02em] ${m.surplus !== null && m.surplus < 0 ? 'text-warn-ink' : ''}`}>{m.surplus === null ? '—' : formatBRL(m.surplus)}</p>
           <p className="text-sm text-ink-3">
             {m.missing === 'account' ? 'falta o extrato da conta deste mês' : m.missing === 'card' ? 'falta a fatura do cartão deste mês' : m.savingsRate === null ? 'sem receita no mês' : `${pct(m.savingsRate)} da receita`}
           </p>

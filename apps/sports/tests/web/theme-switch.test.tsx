@@ -36,7 +36,7 @@ describe('theme choice', () => {
     document.head.appendChild(meta);
     applyTheme('light');
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(meta.content).toBe('#e3e8ed');
+    expect(meta.content).toBe('#d2d8df');
     applyTheme('dark');
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(meta.content).toBe('#18131f');

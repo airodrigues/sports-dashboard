@@ -24,7 +24,7 @@ export function Dot({ color, category }: { color: string; category?: string }) {
 /** Spending going up is the warning direction; going down is good. Text carries the sign, color only reinforces. */
 export function SpendDelta({ value, children }: { value: number | null; children: ReactNode }) {
   if (value === null) return <span className="text-ink-3">{children}</span>;
-  const tone = value > 0.5 ? 'text-warn' : value < -0.5 ? 'text-good' : 'text-ink-2';
+  const tone = value > 0.5 ? 'text-warn-ink' : value < -0.5 ? 'text-good-ink' : 'text-ink-2';
   return <span className={tone}>{children}</span>;
 }
 

@@ -65,7 +65,7 @@ export function BodyForm({ now, initial, submitting, onSubmit }: BodyFormProps) 
       </div>
       <Field label="Observação" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" />
       {error && (
-        <p role="alert" className="text-sm text-bad">
+        <p role="alert" className="text-sm text-bad-ink">
           {error}
         </p>
       )}

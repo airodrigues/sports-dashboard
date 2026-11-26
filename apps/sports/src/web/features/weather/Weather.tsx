@@ -25,9 +25,9 @@ export function WeatherIcon({ code, size = 18 }: { code: number; size?: number }
 }
 
 export const BADGE: Record<WeatherDTO['badge'], { label: string; cls: string }> = {
-  great: { label: 'Ótimo para treinar', cls: 'text-good border-good/40 bg-good/10' },
-  good: { label: 'Bom para treinar', cls: 'text-warn border-warn/40 bg-warn/10' },
-  poor: { label: 'Ruim para treinar', cls: 'text-bad border-bad/40 bg-bad/10' },
+  great: { label: 'Ótimo para treinar', cls: 'text-good-ink border-good/40 bg-good/10' },
+  good: { label: 'Bom para treinar', cls: 'text-warn-ink border-warn/40 bg-warn/10' },
+  poor: { label: 'Ruim para treinar', cls: 'text-bad-ink border-bad/40 bg-bad/10' },
 };
 
 const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' });
@@ -107,7 +107,7 @@ export function WeatherSection() {
       <Tile
         className="sm:col-span-2 lg:col-span-8"
         title={w ? `Próximas 24 horas em ${w.city}` : 'Próximas 24 horas'}
-        aside={w?.window ? <span className="text-good">{w.window.summary}</span> : w ? 'Sem janela boa nas próximas horas' : undefined}
+        aside={w?.window ? <span className="text-good-ink">{w.window.summary}</span> : w ? 'Sem janela boa nas próximas horas' : undefined}
       >
         {q.isError ? (
           <p className="text-sm text-ink-2">Não foi possível carregar a previsão agora. Ela volta na próxima atualização.</p>

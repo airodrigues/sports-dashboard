@@ -64,7 +64,7 @@ export function RaceForm({ initial, withResult, submitting, onSubmit }: RaceForm
         {withResult && <Field label="Resultado" placeholder="1:49:10" inputMode="numeric" value={result} onChange={(e) => setResult(e.target.value)} hint="Preenchido sozinho quando a corrida da prova sincroniza; você pode corrigir." />}
       </div>
       {error && (
-        <p role="alert" className="text-sm text-bad">
+        <p role="alert" className="text-sm text-bad-ink">
           {error}
         </p>
       )}

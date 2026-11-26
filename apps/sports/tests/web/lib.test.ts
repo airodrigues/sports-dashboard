@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { request } from '../../src/web/api';
 import { onUnauthorized } from '../../src/web/auth/session';
@@ -83,5 +85,24 @@ describe('ui formatting', () => {
     expect(weatherLabel(0)).toBe('Céu limpo');
     expect(weatherLabel(63)).toBe('Chuva');
     expect(weatherLabel(95)).toBe('Tempestade');
+  });
+});
+
+describe('source hygiene', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const tsxUnder = (dir: string) =>
+    (readdirSync(path.join(root, dir), { recursive: true }) as string[]).filter((f) => f.endsWith('.tsx')).map((f) => path.join(root, dir, f));
+  const files = [...tsxUnder('src/web'), ...tsxUnder('../../packages/ui/src')];
+
+  it('finds the components to scan', () => {
+    expect(files.length).toBeGreaterThan(50);
+  });
+
+  it('no component writes status text with a mark color', () => {
+    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/\btext-(good|warn|bad|calm)(?![-\w])/);
+  });
+
+  it('no component hard-codes a zone gradient stop', () => {
+    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/#4c8df6|#2ead6b|#e6a23c|#e0457b/i);
   });
 });

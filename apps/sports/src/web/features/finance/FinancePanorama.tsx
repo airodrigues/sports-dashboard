@@ -102,7 +102,7 @@ export function FinancePanorama({ data, currentRef = thisMonth() }: { data: Fina
             <p className="text-sm text-ink-3">{`cartão ${pct(p.totals.spending ? p.totals.card / p.totals.spending : 0)} · conta ${pct(p.totals.spending ? p.totals.account / p.totals.spending : 0)}`}</p>
           </Tile>
           <Tile className={KPI} title="Sobrou" data-testid="pano-surplus">
-            <p className={`${BIG} ${p.totals.surplus < 0 ? 'text-warn' : ''}`}>{formatBRL(p.totals.surplus)}</p>
+            <p className={`${BIG} ${p.totals.surplus < 0 ? 'text-warn-ink' : ''}`}>{formatBRL(p.totals.surplus)}</p>
             <p className="text-sm text-ink-3">{`média ${formatBRL(p.averages.surplus)} por mês`}</p>
             {p.savingsRate !== null && <p className="text-sm text-ink-3">{`${pct(p.savingsRate)} da receita`}</p>}
           </Tile>

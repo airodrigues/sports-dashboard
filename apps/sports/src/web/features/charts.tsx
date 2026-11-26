@@ -7,13 +7,24 @@ export const axisProps = {
   axisLine: false,
 } as const;
 
-/** Heart-rate-zone gradient stops (decorative; matches --gradient-zones). */
+/** Heart-rate-zone gradient stops (decorative): the same tokens and offsets as --gradient-zones. */
 export const ZONE_STOPS = [
-  ['0%', '#4c8df6'],
-  ['35%', '#2ead6b'],
-  ['68%', '#e6a23c'],
-  ['100%', '#e0457b'],
+  ['0%', 'var(--color-z2)'],
+  ['35%', 'var(--color-z3)'],
+  ['68%', 'var(--color-zone-amber)'],
+  ['100%', 'var(--color-z5)'],
 ] as const;
+
+/** The four `<stop>`s of the zone gradient, for any `<linearGradient>`. */
+export function ZoneStops() {
+  return (
+    <>
+      {ZONE_STOPS.map(([offset, color]) => (
+        <stop key={offset} offset={offset} stopColor={color} />
+      ))}
+    </>
+  );
+}
 
 /** `<defs>` with the zone gradient; `vertical` runs bottom → top (for bars). */
 export function ZoneGradientDefs({ id, vertical = false }: { id: string; vertical?: boolean }) {
@@ -21,9 +32,7 @@ export function ZoneGradientDefs({ id, vertical = false }: { id: string; vertica
   return (
     <defs>
       <linearGradient id={id} {...dir}>
-        {ZONE_STOPS.map(([offset, color]) => (
-          <stop key={offset} offset={offset} stopColor={color} />
-        ))}
+        <ZoneStops />
       </linearGradient>
     </defs>
   );

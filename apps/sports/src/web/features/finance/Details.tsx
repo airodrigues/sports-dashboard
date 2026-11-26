@@ -191,7 +191,7 @@ function LimitEditor({ value, onClose }: { value: number | null; onClose: () => 
         Cancelar
       </button>
       {error && (
-        <p role="alert" className="w-full text-warn">
+        <p role="alert" className="w-full text-warn-ink">
           {error}
         </p>
       )}
