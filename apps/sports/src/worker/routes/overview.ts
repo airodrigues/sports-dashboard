@@ -6,6 +6,7 @@ import { RACE, RIEGEL } from '../../shared/metrics-config';
 import { weeklyEfficiency } from '../../shared/metrics/efficiency';
 import { loadStatus } from '../../shared/metrics/load';
 import { raceCard } from '../../shared/metrics/race';
+import { stepsSummary } from '../../shared/metrics/steps';
 import { getDb } from '../db/client';
 import { activities, bodyComposition, dailyMetrics, races } from '../db/schema';
 import type { Env } from '../env';
@@ -109,6 +110,7 @@ export async function overview(env: Env, now = new Date()): Promise<OverviewDTO>
       restingHr: { value: rhr.at(-1)?.value ?? null, series14d: rhr },
       hrv: { value: hrvRow?.hrvLastNight ?? null, weeklyAvg: hrvRow?.hrvWeeklyAvg ?? null, status: hrvRow?.hrvStatus ?? null, series14d: hrv },
       vo2max: { value: vo2?.value ?? null, date: vo2?.date ?? null },
+      steps: stepsSummary(recent.map((r) => ({ date: r.date, steps: r.steps })), today),
     },
     sync,
   };

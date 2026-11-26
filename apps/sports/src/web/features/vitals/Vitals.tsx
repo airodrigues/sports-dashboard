@@ -17,7 +17,7 @@ export function loadMarker(ratio: number | null): number | null {
   return Math.min(1, Math.max(0, ratio / 1.6));
 }
 
-function Chip({ children, beat }: { children: ReactNode; beat?: number | null }) {
+export function Chip({ children, beat }: { children: ReactNode; beat?: number | null }) {
   return (
     <span
       className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-accent/15 text-accent ${beat ? 'anim-beat' : ''}`}

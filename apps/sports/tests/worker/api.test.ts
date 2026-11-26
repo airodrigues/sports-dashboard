@@ -37,6 +37,25 @@ describe('api', () => {
     expect(o.sync.streams).toHaveLength(6);
   });
 
+  it('overview has no steps on an empty database, and still the seven dated slots', async () => {
+    const o = (await (await call('/api/overview')).json()) as OverviewDTO;
+    expect(o.vitals.steps.today).toBeNull();
+    expect(o.vitals.steps.avg7d).toBeNull();
+    expect(o.vitals.steps.series7d).toHaveLength(7);
+    expect(o.vitals.steps.series7d.at(-1)).toEqual({ date: today, value: null });
+  });
+
+  it('overview gives today\'s steps, the week up to today and the average of the seven days before', async () => {
+    // Synthetic: eight days ending today, one without a reading.
+    const steps = [6990, 5210, 11380, 7620, 8650, null, 7460, 8412];
+    await db.insert(dailyMetrics).values(steps.map((s, i) => ({ date: addDays(today, i - 7), steps: s })));
+    const o = (await (await call('/api/overview')).json()) as OverviewDTO;
+    expect(o.vitals.steps.today).toBe(8412);
+    expect(o.vitals.steps.avg7d).toBe(7885);
+    expect(o.vitals.steps.series7d.map((p) => p.value)).toEqual([5210, 11380, 7620, 8650, null, 7460, 8412]);
+    expect(o.vitals.steps.series7d[0]!.date).toBe(addDays(today, -6));
+  });
+
   it('overview race card appears only for active race', async () => {
     await db.insert(activities).values([act(1, 'running', 3, { fastest10kS: 3000 })]);
     await db.insert(races).values({ name: 'Passada', date: addDays(today, -10), targetS: 6600, status: 'done' });

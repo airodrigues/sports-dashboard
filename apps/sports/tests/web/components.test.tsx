@@ -18,6 +18,7 @@ import { ringFraction } from '../../src/web/features/race/RaceRing';
 import { RaceForm } from '../../src/web/features/races/RaceForm';
 import { KeyBanner } from '../../src/web/features/topbar/KeyBanner';
 import { loadMarker, SleepCard, Vitals } from '../../src/web/features/vitals/Vitals';
+import { StepsCard } from '../../src/web/features/vitals/StepsCard';
 import { BADGE } from '../../src/web/features/weather/Weather';
 import { ZonesBars } from '../../src/web/features/analysis/ZonesBars';
 
@@ -120,6 +121,7 @@ describe('Vitals', () => {
     restingHr: { value: 61, series14d: [] },
     hrv: { value: 29, weeklyAvg: 32, status: 'BALANCED', series14d: [] },
     vo2max: { value: 50.8, date: '2026-11-17' },
+    steps: { today: null, avg7d: null, series7d: [] },
   };
   const load = { acute: 1582, chronicWeekly: 1175, ratio: 1.35, label: 'overload' } as OverviewDTO['training']['load'];
 
@@ -140,6 +142,59 @@ describe('Vitals', () => {
     const { container } = render(<Vitals vitals={{ ...vitals, restingHr: { value: null, series14d: [] } }} load={load} />);
     expect(container.querySelector('.anim-beat')).toBeNull();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  });
+});
+
+describe('StepsCard', () => {
+  // Synthetic week, oldest first; the last entry is today.
+  const steps = { today: 8412, avg7d: 7960, series7d: [6990, 5210, 11380, 7620, 8650, 7460, 8412].map((value, i) => ({ date: `2026-11-${19 + i}`, value: value as number | null })) };
+
+  it('shows today, seven bars with today marked, and the average without judging it', () => {
+    render(<StepsCard steps={steps} />);
+    expect(screen.getByRole('heading', { name: 'Passos' })).toBeInTheDocument();
+    expect(screen.getByText('8.412')).toBeInTheDocument();
+    const bars = screen.getAllByTestId('steps-bar');
+    expect(bars).toHaveLength(7);
+    expect(bars.at(-1)).toHaveAttribute('data-today');
+    expect(bars.filter((b) => b.hasAttribute('data-today'))).toHaveLength(1);
+    expect(screen.getByText('Média dos últimos 7 dias: 7.960.')).toBeInTheDocument();
+    expect(screen.queryByText(/acima|abaixo/)).toBeNull();
+  });
+
+  it('draws each bar in proportion to the best day of the week', () => {
+    render(<StepsCard steps={steps} />);
+    const bars = screen.getAllByTestId('steps-bar');
+    expect(bars[2]).toHaveStyle({ height: '100%' });
+    expect(bars[1]).toHaveStyle({ height: `${(5210 / 11380) * 100}%` });
+  });
+
+  it('labels the days with the weekday and the last one with hoje', () => {
+    render(<StepsCard steps={steps} />);
+    expect(screen.getByText('hoje')).toBeInTheDocument();
+    expect(screen.getByText('qui')).toBeInTheDocument();
+  });
+
+  it('says there is no reading today and still draws the week', () => {
+    render(<StepsCard steps={{ ...steps, today: null, series7d: steps.series7d.map((p, i) => (i === 6 ? { ...p, value: null } : p)) }} />);
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('Sem leitura de hoje.')).toBeInTheDocument();
+    expect(screen.getAllByTestId('steps-bar')).toHaveLength(7);
+  });
+
+  it('survives an overview cached before steps existed', () => {
+    render(<StepsCard steps={undefined} />);
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('Sem leitura de hoje.')).toBeInTheDocument();
+  });
+
+  it('shows a real zero as 0', () => {
+    render(<StepsCard steps={{ ...steps, today: 0 }} />);
+    expect(screen.getByText('0')).toBeInTheDocument();
+  });
+
+  it('is a blue colored tile', () => {
+    render(<StepsCard steps={steps} />);
+    expect(screen.getByRole('heading', { name: 'Passos' }).closest('.tile')).toHaveClass('tile-tone', 'tone-blue');
   });
 });
 

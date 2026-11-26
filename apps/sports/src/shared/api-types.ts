@@ -1,5 +1,6 @@
 /** DTOs shared by the Worker API and the SPA. */
 import type { HeatInsight } from './metrics/heat';
+import type { StepsSummary } from './metrics/steps';
 import type { LoadStatus } from './metrics/load';
 import type { DayWeatherDTO, HourWeather, OutdoorBadge, OutdoorWindow } from './metrics/outdoor';
 import type { RaceCardData } from './metrics/race';
@@ -70,6 +71,7 @@ export interface OverviewDTO {
     restingHr: { value: number | null; series14d: { date: string; value: number }[] };
     hrv: { value: number | null; weeklyAvg: number | null; status: string | null; series14d: { date: string; value: number }[] };
     vo2max: { value: number | null; date: string | null };
+    steps: StepsSummary;
   };
   sync: SyncStatusDTO;
 }
