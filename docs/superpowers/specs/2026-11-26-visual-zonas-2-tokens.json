@@ -1,0 +1,637 @@
+{
+ "name": "Zonas 2",
+ "version": 2,
+ "meta": {
+  "basedOn": "packages/ui/src/styles/tokens.css",
+  "ref": "main@7e4b42f",
+  "note": "Proposta de v2; a v1 no repositório não foi alterada."
+ },
+ "color": {
+  "themes": [
+   {
+    "id": "dark",
+    "name": "Escuro"
+   },
+   {
+    "id": "light",
+    "name": "Gelo"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "color-bg",
+    "value": {
+     "dark": "#18131f",
+     "light": "#d2d8df"
+    },
+    "usage": "Fundo da página e da barra do navegador. MUDOU só no Gelo: v1 #e3e8ed; desceu um degrau de cinza para o tema claro cansar menos a vista."
+   },
+   {
+    "name": "color-surface",
+    "value": {
+     "dark": "#221c2c",
+     "light": "#e4e8ec"
+    },
+    "usage": "Fundo dos tiles, do Sheet e do Segmented. MUDOU só no Gelo: v1 #f3f5f7, quase branco; agora um cinza claro."
+   },
+   {
+    "name": "color-raised",
+    "value": {
+     "dark": "#2a2336",
+     "light": "#dbe0e6"
+    },
+    "usage": "Fundo de campos, tooltip, hover de botão ghost e item ativo da navegação. MUDOU só no Gelo: v1 #eaeef2."
+   },
+   {
+    "name": "color-line",
+    "value": {
+     "dark": "#ffffff14",
+     "light": "#18202b17"
+    },
+    "usage": "Borda de 1 px dos tiles e divisórias. Igual à v1 (8% de branco no escuro, 9% de tinta no Gelo)."
+   },
+   {
+    "name": "color-line-strong",
+    "value": {
+     "dark": "#ffffff24",
+     "light": "#18202b2b"
+    },
+    "usage": "Borda de campos e de botões ghost. Igual à v1."
+   },
+   {
+    "name": "color-track",
+    "value": {
+     "dark": "#ffffff12",
+     "light": "#18202b14"
+    },
+    "usage": "Trilho vazio de anéis e barras. Igual à v1."
+   },
+   {
+    "name": "color-ink",
+    "value": {
+     "dark": "#fbf8ff",
+     "light": "#18202b"
+    },
+    "usage": "Texto principal e números, sobre color-bg, color-surface e color-raised. Também é o fundo do botão primário. Igual à v1."
+   },
+   {
+    "name": "color-ink-2",
+    "value": {
+     "dark": "#c2b8cf",
+     "light": "#475262"
+    },
+    "usage": "Texto secundário (legendas, apoio), sobre color-bg, color-surface e color-raised. Igual à v1."
+   },
+   {
+    "name": "color-ink-3",
+    "value": {
+     "dark": "#978ca6",
+     "light": "#4f5a69"
+    },
+    "usage": "Texto terciário (eixos, dicas, unidades), sobre color-bg, color-surface e color-raised. MUDOU: v1 #8a7f99 / #5f6a79 ficava abaixo de 4,5:1 sobre color-raised no escuro; no Gelo escureceu para acompanhar o fundo mais cinza."
+   },
+   {
+    "name": "color-ink-hover",
+    "value": {
+     "dark": "#ffffff",
+     "light": "#2b3645"
+    },
+    "usage": "Fundo do botão primário em hover. NOVO: a v1 usa branco fixo, que no Gelo deixa o rótulo ilegível (1,2:1)."
+   },
+   {
+    "name": "color-on-ink",
+    "value": "{color-bg}",
+    "usage": "Texto e ícone sobre color-ink e color-ink-hover (botão primário, opção marcada do Segmented). NOVO: dá nome ao text-bg que a v1 usa."
+   },
+   {
+    "name": "color-accent",
+    "value": {
+     "dark": "#ff6a8d",
+     "light": "#a31c4e"
+    },
+    "usage": "Destaque: ícone ativo da navegação, chips de ícone, links; como texto, sobre color-bg, color-surface, color-raised e color-accent-tint. MUDOU só no Gelo: v1 #c92f63 dava 4,2:1 sobre o fundo; escureceu para o Gelo mais cinza."
+   },
+   {
+    "name": "color-accent-tint",
+    "value": {
+     "dark": "#ff6a8d1f",
+     "light": "#a31c4e14"
+    },
+    "usage": "Fundo dos chips de ícone e de áreas de soltar arquivo, atrás de color-accent. NOVO: fixa o accent/15 e accent/5 da v1 num valor só."
+   },
+   {
+    "name": "color-on-accent",
+    "value": {
+     "dark": "#18131f",
+     "light": "#ffffff"
+    },
+    "usage": "Texto e ícone sobre um fundo color-accent cheio. NOVO."
+   },
+   {
+    "name": "color-focus",
+    "value": {
+     "dark": "#4c8df6",
+     "light": "#1f5fd0"
+    },
+    "usage": "Anel de foco do teclado (2 px, afastado 2 px) e borda do campo em foco, sobre qualquer superfície. NOVO: a v1 usa color-z2, que no Gelo dá 2,6 a 3,0:1."
+   },
+   {
+    "name": "color-z1",
+    "value": "#8e8e9a",
+    "usage": "Zona 1 de frequência cardíaca (cinza). Cor de dado: sempre com rótulo. Igual à v1."
+   },
+   {
+    "name": "color-z2",
+    "value": "#4c8df6",
+    "usage": "Zona 2 (azul); primeira parada do degradê de zonas. Igual à v1."
+   },
+   {
+    "name": "color-z3",
+    "value": "#2ead6b",
+    "usage": "Zona 3 (verde); segunda parada do degradê. Igual à v1."
+   },
+   {
+    "name": "color-z4",
+    "value": "#cc7a2b",
+    "usage": "Zona 4 (laranja), como dado. Igual à v1."
+   },
+   {
+    "name": "color-z5",
+    "value": "#e0457b",
+    "usage": "Zona 5 (rosa-vermelho); última parada do degradê. Igual à v1."
+   },
+   {
+    "name": "color-zone-amber",
+    "value": "#e6a23c",
+    "usage": "Terceira parada do degradê de zonas, só decorativa (nunca um dado). NOVO como token: na v1 o #e6a23c está escrito à mão em cinco arquivos."
+   },
+   {
+    "name": "color-on-zones",
+    "value": "#18131f",
+    "usage": "Ícone sobre o degradê de zonas (selo da marca). NOVO: 4,6:1 ou mais sobre as quatro paradas, nos dois temas."
+   },
+   {
+    "name": "color-run",
+    "value": "#4c8df6",
+    "usage": "Série: corrida. Igual à v1."
+   },
+   {
+    "name": "color-ride",
+    "value": "#b8802b",
+    "usage": "Série: pedal. Igual à v1."
+   },
+   {
+    "name": "color-other",
+    "value": "#8f6ff0",
+    "usage": "Série: outros esportes; linha de HRV. Igual à v1."
+   },
+   {
+    "name": "color-good",
+    "value": "#2ead6b",
+    "usage": "Status bom, como marca (ponto, barra). Nunca como texto: use color-good-ink. Igual à v1."
+   },
+   {
+    "name": "color-warn",
+    "value": "#d9a23a",
+    "usage": "Status de atenção, como marca. Nunca como texto: use color-warn-ink. Igual à v1."
+   },
+   {
+    "name": "color-bad",
+    "value": "#e5484d",
+    "usage": "Status ruim ou erro, como marca. Nunca como texto: use color-bad-ink. Igual à v1."
+   },
+   {
+    "name": "color-calm",
+    "value": "#6f9ff5",
+    "usage": "Status de recuperação, como marca. Nunca como texto: use color-calm-ink. Igual à v1."
+   },
+   {
+    "name": "color-good-ink",
+    "value": {
+     "dark": "#5fd393",
+     "light": "#0d5c36"
+    },
+    "usage": "Texto de ganho ou sucesso, sobre color-bg, color-surface, color-raised e color-good-tint. MUDOU só no Gelo: v1 #15784a; escureceu para o Gelo mais cinza."
+   },
+   {
+    "name": "color-warn-ink",
+    "value": {
+     "dark": "#d9a23a",
+     "light": "#6b4600"
+    },
+    "usage": "Texto de atenção, sobre color-bg, color-surface, color-raised e color-warn-tint. NOVO: a v1 escreve com color-warn, que no Gelo dá 2,1:1."
+   },
+   {
+    "name": "color-bad-ink",
+    "value": {
+     "dark": "#fb7185",
+     "light": "#9a1c35"
+    },
+    "usage": "Texto de perda ou erro, sobre color-bg, color-surface, color-raised e color-bad-tint. MUDOU só no Gelo: v1 #bf2d4b; escureceu para o Gelo mais cinza."
+   },
+   {
+    "name": "color-calm-ink",
+    "value": {
+     "dark": "#6f9ff5",
+     "light": "#1d49a8"
+    },
+    "usage": "Texto de recuperação, sobre color-bg, color-surface, color-raised e color-calm-tint. NOVO: a v1 escreve com color-calm, que no Gelo dá 2,4:1."
+   },
+   {
+    "name": "color-good-soft",
+    "value": {
+     "dark": "#a7f3d0",
+     "light": "#0d5c36"
+    },
+    "usage": "Texto suave sobre a janela ideal de treino (color-good-tint). No escuro, igual à v1; no Gelo acompanha color-good-ink."
+   },
+   {
+    "name": "color-good-tint",
+    "value": {
+     "dark": "#2ead6b1f",
+     "light": "#2ead6b1f"
+    },
+    "usage": "Fundo de selo e de destaque bom, atrás de color-good-ink. NOVO: fixa o good/10 da v1."
+   },
+   {
+    "name": "color-warn-tint",
+    "value": {
+     "dark": "#d9a23a1f",
+     "light": "#d9a23a29"
+    },
+    "usage": "Fundo de selo e de aviso, atrás de color-warn-ink. NOVO: fixa o warn/10 da v1."
+   },
+   {
+    "name": "color-bad-tint",
+    "value": {
+     "dark": "#e5484d1f",
+     "light": "#e5484d17"
+    },
+    "usage": "Fundo de selo e de erro, atrás de color-bad-ink. NOVO: fixa o bad/10 da v1."
+   },
+   {
+    "name": "color-calm-tint",
+    "value": {
+     "dark": "#6f9ff51f",
+     "light": "#6f9ff524"
+    },
+    "usage": "Fundo de selo de recuperação, atrás de color-calm-ink. NOVO."
+   },
+   {
+    "name": "color-sleep-deep",
+    "value": "#3b5bdb",
+    "usage": "Fase de sono profundo. NOVO como token; mesmo valor da v1 (escrito em Vitals.tsx). No escuro dá 2,9:1 sobre color-surface: fica em aberto com as outras cores de dado."
+   },
+   {
+    "name": "color-sleep-light",
+    "value": "{color-calm}",
+    "usage": "Fase de sono leve. NOVO como token; mesmo valor da v1."
+   },
+   {
+    "name": "color-sleep-rem",
+    "value": "{color-other}",
+    "usage": "Fase de sono REM. NOVO como token; mesmo valor da v1."
+   },
+   {
+    "name": "color-sleep-awake",
+    "value": "{color-z1}",
+    "usage": "Tempo acordado. NOVO como token; mesmo valor da v1."
+   },
+   {
+    "name": "color-battery-from",
+    "value": {
+     "dark": "#f59e0b",
+     "light": "#a86000"
+    },
+    "usage": "Início da barra de Body Battery. NOVO como token (na v1, escrito em Vitals.tsx). No Gelo o valor é provisório: escureceu para a barra chegar a 3:1."
+   },
+   {
+    "name": "color-battery-to",
+    "value": {
+     "dark": "#fbbf24",
+     "light": "#b96d00"
+    },
+    "usage": "Fim da barra de Body Battery. NOVO como token. No Gelo o valor é provisório, pelo mesmo motivo."
+   },
+   {
+    "name": "color-cat1",
+    "value": {
+     "dark": "#3987e5",
+     "light": "#2a78d6"
+    },
+    "usage": "Categoria de gasto 1 (a maior). Cores de categoria são globais. Igual à v1."
+   },
+   {
+    "name": "color-cat2",
+    "value": {
+     "dark": "#d95926",
+     "light": "#eb6834"
+    },
+    "usage": "Categoria de gasto 2. Igual à v1."
+   },
+   {
+    "name": "color-cat3",
+    "value": {
+     "dark": "#199e70",
+     "light": "#1baf7a"
+    },
+    "usage": "Categoria de gasto 3. Igual à v1."
+   },
+   {
+    "name": "color-cat4",
+    "value": {
+     "dark": "#c98500",
+     "light": "#eda100"
+    },
+    "usage": "Categoria de gasto 4. Igual à v1."
+   },
+   {
+    "name": "color-cat5",
+    "value": {
+     "dark": "#d55181",
+     "light": "#e87ba4"
+    },
+    "usage": "Categoria de gasto 5. Igual à v1."
+   },
+   {
+    "name": "color-cat6",
+    "value": {
+     "dark": "#0ca30c",
+     "light": "#008300"
+    },
+    "usage": "Categoria de gasto 6. Igual à v1."
+   },
+   {
+    "name": "color-cat7",
+    "value": {
+     "dark": "#9085e9",
+     "light": "#6250d6"
+    },
+    "usage": "Categoria de gasto 7. Igual à v1."
+   },
+   {
+    "name": "color-cat8",
+    "value": {
+     "dark": "#e66767",
+     "light": "#e34948"
+    },
+    "usage": "Categoria de gasto 8. Igual à v1."
+   },
+   {
+    "name": "color-cat-other",
+    "value": "#8e8e9a",
+    "usage": "Demais categorias, juntas: o neutro. Igual à v1."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [
+   {
+    "family": "Archivo Variable",
+    "file": "fonts/archivo-latin-standard-normal.woff2",
+    "weight": "100 900",
+    "style": "normal"
+   }
+  ],
+  "families": {
+   "sans": "\"Archivo Variable\", ui-sans-serif, system-ui, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Títulos",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "display",
+      "fontSize": "88px",
+      "lineHeight": 1,
+      "fontWeight": 800,
+      "usage": "Nome do produto na tela de entrada (64 px no celular). Igual à v1.",
+      "sample": "Sports",
+      "letterSpacing": "-0.04em"
+     },
+     {
+      "name": "h1",
+      "fontSize": "44px",
+      "lineHeight": 1,
+      "fontWeight": 800,
+      "usage": "Título da página: a saudação do Painel, \"Financeiro\", \"Composição corporal\" (34 a 40 px no celular). Igual à v1.",
+      "sample": "Boa noite",
+      "letterSpacing": "-0.03em"
+     },
+     {
+      "name": "h2",
+      "fontSize": "20px",
+      "lineHeight": "28px",
+      "fontWeight": 700,
+      "usage": "Título de seção dentro da página (\"Fatura de novembro\"). v1: text-xl e text-2xl; a v2 fica só com 20 px.",
+      "sample": "Fatura de novembro"
+     },
+     {
+      "name": "title",
+      "fontSize": "18px",
+      "lineHeight": "28px",
+      "fontWeight": 600,
+      "usage": "Título do Sheet e de cartões da tela de entrada. Igual à v1 (text-lg).",
+      "sample": "Registrar medição"
+     },
+     {
+      "name": "tile-title",
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "fontWeight": 600,
+      "usage": "Título de um tile. Igual à v1.",
+      "sample": "FC de repouso e HRV"
+     }
+    ]
+   },
+   {
+    "name": "Números",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "metric-xl",
+      "fontSize": "52px",
+      "lineHeight": 0.9,
+      "fontWeight": 700,
+      "usage": "O número do anel da prova e a temperatura atual. Sempre com a classe .zn-numeral (largura 80). Igual à v1.",
+      "sample": "42",
+      "letterSpacing": "-0.01em"
+     },
+     {
+      "name": "metric-lg",
+      "fontSize": "44px",
+      "lineHeight": 1,
+      "fontWeight": 700,
+      "usage": "O número principal de um tile de métrica. v1: 46, 44 e 40 px em lugares diferentes; a v2 fica só com 44.",
+      "sample": "52 bpm",
+      "letterSpacing": "-0.01em"
+     },
+     {
+      "name": "metric-md",
+      "fontSize": "34px",
+      "lineHeight": 1,
+      "fontWeight": 800,
+      "usage": "KPI do Financeiro. Igual à v1.",
+      "sample": "R$ 3.480,00",
+      "letterSpacing": "-0.02em"
+     },
+     {
+      "name": "metric-sm",
+      "fontSize": "28px",
+      "lineHeight": "34px",
+      "fontWeight": 700,
+      "usage": "Tempos e ritmos da prova, antes e depois da composição. v1: 26 e 30 px; a v2 fica só com 28.",
+      "sample": "1:45:00",
+      "letterSpacing": "-0.01em"
+     },
+     {
+      "name": "metric-xs",
+      "fontSize": "20px",
+      "lineHeight": "28px",
+      "fontWeight": 700,
+      "usage": "Números de apoio dentro de um tile. Igual à v1 (text-xl).",
+      "sample": "18,0 km",
+      "letterSpacing": "-0.01em"
+     }
+    ]
+   },
+   {
+    "name": "Texto",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "body-lg",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 400,
+      "usage": "Texto digitado em campos e rótulo do botão grande. Igual à v1 (text-base).",
+      "sample": "72,4"
+     },
+     {
+      "name": "body",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400,
+      "usage": "O texto padrão da interface. Igual à v1 (text-sm).",
+      "sample": "Pico de hoje 88, 4 acima da média de 7 dias."
+     },
+     {
+      "name": "label",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 600,
+      "usage": "Rótulo forte e curto: estado da Garmin. Igual à v1.",
+      "sample": "Garmin conectado"
+     },
+     {
+      "name": "caption",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 400,
+      "usage": "Legendas, dicas, eixos de gráfico e selos. Igual à v1 (text-xs).",
+      "sample": "Estimativa: carga dos últimos 7 dias."
+     },
+     {
+      "name": "micro",
+      "fontSize": "11px",
+      "lineHeight": "14px",
+      "fontWeight": 400,
+      "usage": "Rótulos da barra inferior no celular. Igual à v1.",
+      "sample": "Composição"
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-hair",
+    "value": "2px",
+    "usage": "Entre linhas de um mesmo bloco de texto (gap-0.5)."
+   },
+   {
+    "name": "space-tight",
+    "value": "4px",
+    "usage": "Itens colados: lista da navegação, padding interno do Segmented (gap-1, p-1)."
+   },
+   {
+    "name": "space-snug",
+    "value": "6px",
+    "usage": "Rótulo e campo; ponto e legenda (gap-1.5)."
+   },
+   {
+    "name": "space-sm",
+    "value": "8px",
+    "usage": "Ícone e texto dentro de um botão ou selo (gap-2)."
+   },
+   {
+    "name": "space-md",
+    "value": "12px",
+    "usage": "Padding horizontal de controles; entre blocos pequenos (gap-3, px-3). Absorve os 10 px (gap-2.5) da v1."
+   },
+   {
+    "name": "space-lg",
+    "value": "16px",
+    "usage": "Entre o cabeçalho e o corpo de um tile; entre tiles no celular (gap-4). Absorve os 14 px (p-3.5) da v1."
+   },
+   {
+    "name": "space-xl",
+    "value": "20px",
+    "usage": "Padding de um tile e do Sheet; entre seções da página (p-5, gap-5). Absorve os 24 px (gap-6) da v1."
+   },
+   {
+    "name": "space-2xl",
+    "value": "28px",
+    "usage": "Entre os blocos da barra lateral; margem da capa (gap-7)."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-dot",
+    "value": "4px",
+    "usage": "Quadradinho de categoria, topo de barras finas. v1: 3 px."
+   },
+   {
+    "name": "radius-chip",
+    "value": "8px",
+    "usage": "Chip de ícone, selo da marca, opção do Segmented, Skeleton, tooltip. v1: 6, 8, 9 e 10 px."
+   },
+   {
+    "name": "radius-control",
+    "value": "12px",
+    "usage": "Botões, campos, itens de navegação, Segmented. Igual à v1; absorve os 14 px da tela de entrada."
+   },
+   {
+    "name": "radius-tile",
+    "value": "20px",
+    "usage": "Tiles e o Sheet. Igual à v1; absorve os 22 px do cartão de entrada."
+   },
+   {
+    "name": "radius-pill",
+    "value": "999px",
+    "usage": "Selos, barras de progresso, pontos e o botão de fechar. v1: rounded-full."
+   }
+  ]
+ },
+ "shadow": {
+  "tokens": [
+   {
+    "name": "shadow-overlay",
+    "value": {
+     "dark": "0 18px 40px -12px #000000a6",
+     "light": "0 18px 40px -14px #18202b3d"
+    },
+    "usage": "Tooltip de gráfico e Sheet: o que flutua sobre a página. NOVO: a v1 usa o shadow-xl do Tailwind, que some no tema escuro. Tiles não levam sombra."
+   },
+   {
+    "name": "shadow-glow",
+    "value": "0 30px 80px -30px #e0457b73",
+    "usage": "Brilho rosa sob o cartão da tela de entrada. Igual à v1, agora com nome."
+   }
+  ]
+ }
+}
