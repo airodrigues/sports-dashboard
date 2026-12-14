@@ -1,0 +1,352 @@
+/* Chronograph: instrumento físico & relojoaria suíça (Braun / Teenage Engineering). */
+[data-layout='chronograph'] {
+  --color-bg: #0b0c0e;
+  --color-surface: #15171b;
+  --color-raised: #08090b;
+  --color-ink: #f1f2f4;
+  --color-ink-2: #a0a6b0;
+  --color-ink-3: #838a95;
+  --color-line: #ffffff18;
+  --color-line-strong: #ffffff30;
+  --color-track: #ffffff1a;
+  --brand: #ff5c1a;
+  --color-accent: #ff5c1a;
+  --color-on-accent: #0b0c0e;
+  --color-good-ink: #2dd4bf;
+  --color-good-soft: #2dd4bf;
+  --radius-tile: 10px;
+  --radius-control: 6px;
+  --radius-chip: 4px;
+  --hw-bevel-hi: #ffffff10;
+  --hw-bevel-lo: #00000080;
+  --hw-oled: #050709;
+  --hw-oled-ink: #5eead4;
+}
+[data-layout='chronograph'][data-theme] {
+  --color-bg: #e4e1da;
+  --color-surface: #f4f2ed;
+  --color-raised: #d8d4cb;
+  --color-ink: #18191b;
+  --color-ink-2: #4a4a46;
+  --color-ink-3: #5e5d58;
+  --color-line: #18191b22;
+  --color-line-strong: #18191b42;
+  --color-track: #18191b18;
+  --brand: #ff4f00;
+  --color-accent: #cc3f00;
+  --color-on-accent: #ffffff;
+  --color-good-ink: #15803d;
+  --color-good-soft: #15803d;
+  --hw-bevel-hi: #ffffffcc;
+  --hw-bevel-lo: #0000001f;
+  --hw-oled: #14171c;
+  --hw-oled-ink: #86efac;
+}
+
+[data-layout='chronograph'] .tile {
+  border: 1px solid var(--color-line-strong);
+  box-shadow:
+    inset 0 1px 0 var(--hw-bevel-hi),
+    0 2px 5px var(--hw-bevel-lo);
+}
+[data-layout='chronograph'] .tile > header h2 {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+[data-layout='chronograph'] .page-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(24px, 3vw, 38px);
+  letter-spacing: -0.04em;
+}
+[data-layout='chronograph'] .numeral {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+[data-layout='chronograph'] [data-brand-mark] {
+  background: var(--brand) !important;
+  color: var(--color-on-accent);
+  border-radius: 6px;
+  transform: none;
+}
+[data-layout='chronograph'] .tone-amber .bg-track > div {
+  background: repeating-linear-gradient(90deg, var(--brand) 0 7px, transparent 7px 10px);
+}
+
+@media (min-width: 1024px) {
+  [data-layout='chronograph'] aside nav {
+    counter-reset: hw-nav;
+    gap: 6px;
+  }
+  [data-layout='chronograph'] aside nav a {
+    counter-increment: hw-nav;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    box-shadow:
+      0 2px 0 var(--hw-bevel-lo),
+      inset 0 1px 0 var(--hw-bevel-hi);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    min-height: 38px;
+  }
+  [data-layout='chronograph'] aside nav a::before {
+    content: '0' counter(hw-nav);
+    font-size: 10px;
+    opacity: 0.65;
+  }
+  [data-layout='chronograph'] aside nav a svg {
+    display: none;
+  }
+  [data-layout='chronograph'] aside nav a.active {
+    background: var(--brand);
+    color: var(--color-on-accent);
+    border-color: var(--brand);
+    box-shadow: inset 0 1px 3px #00000040;
+  }
+}
+
+/* Chronograph Focus Deck */
+.chrono-deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.chrono-mod,
+.chrono-body,
+.chrono-mixer,
+.chrono-plate {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow:
+    inset 0 1px 0 var(--hw-bevel-hi),
+    0 2px 5px var(--hw-bevel-lo);
+  min-width: 0;
+}
+.chrono-mod {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chrono-head,
+.chrono-mixer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.chrono-head b,
+.chrono-mixer-head strong {
+  color: var(--color-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chrono-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+.chrono-val em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--color-ink-3);
+  font-weight: 600;
+}
+.chrono-oled {
+  background: var(--hw-oled);
+  color: var(--hw-oled-ink);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  padding: 6px;
+  box-shadow: inset 0 2px 6px #00000090;
+}
+.chrono-ecg canvas {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+.chrono-leds {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+}
+.chrono-led {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-line-strong);
+  opacity: 0.3;
+}
+.chrono-led.is-low,
+.chrono-led.is-mid,
+.chrono-led.is-hi {
+  opacity: 1;
+}
+.chrono-led.is-low {
+  background: var(--color-good-ink);
+}
+.chrono-led.is-mid {
+  background: var(--color-warn);
+}
+.chrono-led.is-hi {
+  background: var(--brand);
+}
+.chrono-dial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chrono-arc {
+  width: 96px;
+  height: 52px;
+  flex-shrink: 0;
+}
+.chrono-tachy {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+}
+.chrono-body {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.chrono-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.chrono-score-box span,
+.chrono-score-box small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  opacity: 0.75;
+}
+.chrono-score-box strong {
+  font-size: 36px;
+  line-height: 1.05;
+  color: var(--brand);
+}
+.chrono-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.chrono-spec {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  padding: 10px;
+}
+.chrono-spec span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-3);
+}
+.chrono-spec strong {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 17px;
+}
+.chrono-mixer,
+.chrono-plate {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.chrono-faders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.chrono-fader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 1.2fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  min-height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-raised);
+  text-align: left;
+  font-size: 12px;
+}
+.chrono-fader[aria-pressed='true'] {
+  border-color: var(--brand);
+}
+.chrono-fader-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.chrono-fader-track {
+  height: 8px;
+  background: var(--color-surface);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.chrono-fader-fill {
+  display: block;
+  height: 100%;
+}
+.chrono-fader-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+.chrono-plate-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chrono-plate-main strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 30px;
+}
+.chrono-plate-main em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--color-ink-3);
+}
+@media (max-width: 1023px) {
+  .chrono-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chrono-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .chrono-deck,
+  .chrono-body,
+  .chrono-faders {
+    grid-template-columns: 1fr;
+  }
+}

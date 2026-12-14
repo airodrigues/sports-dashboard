@@ -1,5 +1,12 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
-export const layouts = { gazeta: 'Gazeta', orbita: 'Órbita', pista: 'Pista', zonas: 'Zonas 2' } as const;
+export const layouts = {
+  gazeta: 'Gazeta',
+  orbita: 'Órbita',
+  pista: 'Pista',
+  zonas: 'Zonas 2',
+  chronograph: 'Chronograph',
+  monolith: 'Monolith',
+} as const;
 export type Layout = keyof typeof layouts;
 export const sections = {
   '/': 'Painel',

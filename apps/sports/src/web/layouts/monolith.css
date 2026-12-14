@@ -1,0 +1,275 @@
+/* Monolith: matriz arquitetônica suíça edge-to-edge + inspetor persistente. */
+[data-layout='monolith'] {
+  --color-bg: #050507;
+  --color-surface: #0b0b0f;
+  --color-raised: #13131a;
+  --color-ink: #ffffff;
+  --color-ink-2: #a5a5b0;
+  --color-ink-3: #8c8c98;
+  --color-line: #ffffff24;
+  --color-line-strong: #ffffff5c;
+  --color-track: #ffffff1f;
+  --brand: #d4ff00;
+  --color-accent: #d4ff00;
+  --color-on-accent: #050507;
+  --color-good-ink: #34d399;
+  --color-good-soft: #34d399;
+  --color-bad-ink: #ff3b5c;
+  --radius-tile: 0px;
+  --radius-control: 0px;
+  --radius-chip: 0px;
+  --radius-dot: 0px;
+}
+[data-layout='monolith'][data-theme] {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-raised: #f0f0f2;
+  --color-ink: #09090b;
+  --color-ink-2: #484850;
+  --color-ink-3: #5b5b64;
+  --color-line: #09090b24;
+  --color-line-strong: #09090b70;
+  --color-track: #09090b18;
+  --brand: #0047ff;
+  --color-accent: #0047ff;
+  --color-on-accent: #ffffff;
+  --color-good-ink: #047857;
+  --color-good-soft: #047857;
+  --color-bad-ink: #e11d48;
+}
+
+[data-layout='monolith'] .tile,
+[data-layout='monolith'] [role='dialog'] {
+  box-shadow: none;
+}
+[data-layout='monolith'] [data-brand-mark] {
+  background: var(--color-ink) !important;
+  color: var(--color-bg);
+  border-radius: 0;
+  transform: none;
+}
+[data-layout='monolith'] .page-title {
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+[data-layout='monolith'] .stagger {
+  gap: 1px;
+  background: var(--color-line);
+  border: 1px solid var(--color-line);
+}
+[data-layout='monolith'] .stagger > .tile {
+  border: 0;
+}
+[data-layout='monolith'] .tile > header h2 {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* Desktop: restaura coluna-mestre esquerda fixa com links edge-to-edge */
+@media (min-width: 1024px) {
+  [data-layout='monolith'] #root > div {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    max-width: none;
+  }
+  [data-layout='monolith'] aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    border-right: 1px solid var(--color-line);
+    background: var(--color-surface);
+    gap: 0;
+  }
+  [data-layout='monolith'] aside > div:first-child {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  [data-layout='monolith'] aside nav {
+    flex-direction: column;
+    counter-reset: sw-nav;
+    gap: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  [data-layout='monolith'] aside nav a {
+    counter-increment: sw-nav;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-line);
+    padding: 0 20px;
+    min-height: 48px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  [data-layout='monolith'] aside nav a:last-child {
+    border-bottom: 0;
+  }
+  [data-layout='monolith'] aside nav a::before {
+    content: '0' counter(sw-nav);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    opacity: 0.6;
+  }
+  [data-layout='monolith'] aside nav a svg {
+    display: none;
+  }
+  [data-layout='monolith'] aside nav a.active {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  [data-layout='monolith'] aside > div:last-child {
+    margin-top: auto;
+    padding: 18px 20px;
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+/* Monolith Swiss Matrix & Waffle */
+.mono-matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.mono-poster,
+.mono-waffle-box {
+  padding: 20px;
+  border-right: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.mono-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+.mono-poster strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(44px, 5vw, 68px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.mono-poster em {
+  font-style: normal;
+  font-size: 16px;
+  margin-left: 6px;
+  color: var(--brand);
+}
+.mono-poster b {
+  font-size: 16px;
+  font-weight: 800;
+}
+.mono-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mono-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-line);
+}
+.mono-tabs button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-right: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+}
+.mono-tabs button:last-child {
+  border-right: 0;
+}
+.mono-tabs button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.mono-readout {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1;
+}
+.mono-readout > div span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-3);
+}
+.mono-readout > div strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 32px;
+  font-weight: 900;
+}
+.mono-readout > div em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--color-ink-2);
+}
+.mono-readout dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--color-line);
+  padding-top: 12px;
+  gap: 12px;
+}
+.mono-readout dt {
+  font-size: 11px;
+  color: var(--color-ink-3);
+}
+.mono-readout dd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.mono-waffle {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 240px;
+  margin-top: 6px;
+}
+.mono-waffle-dot {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  min-width: 14px;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 767px) {
+  .mono-matrix {
+    grid-template-columns: 1fr;
+  }
+  .mono-poster,
+  .mono-waffle-box {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}

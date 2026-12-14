@@ -1,6 +1,6 @@
 import { layouts, sections, useLayouts, saveLayouts, type Layout } from '../../lib/layout';
-import { Newspaper, Orbit, Flag, LayoutGrid } from 'lucide-react';
-const icons = { gazeta: Newspaper, orbita: Orbit, pista: Flag, zonas: LayoutGrid };
+import { Newspaper, Orbit, Flag, LayoutGrid, Gauge, Grid2x2 } from 'lucide-react';
+const icons = { gazeta: Newspaper, orbita: Orbit, pista: Flag, zonas: LayoutGrid, chronograph: Gauge, monolith: Grid2x2 };
 const names = Object.keys(layouts) as Layout[];
 export function LayoutChoice() {
   const prefs = useLayouts();

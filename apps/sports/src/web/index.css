@@ -4,5 +4,7 @@
 @import './layouts/gazeta.css';
 @import './layouts/orbita.css';
 @import './layouts/pista.css';
+@import './layouts/chronograph.css';
+@import './layouts/monolith.css';
 @import './layouts/choice.css';
 @source '../../../../packages/ui/src';
