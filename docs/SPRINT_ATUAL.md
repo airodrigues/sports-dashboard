@@ -7,8 +7,8 @@ Implementação fab6c22 da branch codex/layouts-gazeta integrada a main por fast
 - Os protótipos e o acervo pessoal são entregas externas ao Git. A implementação do app independe desses arquivos.
 
 ## Produção
-Publicado em https://sports.toolcraftweb.com com o build testado de fab6c22. Versão Cloudflare ffbd70f7-b476-4420-bd07-916790a26e54. O D1 não tinha migrações pendentes. Wrangler preservou as variáveis e os segredos existentes.
-A página inicial e /api/health responderam 200. /api/overview sem sessão respondeu 401. Os hashes de JS e CSS principais, gravura e sw.js coincidiram com os arquivos locais.
+Publicado em https://sports.toolcraftweb.com com o build testado de ca2ce5e (Chronograph e Monolith como opções em Configurações → Aparência, mantendo Gazeta como padrão). Versão Cloudflare 081304f6-50ae-4a1d-b501-a744d66e588d. O D1 não tinha migrações pendentes. Wrangler preservou as variáveis e os segredos existentes.
+A página inicial e /api/health responderam 200. /api/overview sem sessão respondeu 401. Em apps/sports, pnpm typecheck e pnpm test passaram (36 arquivos, 464 testes).
 
 ## Próximo passo
 Avaliar em dispositivo físico com a sessão habitual. Não foram validados em produção os fluxos autenticados, o uso offline após atualização, as integrações externas e a acessibilidade completa.
