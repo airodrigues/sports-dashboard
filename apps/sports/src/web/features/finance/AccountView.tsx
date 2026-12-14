@@ -1,3 +1,4 @@
+import {Spending} from '../../Focus';
 import { Tile } from '@hub/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -64,6 +65,7 @@ export function AccountView({ months, colorOf: shared, month, onMonth, hideIncom
         title={`Conta corrente de ${monthLabel(ref)}`}
         subtitle={`${entries.length} movimentos · entradas${visible} ${formatBRL(inflow)} · saídas${visible} ${formatBRL(outflow)}`}
       />
+      <Spending rows={rows} colorOf={colorOf} />
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {rows.length > 0 ? (
           <CategoryRanking

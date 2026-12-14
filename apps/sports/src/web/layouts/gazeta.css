@@ -1,0 +1,448 @@
+/* Segunda rodada */
+:where(html[data-layout]:not([data-layout='zonas'])) .orbit,
+:where(html[data-layout]:not([data-layout='zonas'])) .print {
+  display: none;
+}
+:where(html[data-layout]:not([data-layout='zonas'])):root {
+  --color-on-ink: var(--color-bg);
+  --color-ink-hover: var(--color-ink);
+  --color-focus: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) #root > div {
+  max-width: 1500px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile,
+:where(html[data-layout]:not([data-layout='zonas'])) main h2 {
+  scroll-margin-top: 64px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) aside [role='status'] {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) aside .mt-auto {
+  margin: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) aside > div:first-child button {
+  margin-left: 12px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .home .tile-tone h2 span span {
+  background: transparent;
+  width: 22px;
+  height: 22px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.fin, .bio) .tile-hero {
+  background: var(--color-raised);
+  color: var(--color-ink);
+  --ring: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero h2,
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero h2 {
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) #root > div {
+    display: block;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) aside {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    padding: 17px 32px;
+    border: 0;
+    background: none;
+    gap: 8px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) aside nav {
+    flex-direction: row;
+  }
+}
+/* Gazeta */
+[data-layout='gazeta'] {
+  --color-bg: #191917;
+  --color-surface: #191917;
+  --color-raised: #292926;
+  --color-line: #ede8d742;
+  --color-line-strong: #efe9d37d;
+  --color-ink: #f4f0e5;
+  --color-ink-2: #d6d2c8;
+  --color-ink-3: #b2aea5;
+  --brand: #ff583e;
+  --color-accent: #ff755e;
+  --radius-tile: 0px;
+  --radius-chip: 0px;
+  --radius-control: 2px;
+}
+[data-layout='gazeta'][data-theme] {
+  --color-bg: #f6f3e9;
+  --color-surface: #f6f3e9;
+  --color-raised: #eae6d9;
+  --color-line: #1b181638;
+  --color-line-strong: #1b18168a;
+  --color-ink: #181816;
+  --color-ink-2: #45453e;
+  --color-ink-3: #656359;
+  --brand: #d5250b;
+  --color-accent: #ba2009;
+}
+[data-layout='gazeta'] #root > div {
+  max-width: 1430px;
+}
+[data-layout='gazeta'] [data-brand-mark] {
+  display: none;
+}
+[data-layout='gazeta'] aside > div:first-child {
+  font:
+    italic 900 62px/0.93 Georgia,
+    serif;
+  letter-spacing: -5px;
+}
+[data-layout='gazeta'] aside > div:first-child:before {
+  content: '✳';
+  font: 48px/1 Georgia;
+  color: var(--brand);
+}
+[data-layout='gazeta'] aside nav a {
+  color: var(--color-ink);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+[data-layout='gazeta'] aside nav .active {
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
+}
+[data-layout='gazeta'] aside nav svg {
+  display: none;
+}
+[data-layout='gazeta'] aside nav {
+  counter-reset: section;
+  gap: 0;
+}
+[data-layout='gazeta'] aside nav a:before {
+  counter-increment: section;
+  content: '0' counter(section);
+  font: italic 12px Georgia;
+  color: var(--color-accent);
+}
+[data-layout='gazeta'] aside [role='status'] {
+  text-align: right;
+}
+[data-layout='gazeta'] main {
+  padding-top: 0;
+}
+[data-layout='gazeta'] main > div > header {
+  border-top: 4px double var(--color-ink);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-ink);
+}
+[data-layout='gazeta'] .page-title {
+  font:
+    700 clamp(30px, 4vw, 59px)/1 Georgia,
+    serif;
+  letter-spacing: -0.052em;
+}
+[data-layout='gazeta'] .home .page-title {
+  font-size: 25px;
+  font-style: italic;
+}
+[data-layout='gazeta'] .home > header > div:first-child {
+  align-items: center;
+}
+[data-layout='gazeta'] .home > header > div:first-child > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+[data-layout='gazeta'] .home > header p {
+  margin: 0;
+  font:
+    12px Consolas,
+    monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+[data-layout='gazeta'] main > div {
+  gap: 0;
+}
+[data-layout='gazeta'] .stagger {
+  gap: 1px;
+  background: var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+[data-layout='gazeta'] .stagger > * {
+  background: var(--color-bg);
+  padding: 22px;
+  min-width: 0;
+}
+[data-layout='gazeta'] .tile {
+  border: 0;
+  border-radius: 0;
+  gap: 15px;
+}
+[data-layout='gazeta'] .tile > header h2,
+[data-layout='gazeta'] .tile-hero > header h2,
+[data-layout='gazeta'] .stagger > div > h2 {
+  font:
+    700 21px/1.14 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+[data-layout='gazeta'] .tile header h2 svg {
+  display: none;
+}
+[data-layout='gazeta'] .tile header h2 > span > span {
+  display: none;
+}
+[data-layout='gazeta'] .tile .num-tone,
+[data-layout='gazeta'] .fin .num-kpi {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+[data-layout='gazeta'] .tile .num-tone {
+  font-size: 45px;
+}
+[data-layout='gazeta'] .event .hero-band {
+  background: none;
+  padding: 0;
+  position: relative;
+  min-height: 345px;
+}
+[data-layout='gazeta'] :is(.event, .invite) .land {
+  background: url('../gazeta.webp') center/contain no-repeat;
+  position: absolute;
+  inset: 0 0 0 48%;
+  mix-blend-mode: multiply;
+  z-index: -1;
+}
+[data-layout='gazeta']:not([data-theme]) :is(.event, .invite) .land {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+[data-layout='gazeta'] .event .hero-band > div:last-child {
+  width: 48%;
+  gap: 15px;
+}
+[data-layout='gazeta'] .event .eyebrow {
+  color: var(--color-accent);
+  letter-spacing: 0.18em;
+}
+[data-layout='gazeta'] .event h2 {
+  font:
+    italic 700 clamp(42px, 4.5vw, 72px)/0.99 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+}
+[data-layout='gazeta'] .event [role='img'] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+}
+[data-layout='gazeta'] .event [role='img'] svg {
+  display: none;
+}
+[data-layout='gazeta'] .event [role='img'] > div {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+[data-layout='gazeta'] .event .num-hero {
+  font: italic bold 27px/1 Georgia;
+  color: var(--color-accent);
+}
+[data-layout='gazeta'] .event [role='img'] span + span {
+  font: italic 17px Georgia;
+}
+[data-layout='gazeta'] .event dl {
+  border-block: 1px solid var(--color-line);
+  padding: 15px 0;
+  gap: 16px 8px;
+}
+[data-layout='gazeta'] .event dd {
+  font-size: clamp(15px, 1.22vw, 20px);
+  margin-top: 3px;
+}
+[data-layout='gazeta'] .event .hero-band > div:last-child > p {
+  font:
+    italic 17px/1.3 Georgia,
+    serif;
+}
+[data-layout='gazeta'] .home .tone-calm dl > div {
+  background: none;
+  border-radius: 0;
+  border-left: 1px solid var(--color-line);
+  padding: 4px 6px;
+}
+[data-layout='gazeta'] .home .tone-calm header + div > p {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  padding: 12px 0 0;
+  color: var(--color-ink);
+  font: italic 18px Georgia;
+}
+[data-layout='gazeta'] .fin > [role='radiogroup'] {
+  padding: 0;
+  border: none;
+  gap: 14px;
+  margin-block: 7px;
+}
+[data-layout='gazeta'] .fin > [role='radiogroup'] button {
+  font-family: Georgia;
+  font-weight: bold;
+}
+[data-layout='gazeta'] .fin > div.flex {
+  gap: 12px;
+}
+[data-layout='gazeta'] .fin > div.flex > div:first-child {
+  border-block: 1px solid var(--color-line-strong);
+  padding: 9px 0;
+  justify-content: center;
+}
+[data-layout='gazeta'] .fin > div.flex > div:first-child h2 {
+  font: italic bold 24px Georgia;
+  letter-spacing: -0.045em;
+}
+[data-layout='gazeta'] :is(.fin, .bio) .tile-hero {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+[data-layout='gazeta'] .bio .tile-hero {
+  --ring: var(--brand);
+}
+[data-layout='gazeta'] :is(.fin, .bio) .tile-hero > header h2 {
+  color: inherit;
+}
+[data-layout='gazeta'] .fin .tile-hero .num-kpi {
+  font-size: min(50px, 14cqi);
+}
+[data-layout='gazeta'] .bio .tile-hero + .tile > div.grid > div {
+  border-top: 2px solid var(--color-ink);
+  padding-top: 9px;
+}
+[data-layout='gazeta'] :is(th, td) {
+  font-family: Georgia, serif;
+}
+[data-layout='gazeta'] .tile > header > div {
+  font: italic 14px Georgia;
+}
+@media (min-width: 1024px) {
+  [data-layout='gazeta'] .home :is(.event, .invite) {
+    grid-column: span 8;
+  }
+  [data-layout='gazeta'] .home .tone-calm {
+    grid-column: span 4;
+  }
+  [data-layout='gazeta'] .home .forecast {
+    grid-row: 2;
+    grid-column: 1/7;
+  }
+  [data-layout='gazeta'] .home .stagger:has(.event) .tone-blue {
+    grid-column: 7/10;
+    grid-row: 2;
+  }
+  [data-layout='gazeta'] .home .stagger:has(.event) .tone-amber {
+    grid-column: 10/13;
+    grid-row: 2;
+  }
+  [data-layout='gazeta'] .home :is(.tone-pink, .tone-green, .tone-violet) {
+    grid-column: span 4;
+  }
+  [data-layout='gazeta'] .home .stagger:has(.event) > :nth-child(n + 9) {
+    order: 3;
+  }
+  [data-layout='gazeta'] .home .tone-calm .num-tone {
+    font-size: 70px;
+  }
+  [data-layout='gazeta'] .fin .tile-hero:has(.num-kpi) {
+    order: -1;
+  }
+  [data-layout='gazeta'] .races .stagger > .tile:first-child {
+    grid-column: 1/7;
+    grid-row: 1/3;
+  }
+  [data-layout='gazeta'] .races .stagger > .tile:not(:first-child) {
+    grid-column: 7/13;
+  }
+}
+@media (max-width: 1023px) {
+  [data-layout='gazeta'] main {
+    padding-top: 16px;
+  }
+  [data-layout='gazeta'] .event .hero-band {
+    display: block;
+    min-height: 0;
+  }
+  [data-layout='gazeta'] .event .hero-band > div:last-child {
+    width: 100%;
+    max-width: none;
+  }
+  [data-layout='gazeta'] :is(.event, .invite) .land {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 2.15;
+    margin-bottom: 12px;
+  }
+  [data-layout='gazeta'] .event [role='img'] {
+    top: 0;
+    bottom: auto;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  [data-layout='gazeta'] .home > header > div:first-child > div:first-child {
+    display: grid;
+    gap: 5px;
+  }
+  [data-layout='gazeta'] .home > header p {
+    font-size: 10px;
+  }
+  [data-layout='gazeta'] .event .hero-band {
+    padding: 0 !important;
+  }
+  [data-layout='gazeta'] .stagger > * {
+    padding: 16px;
+  }
+  [data-layout='gazeta'] .fin > [role='radiogroup'] {
+    gap: 2px;
+  }
+}
+[data-layout='gazeta'] .event .hero-band {
+  background: var(--color-bg);
+}
+[data-layout='gazeta'] :is(.event, .invite) .land {
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 95%, transparent);
+}
+[data-layout='gazeta'] .tile-hero .num-kpi {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  [data-layout='gazeta'] .fin > [role='radiogroup'] button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+}
+
+[data-layout='gazeta'] .invite {
+  isolation: isolate;
+}
+@media (min-width: 1024px) {
+  [data-layout='gazeta'] .invite {
+    min-height: 305px;
+  }
+  [data-layout='gazeta'] .invite > div:last-child {
+    max-width: 45%;
+  }
+  [data-layout='gazeta'] .invite ~ :is(.tone-pink, .tone-green) {
+    grid-column: span 6;
+  }
+}

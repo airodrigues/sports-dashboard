@@ -1,0 +1,402 @@
+[data-layout='pista'] {
+  --color-bg: #10110e;
+  --color-surface: #1d1e19;
+  --color-raised: #2b2c24;
+  --color-ink: #f4f5e9;
+  --color-ink-2: #cccebf;
+  --color-ink-3: #acaf9e;
+  --color-line: #f2f4d72b;
+  --color-line-strong: #d4d5c256;
+  --brand: #d2fc32;
+  --color-accent: #d2fc32;
+  --radius-tile: 5px;
+  --radius-control: 5px;
+  --radius-chip: 3px;
+  --poster: #d3ff35;
+  --printink: #15170c;
+}
+[data-layout='pista'][data-theme] {
+  --color-bg: #f5f5ee;
+  --color-surface: #fffffc;
+  --color-raised: #eaeae0;
+  --color-ink: #15160f;
+  --color-ink-2: #424536;
+  --color-ink-3: #555845;
+  --color-line: #1e210f26;
+  --color-line-strong: #1e210f5c;
+  --brand: #382de4;
+  --color-accent: #3521bd;
+  --poster: #3924e4;
+  --printink: #e6ff63;
+}
+[data-layout='pista'] aside > div:first-child {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  font-style: italic;
+  text-transform: uppercase;
+}
+[data-layout='pista'] [data-brand-mark] {
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 8px, transparent 8px 12px) !important;
+  transform: skew(-24deg);
+  border-radius: 0;
+}
+[data-layout='pista'] [data-brand-mark] svg {
+  display: none;
+}
+[data-layout='pista'] aside nav {
+  gap: 2px;
+}
+[data-layout='pista'] aside nav a {
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+[data-layout='pista'] aside nav a svg {
+  display: none;
+}
+[data-layout='pista'] aside nav a.active {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+[data-layout='pista'] .page-title {
+  font-size: clamp(32px, 3vw, 48px);
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+[data-layout='pista'] main > div > header {
+  border-top: 2px solid var(--color-ink);
+  padding-top: 16px;
+}
+[data-layout='pista'] .home > header > div:first-child {
+  align-items: center;
+}
+[data-layout='pista'] .print {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  background: var(--poster);
+  color: var(--printink);
+  padding: 26px 26px 0;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 5px;
+  container-type: inline-size;
+}
+:where(html[data-layout='pista']) .print small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+:where(html[data-layout='pista']) .print strong {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqi;
+  font-size: clamp(60px, 43cqi, 210px);
+  font-weight: 900;
+  letter-spacing: -0.105em;
+  font-style: italic;
+  line-height: 0.95;
+  margin: 15px 0 10px -1.8cqi;
+}
+:where(html[data-layout='pista']) .print strong em {
+  font-size: 7.4cqi;
+  letter-spacing: -0.075em;
+}
+:where(html[data-layout='pista']) .print > b {
+  font-size: 8.6cqi;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+:where(html[data-layout='pista']) .bio .print strong {
+  font-size: 32cqi;
+}
+:where(html[data-layout='pista']) .fin .print strong {
+  font-size: 31cqi;
+}
+:where(html[data-layout='pista']) .settings .print strong {
+  font-size: 38cqi;
+}
+:where(html[data-layout='pista']) .print > svg {
+  width: calc(100% + 52px);
+  overflow: hidden;
+  align-self: center;
+  flex: 1 1 auto;
+  min-height: 100px;
+  max-height: 380px;
+  margin-top: 18px;
+}
+:where(html[data-layout='pista']) .idx {
+  order: 5;
+  margin: 0 -26px;
+  overflow-y: auto;
+  max-height: 32%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-3) var(--color-surface);
+}
+:where(html[data-layout='pista']) .idx button {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-bottom: 1px solid var(--color-ink-3);
+  padding: 11px 22px;
+  font-weight: 600;
+  font-size: 14px;
+}
+:where(html[data-layout='pista']) .idx button span {
+  font: 12px Consolas;
+  opacity: 0.75;
+}
+:where(html[data-layout='pista']) .idx button svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+:where(html[data-layout='pista']) .idx button:hover,
+:where(html[data-layout='pista']) .idx button:focus-visible {
+  background: var(--poster);
+  color: var(--printink);
+}
+[data-layout='pista'] .stagger {
+  gap: 10px;
+  min-width: 0;
+}
+[data-layout='pista'] .tile {
+  border: 1px solid var(--color-line-strong);
+  gap: 14px;
+}
+[data-layout='pista'] .tile > header h2,
+[data-layout='pista'] .tile-hero > header h2 {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+[data-layout='pista'] .tile-tone header h2 svg {
+  color: var(--color-ink);
+}
+[data-layout='pista'] :is(.num-tone, .num-kpi, .num-hero) {
+  font-weight: 850;
+  letter-spacing: -0.07em;
+}
+[data-layout='pista'] .tile-hero {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  --ring: var(--poster);
+}
+[data-layout='pista'] .event .hero-band {
+  background: var(--color-surface);
+  padding: 20px;
+}
+[data-layout='pista'] .event [role='img'] circle:last-child {
+  stroke: var(--brand);
+}
+[data-layout='pista'] .event h2 {
+  font-size: 36px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.055em;
+}
+[data-layout='pista'] .event .hero-band > div:last-child {
+  max-width: none;
+}
+[data-layout='pista'] .event dl {
+  border-block: 1px solid var(--color-line);
+  padding-block: 12px;
+}
+[data-layout='pista'] .home .tone-calm dl > div {
+  border-radius: 3px;
+}
+[data-layout='pista'] .fin > [role='radiogroup'] {
+  align-self: flex-start;
+}
+[data-layout='pista'] .fin .tile-hero h2,
+[data-layout='pista'] .bio .tile-hero h2 {
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  [data-layout='pista'] main {
+    padding-top: 0;
+  }
+  [data-layout='pista'] :is(.home, .races, .settings, .bio, .fin > div.flex):has(> .print) {
+    display: grid;
+    grid-template-columns: minmax(310px, 0.68fr) minmax(0, 1.32fr);
+    align-items: start;
+    gap: 17px;
+  }
+  [data-layout='pista'] :is(.home, .races, .settings, .bio, .fin > div.flex):has(> .print) > :not(.stagger, .print) {
+    grid-column: 1/-1;
+  }
+  [data-layout='pista'] .print {
+    position: sticky;
+    top: 16px;
+    height: calc(100dvh - 32px);
+    min-height: 525px;
+    max-height: 810px;
+  }
+  [data-layout='pista'] .stagger > .tile {
+    grid-column: span 12;
+  }
+  [data-layout='pista'] :is(.bio, .home) .stagger > .tile-tone:not(.tone-calm),
+  [data-layout='pista'] .bio .stagger > .tone-calm,
+  [data-layout='pista'] .settings .stagger > .tile:not(:last-child) {
+    grid-column: span 6;
+  }
+  [data-layout='pista'] .fin .stagger > .tile:has(.num-kpi):not(.tile-hero) {
+    grid-column: span 6;
+  }
+  [data-layout='pista'] .fin .stagger > .tile:has(.num-kpi):nth-last-child(3):nth-child(even) {
+    grid-column: span 12;
+  }
+  [data-layout='pista'] .home .stagger > .tone-calm {
+    grid-row: 1;
+  }
+  [data-layout='pista'] .home .tone-calm header + div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  [data-layout='pista'] .home .tone-calm header + div > p {
+    grid-column: 1/-1;
+  }
+  [data-layout='pista'] .home .stagger > .tone-blue,
+  [data-layout='pista'] .home .stagger > .tone-amber {
+    grid-row: 2;
+  }
+  [data-layout='pista'] .home .stagger > .tone-violet,
+  [data-layout='pista'] .home .stagger > .tone-pink {
+    grid-row: 3;
+  }
+  [data-layout='pista'] .home .stagger > .tone-green {
+    grid-column: span 12 !important;
+    grid-row: 4;
+  }
+  [data-layout='pista'] .home .forecast {
+    order: 0;
+  }
+  [data-layout='pista'] .fin > header,
+  :where(html[data-layout='pista']) .fin > div.flex:has(> .print) > div:first-child {
+    min-width: 0;
+  }
+}
+@media (max-width: 1150px) {
+  [data-layout='pista'] .home .tone-calm header + div {
+    display: flex;
+  }
+  [data-layout='pista'] .tile {
+    padding: 15px;
+  }
+  [data-layout='pista'] .event {
+    padding: 0;
+  }
+}
+@media (max-width: 1023px) {
+  [data-layout='pista'] .print {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    padding: 16px 0 0 16px;
+  }
+  :where(html[data-layout='pista']) .print > svg {
+    grid-column: 2;
+    grid-row: 1/4;
+    width: 100%;
+    max-height: 170px;
+    margin: 0;
+    align-self: stretch;
+    height: 100%;
+  }
+  :where(html[data-layout='pista']) .print small {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    gap: 5px;
+  }
+  :where(html[data-layout='pista']) .print strong,
+  :where(html[data-layout='pista']) .bio .print strong,
+  :where(html[data-layout='pista']) .settings .print strong {
+    font-size: min(21cqi, 100px);
+    margin: 12px 0 8px;
+    gap: 1cqi;
+  }
+  :where(html[data-layout='pista']) .fin .print strong {
+    font-size: min(14.5cqi, 70px);
+  }
+  :where(html[data-layout='pista']) .bio .print strong {
+    font-size: min(15cqi, 68px);
+  }
+  :where(html[data-layout='pista']) .print strong em {
+    font-size: min(4cqi, 22px);
+  }
+  :where(html[data-layout='pista']) .print > b {
+    font-size: min(5.3cqi, 26px);
+    padding-bottom: 13px;
+  }
+  :where(html[data-layout='pista']) .idx {
+    grid-column: 1/-1;
+    margin: 0 0 0 -16px;
+    display: flex;
+    overflow: auto;
+    max-height: none;
+  }
+  :where(html[data-layout='pista']) .idx button {
+    width: auto;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 10px;
+    gap: 8px;
+  }
+  [data-layout='pista'] .page-title {
+    font-size: clamp(21px, 6.5vw, 34px);
+  }
+}
+[data-layout='pista'] .bio .tile-hero {
+  --ring: var(--color-bg);
+}
+[data-layout='pista'] .print strong {
+  gap: 4cqi;
+}
+[data-layout='pista'] .fin .print strong {
+  font-size: 27cqi;
+}
+@media (max-width: 1023px) {
+  [data-layout='pista'] .fin .print strong {
+    font-size: min(13cqi, 68px);
+  }
+}
+@media (min-width: 1024px) {
+  [data-layout='pista'] .print {
+    top: 16px;
+  }
+}
+
+[data-layout='pista'] .print > b {
+  overflow-wrap: anywhere;
+  max-height: 3em;
+  overflow: auto;
+}
+[data-layout='pista'] .print strong {
+  flex-wrap: wrap;
+  row-gap: 0;
+  min-width: 0;
+}
+[data-layout='pista'] .print strong[data-long] {
+  font-size: min(24cqi, 115px);
+}
+@media (max-width: 1023px) {
+  [data-layout='pista'] .print strong[data-long] {
+    font-size: min(12cqi, 66px);
+  }
+}

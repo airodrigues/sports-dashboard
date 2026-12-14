@@ -4,10 +4,10 @@ Monorepo dos meus painéis pessoais. Cada área é um app separado, com seu pró
 
 | Pasta | O que é |
 |---|---|
-| `apps/sports` | Painel de treinos: Garmin, composição corporal, provas e clima |
+| `apps/sports` | Painel pessoal com Garmin, composição corporal, provas, clima e financeiro |
 | `packages/ui` | Design system compartilhado (tokens, componentes) |
 
-Futuras áreas (finanças, trabalho) entram como `apps/<nome>`, com Worker e banco D1 próprios. Dados de uma área nunca vão para o banco de outra.
+O Financeiro faz parte do Sports e usa o mesmo Worker e banco D1. Veja a [documentação do projeto](docs/INDEX.md) e as [opções de aparência](docs/APARENCIA.md).
 
 Design e plano: `docs/superpowers/specs/` e `docs/superpowers/plans/`.
 

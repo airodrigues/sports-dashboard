@@ -1,3 +1,4 @@
+import {Spending} from '../../Focus';
 import { Tile } from '@hub/ui';
 import { useMemo } from 'react';
 import { recurringCharges } from '../../../shared/finance/analysis';
@@ -93,7 +94,9 @@ export function FinancePanorama({ data, currentRef = thisMonth(), hideIncome = f
         </p>
       </div>
       {n > 0 && (
-        <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
+        <>
+        <Spending rows={p.categories} colorOf={colorOf} />
+      <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
           {!hideIncome && (
             <Tile className={kpi} title="Receitas" data-testid="pano-income">
               <p className={BIG}>{formatBRL(p.totals.income)}</p>
@@ -220,6 +223,7 @@ export function FinancePanorama({ data, currentRef = thisMonth(), hideIncome = f
             </dl>
           </Tile>
         </div>
+        </>
       )}
     </div>
   );

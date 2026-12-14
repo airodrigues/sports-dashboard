@@ -1,6 +1,7 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { Flag, HeartPulse, LayoutGrid, Scale, Settings, Wallet } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { LayoutContext, layoutFor, useLayouts } from '../lib/layout';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { SyncStatusDTO } from '../../shared/api-types';
 import { useOverview } from '../api';
 import { ThemeToggle } from '../features/settings/ThemeChoice';
@@ -79,7 +80,17 @@ const linkProps = { activeOptions: { exact: true, includeSearch: false } } as co
 
 export function AppShell({ children }: { children: ReactNode }) {
   const sync = useOverview().data?.sync;
+  const main = useRef<HTMLElement>(null);
+  const path = useRouterState({ select: state => state.location.pathname });
+  useLayoutEffect(() => { if (main.current) main.current.scrollTop = 0; }, [path]);
+  const layout = layoutFor(useLayouts(), path);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.layout = layout;
+    return () => { delete root.dataset.layout; };
+  }, [layout]);
   return (
+    <LayoutContext.Provider value={layout}>
     <div className="mx-auto min-h-dvh max-w-[1480px] lg:grid lg:grid-cols-[228px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-7 border-r border-line bg-bg/60 px-4 py-6 backdrop-blur lg:flex">
         <div className="flex items-center gap-2.5 text-lg font-extrabold">
@@ -112,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-col gap-5 px-4 pt-5 pb-28 md:px-8 lg:pt-7 lg:pb-10">{children}</main>
+      <main ref={main} className="flex min-w-0 flex-col gap-5 px-4 pt-5 pb-28 md:px-8 lg:pt-7 lg:pb-10">{children}</main>
 
       <nav
         aria-label="Seções"
@@ -133,5 +144,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ThemeToggle variant="bar" />
       </nav>
     </div>
+    </LayoutContext.Provider>
   );
 }

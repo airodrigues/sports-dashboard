@@ -1,0 +1,518 @@
+:where(html[data-layout]:not([data-layout='zonas'])) body,
+:where(html[data-layout]:not([data-layout='zonas']))[data-theme] body {
+  background: var(--color-bg);
+}
+:where(html[data-layout]:not([data-layout='zonas'])):root {
+  --color-bg: #101112;
+  --color-surface: #1c1d1f;
+  --color-raised: #27292c;
+  --color-ink: #fafafa;
+  --color-ink-2: #c2c5cb;
+  --color-ink-3: #a2a8af;
+  --color-line: #ffffff18;
+  --color-line-strong: #ffffff35;
+  --color-track: #ffffff1c;
+  --radius-tile: 16px;
+  --radius-control: 10px;
+  --brand: #ff733d;
+  --color-accent: #ff895e;
+  --color-on-zones: white;
+  --color-on-ink: var(--color-bg);
+  --color-focus: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])):root[data-theme] {
+  --color-bg: #f5f5f3;
+  --color-surface: white;
+  --color-raised: #f2f3f5;
+  --color-ink: #18191d;
+  --color-ink-2: #49515d;
+  --color-ink-3: #596271;
+  --color-line: #1825391a;
+  --color-line-strong: #18253935;
+  --color-track: #18253913;
+  --color-accent: #b53608;
+  --color-good-soft: #136143;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) button,
+:where(html[data-layout]:not([data-layout='zonas'])) a {
+  cursor: pointer;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) aside {
+  z-index: 5;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) aside > div:first-child {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) [data-brand-mark] {
+  background: var(--brand) !important;
+  color: #101116;
+  transform: skew(-9deg);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) main .page-title {
+  font-size: clamp(32px, 3.2vw, 50px);
+  line-height: 1.04;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) main .num-tone {
+  font-size: 42px;
+  letter-spacing: -0.045em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile {
+  min-width: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile-tone {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile-hero,
+:where(html[data-layout]:not([data-layout='zonas'])) .hero-band {
+  background: var(--color-raised);
+  color: var(--color-ink);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile-hero {
+  border: 1px solid var(--color-line);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event {
+  padding: 0;
+  border: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band {
+  position: relative;
+  margin: 0;
+  flex: 1;
+  isolation: isolate;
+  gap: 22px;
+  justify-content: flex-start;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band > div:last-child {
+  max-width: 480px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .eyebrow {
+  display: block;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event dd {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event dt {
+  opacity: 0.84;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event h2 {
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event h2 svg {
+  display: none;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'],
+:where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'] svg {
+  width: 126px;
+  height: 126px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'] circle {
+  stroke-width: 7;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event .num-hero {
+  font-size: 48px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'] span + span {
+  font-size: 10px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-calm .anim-drift {
+  color: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-calm dl > div {
+  padding: 9px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-calm dd {
+  font-size: 15px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-calm header + div {
+  justify-content: space-evenly;
+  flex: 1;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile-tone h2 svg {
+  color: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) [data-testid='steps-bar'] {
+  background: color-mix(in srgb, var(--brand) 45%, var(--color-surface));
+  max-width: 27px;
+  width: 100%;
+  margin: auto;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) [data-today][data-testid] {
+  background: var(--brand);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-amber .bg-track > div {
+  background: var(--brand);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tone-amber .bg-track {
+  height: 10px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .tile-tone:not(.tone-calm) {
+  gap: 13px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .forecast figure {
+  height: 170px;
+}
+
+@media (max-width: 1150px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band {
+    gap: 14px;
+    padding: 20px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event dd {
+    font-size: 16px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event dl {
+    gap: 12px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .tone-calm dl > div {
+    padding: 6px;
+  }
+}
+@media (max-width: 1023px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .stagger:has(.event) > .forecast {
+    order: 1;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .stagger:has(.event) > :nth-child(n + 7) {
+    order: 2;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band {
+    min-height: 285px;
+  }
+}
+@media (max-width: 700px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band {
+    flex-direction: column;
+    align-items: flex-start !important;
+    padding: 20px !important;
+    min-height: 350px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event .hero-band > div:last-child {
+    gap: 12px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event h2 {
+    font-size: 30px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event dd {
+    font-size: 15px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event dt {
+    font-size: 11px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'],
+  :where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'] svg {
+    width: 104px;
+    height: 104px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event .num-hero {
+    font-size: 36px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .event [role='img'] span + span {
+    font-size: 9px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .tone-calm dl > div {
+    padding: 6px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .tone-calm dd {
+    font-size: 13px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #root > div > nav a {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .tile,
+  :where(html[data-layout]:not([data-layout='zonas'])) aside nav a {
+    transition:
+      background-color 0.22s,
+      border-color 0.22s,
+      color 0.22s;
+  }
+}
+
+/* Elementos comuns das telas internas */
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin, .races, .settings) > header {
+  align-items: center;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin, .races, .settings) > .stagger > .tile > header,
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile > header {
+  align-items: center;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) .tile > header > div {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) .tile {
+  min-width: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) .tile > header h2 {
+  letter-spacing: -0.02em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) .tile table {
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) th {
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-raised);
+  padding: 10px 6px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) td {
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--color-line);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) tbody tr:hover {
+  background: var(--color-raised);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) :is(th, td):first-child {
+  padding-left: 10px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) :is(th, td):last-child {
+  padding-right: 10px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.bio, .fin) .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) #dados {
+  scroll-margin-top: 16px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero > div {
+  justify-content: space-evenly;
+  gap: 12px;
+  flex: 1;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero [role='img'],
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero svg {
+  width: 128px;
+  height: 128px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero .num-hero {
+  font-size: 50px;
+  letter-spacing: -0.055em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero circle {
+  stroke-width: 8;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero circle:last-child {
+  stroke: var(--ring);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid > div {
+  min-width: 0;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid > div > .numeral {
+  font-size: clamp(21px, 2.05vw, 32px);
+  letter-spacing: -0.04em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid > div > div:first-child {
+  font-weight: 600;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-tone > div:nth-child(2) {
+  flex: none;
+  justify-content: flex-start;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-tone > svg {
+  margin-top: auto;
+  height: 36px;
+  --color-ink: var(--color-accent);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-tone > div:nth-child(3) > span {
+  white-space: nowrap;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .bio [role='group'] .num-tone {
+  font-size: 39px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin > [role='radiogroup'] {
+  align-self: flex-start;
+  max-width: 100%;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin > [role='radiogroup'] button {
+  padding: 0 20px;
+  min-height: 37px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin > div.flex > div:first-child:not(.stagger) {
+  align-items: center;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin > div.flex > div:first-child h2 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .num-kpi {
+  font-size: min(39px, 14cqi);
+  letter-spacing: -0.045em;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile:has(.num-kpi) {
+  gap: 11px;
+  justify-content: center;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero,
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero {
+  isolation: isolate;
+  border: 0;
+  color: white;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero > header h2,
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero > header h2 {
+  font-size: 17px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero:before,
+:where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero:only-child {
+  min-height: 172px;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.races, .settings) .tile > header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) :is(.races, .settings) .tile > header h2 {
+  font-size: 17px;
+}
+:where(html[data-layout]:not([data-layout='zonas']))
+  :is(.races, .settings, .fin, [role='dialog'])
+  :is(input:not([type='checkbox']), select, textarea) {
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+:where(html[data-layout]:not([data-layout='zonas'])) [role='dialog'] {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 22px 60px #05091935;
+}
+:where(html[data-layout]:not([data-layout='zonas'])) [role='dialog'] :is(h1, h2) {
+  letter-spacing: -0.03em;
+}
+@media (max-width: 800px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .fin > [role='radiogroup'] {
+    width: 100%;
+    justify-content: space-between;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .fin > [role='radiogroup'] button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .fin > div.flex > div:first-child h2 {
+    font-size: 18px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero [role='img'],
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero svg {
+    width: 112px;
+    height: 112px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero .num-hero {
+    font-size: 43px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid {
+    gap: 10px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) :is(.fin, .bio) .tile > header > div {
+    font-size: 12px;
+  }
+}
+@media (max-width: 639px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid > div {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1.4fr 0.85fr;
+    gap: 5px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .bio .tile-hero + .tile > div.grid > div > .numeral {
+    font-size: 17px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .fin .num-kpi {
+    font-size: min(34px, 13cqi);
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) .fin .tile-hero {
+    order: -1;
+  }
+}
+@media (max-width: 640px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados .border-dashed,
+  :where(html[data-layout]:not([data-layout='zonas'])) [role='dialog'] .border-dashed {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados .border-dashed label,
+  :where(html[data-layout]:not([data-layout='zonas'])) [role='dialog'] .border-dashed label {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+}
+#dados th {
+  position: relative;
+}
+@media (max-width: 639px) {
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table,
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 4px;
+    padding: 16px 2px;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table td {
+    border: none;
+    padding: 0;
+    text-align: left;
+    font-size: 14px;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table td:first-child {
+    grid-column: 1/3;
+    align-self: center;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table td:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados table td:not(:first-child):not(:last-child):before {
+    display: block;
+    font: 500 11px/1.6 'Archivo Variable';
+    color: var(--color-ink-2);
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(2):before {
+    content: 'Peso';
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(3):before {
+    content: 'Gordura';
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(4):before {
+    content: 'Subcutânea';
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(5):before {
+    content: 'Músculo';
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(6):before {
+    content: 'Pontuação';
+  }
+  :where(html[data-layout]:not([data-layout='zonas'])) #dados td:nth-child(7):before {
+    content: 'Origem';
+  }
+}

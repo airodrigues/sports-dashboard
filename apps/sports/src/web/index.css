@@ -1,3 +1,8 @@
 @import 'tailwindcss';
 @import '@hub/ui/styles/tokens.css';
+@import './layouts/shared.css';
+@import './layouts/gazeta.css';
+@import './layouts/orbita.css';
+@import './layouts/pista.css';
+@import './layouts/choice.css';
 @source '../../../../packages/ui/src';

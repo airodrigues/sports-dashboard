@@ -1,3 +1,5 @@
+import { LayoutChoice } from '../features/settings/LayoutChoice';
+import { Daily, BodyFocus, Focus } from '../Focus';
 import { Button, Field, Segmented, Sheet, Skeleton, Tile } from '@hub/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
@@ -69,8 +71,9 @@ export function DashboardPage() {
     }
   }, [rhr]);
   return (
-    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5 home" data-animate={animate ? 'on' : 'off'}>
       <TopBar overview={o} />
+      {o && <Daily o={o} />}
       {q.isError && !o && <p className="text-sm text-ink-2">{(q.error as Error).message}</p>}
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {/* The hero and today first, then the five metric tiles; the analysis and the rest follow. */}
@@ -125,7 +128,7 @@ export function BodyPage() {
     setFormOpen(true);
   };
   return (
-    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5 bio" data-animate={animate ? 'on' : 'off'}>
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto min-w-0">
           <h1 className="page-title">Composição corporal</h1>
@@ -140,6 +143,7 @@ export function BodyPage() {
           Importar do Fitdays
         </a>
       </header>
+      <BodyFocus m={last} />
       {!list.data ? (
         <Skeleton className="h-64" />
       ) : (
@@ -223,7 +227,7 @@ export function FinancePage() {
   if (empty) firstImport.current = true;
   const inline = firstImport.current;
   return (
-    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5 fin" data-animate={animate ? 'on' : 'off'}>
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto min-w-0">
           <h1 className="page-title">Financeiro</h1>
@@ -292,11 +296,12 @@ export function RacesPage() {
   const active = races.data?.filter((r) => r.status === 'active') ?? [];
   const done = races.data?.filter((r) => r.status === 'done') ?? [];
   return (
-    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5 races" data-animate={animate ? 'on' : 'off'}>
       <header>
         <h1 className="page-title">Provas</h1>
         <p className="mt-2 text-sm text-ink-2">Cadastre a próxima prova e acompanhe as anteriores.</p>
       </header>
+      <Focus label="Provas" poster={['Próximas', active.length, '', 'Calendário']} />
       <div className="stagger grid gap-[18px] lg:grid-cols-12">
       <Tile className="lg:col-span-7" title={editing ? `Editar ${editing.name}` : 'Nova prova'} aside={editing ? <button className="min-h-11" onClick={() => setEditing(null)}>Cancelar</button> : undefined}>
         <RaceForm
@@ -346,9 +351,15 @@ export function SettingsPage() {
     );
   const current = s.data;
   return (
-    <div className="flex flex-col gap-5" data-animate={animate ? 'on' : 'off'}>
+    <div className="flex flex-col gap-5 settings" data-animate={animate ? 'on' : 'off'}>
       {header}
+      <Focus label="Ajustes" poster={['Configurações', 'SYS', '', 'Preferências']} />
       <div className="stagger grid gap-[18px] lg:grid-cols-12">
+      <Tile className="lg:col-span-6" title="Aparência">
+        <p className="text-sm text-ink-2">Escolha o tema deste aparelho.</p>
+        <ThemeChoice />
+        <LayoutChoice />
+      </Tile>
       <Tile className="lg:col-span-6" title="Cidade do clima" aside={current.cityName}>
         <Field label="Buscar cidade" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: Campinas" />
         <ul>
@@ -370,10 +381,6 @@ export function SettingsPage() {
         <Button onClick={() => save.mutate({ body: { ...current, garminKeyExpiresOn: expires || null } })} className="self-start">
           Salvar validade
         </Button>
-      </Tile>
-      <Tile className="lg:col-span-6" title="Aparência">
-        <p className="text-sm text-ink-2">Escolha o tema deste aparelho. Gelo é o tema claro, em cinza suave.</p>
-        <ThemeChoice />
       </Tile>
       <Tile className="lg:col-span-6" title="Financeiro">
         <FinanceVisibilitySettings />

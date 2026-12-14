@@ -35,7 +35,7 @@ export default defineConfig({
         // App shell only; API data comes from the persisted query cache (IndexedDB).
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//],
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,webp,svg,webmanifest}'],
       },
     }),
   ],

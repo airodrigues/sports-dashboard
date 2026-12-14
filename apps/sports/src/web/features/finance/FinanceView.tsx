@@ -1,3 +1,4 @@
+import {Spending} from '../../Focus';
 import { Tile } from '@hub/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -45,6 +46,7 @@ export function FinanceView({ data, month, onMonth }: { data: FinanceDTO } & Mon
   const i = statements.findIndex((s) => s.ref === ref);
   const s = statements[i]!;
   const m = monthSummary(statements, ref);
+  const ranking = categoryRanking(statements, ref);
   const projection = installmentProjection(s, 12);
 
   return (
@@ -62,6 +64,7 @@ export function FinanceView({ data, month, onMonth }: { data: FinanceDTO } & Mon
         </button>
       </div>
 
+      <Spending rows={categoryRanking(statements,ref)} colorOf={colorOf} />
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         <TotalKpi m={m} s={s} prevRef={i > 0 ? statements[i - 1]!.ref : null} months={Math.min(i, 6)} />
         <CompositionKpi m={m} />
@@ -69,7 +72,7 @@ export function FinanceView({ data, month, onMonth }: { data: FinanceDTO } & Mon
         <MonthlyChart series={series} selected={ref} onSelect={setPicked} colorOf={colorOf} />
         <CategoryRanking
           key={ref}
-          rows={categoryRanking(statements, ref)}
+          rows={ranking}
           itemsOf={(c) =>
             s.entries
               .filter((e) => e.kind !== 'payment' && (e.category || 'Outros') === c)

@@ -1,3 +1,4 @@
+import {Spending} from '../../Focus';
 import { Tile } from '@hub/ui';
 import { useMemo, useState } from 'react';
 import { cashflow, combinedSpending, incomeBreakdown, type CashflowMonth } from '../../../shared/finance/cashflow';
@@ -105,6 +106,7 @@ export function FinanceOverview({ data, month: shared, onMonth, hideIncome = fal
   return (
     <div className="flex flex-col gap-5">
       <MonthNav refs={flow.map((x) => x.ref)} current={ref} onChange={setPicked} title={`Resumo de ${monthLabel(ref)}`} subtitle={notes || undefined} />
+      <Spending rows={spend} colorOf={colorOf} />
       <div className="stagger grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-12">
         {!hideIncome && (
           <Tile className={kpi} title="Receitas" data-testid="kpi-income">
