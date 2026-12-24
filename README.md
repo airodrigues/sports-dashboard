@@ -1,4 +1,4 @@
-# Sports Dashboard
+# ![Sports Dashboard](./.github/capa.jpg)
 
 Um painel para acompanhar treinos, provas e evolução corporal ao longo do tempo. A mesma instalação inclui uma área de finanças pessoais. Os dados de cada instalação ficam separados do código público.
 
