@@ -1,19 +1,24 @@
-# Hub pessoal
+# Sports Dashboard
 
-Monorepo dos meus painéis pessoais. Cada área é um app separado, com seu próprio Worker e banco:
+Um painel para acompanhar treinos, provas e evolução corporal ao longo do tempo. A mesma instalação inclui uma área de finanças pessoais. Os dados de cada instalação ficam separados do código público.
 
-| Pasta | O que é |
-|---|---|
-| `apps/sports` | Painel pessoal com Garmin, composição corporal, provas, clima e financeiro |
-| `packages/ui` | Design system compartilhado (tokens, componentes) |
+**React · TypeScript · Cloudflare Workers · D1**
 
-O Financeiro faz parte do Sports e usa o mesmo Worker e banco D1. Veja a [documentação do projeto](docs/INDEX.md) e as [opções de aparência](docs/APARENCIA.md).
+## Por onde começar
 
-Design e plano: `docs/superpowers/specs/` e `docs/superpowers/plans/`.
+A [integração com o Garmin](apps/sports/src/worker/garmin/) alimenta o histórico esportivo. O [módulo Fitdays](apps/sports/src/shared/fitdays/) normaliza as medições de composição corporal. Para entender como os dados viram indicadores, explore os [cálculos de métricas](apps/sports/src/shared/metrics/).
 
----
+## Organização do projeto
 
-## Sports: como rodar
+| Pasta | Responsabilidade |
+| --- | --- |
+| [Aplicativo](apps/sports/) | Interface, API e persistência dos dados |
+| [Finanças](apps/sports/src/shared/finance/) | Regras financeiras do mesmo aplicativo e banco D1 |
+| [Interface compartilhada](packages/ui/) | Componentes e padrões visuais |
+
+Consulte o [índice de documentação](docs/INDEX.md) e as [opções de aparência](docs/APARENCIA.md).
+
+## Como rodar o Sports
 
 ### Pré-requisitos
 
@@ -100,3 +105,7 @@ A sincronização volta sozinha na próxima hora (ou na hora, pelo botão de atu
 - **Métricas próprias** (rotuladas como estimativa): status de carga (7 vs. 28 dias), estimativa de prova (Riegel sobre os melhores trechos das últimas 6 semanas), eficiência aeróbica e índice de condição outdoor. Todas as constantes estão em `apps/sports/src/shared/metrics-config.ts`.
 - **Clima:** Open-Meteo (sem chave). O clima de cada treino vem do horário e local de início.
 - **Limites da API da Garmin:** não existem Training Status, Training Readiness nem splits por km em JSON, e não dá para enviar treinos ao relógio.
+
+---
+
+[Mais projetos de Alexandre Iglesias Rodrigues](https://github.com/airodrigues)
